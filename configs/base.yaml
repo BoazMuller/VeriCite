@@ -1,0 +1,23 @@
+# Defaults from the project plan (v4.4). Tune on dev only.
+llm:
+  model: claude-haiku-5-5
+  effort: medium        # fixed for every call (D4); never set temperature/top_p/top_k
+  n_samples: 10
+retrieval:              # Appendix A
+  embedder: null        # chosen by E1
+  bm25: {k1: 1.5, b: 0.75}
+  candidates_per_retriever: 20
+  rrf_k: 60
+  reranker: BAAI/bge-reranker-base
+  top_k: 5
+  neighbour_window: 1
+  bge_query_instruction: "Represent this sentence for searching relevant passages: "
+research:
+  enabled: false
+  max_extra_rounds: 2
+  max_evidence_passages: 10
+resolution_agent:
+  model: claude-haiku-5-5
+  max_tool_calls: 6
+abstention:
+  tau: null             # tuned on dev (D10)

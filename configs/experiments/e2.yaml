@@ -1,0 +1,2 @@
+# E2: evidence source. Haiku, 10 samples. full_paper uses n=300; others full test. Plan §6.2.
+evidence_source: [oracle, retrieved, full_paper, abstract_only]

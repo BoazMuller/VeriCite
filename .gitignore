@@ -1,0 +1,29 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# personal / private
+data/thesis/
+data/demo/thesis*
+data/demo/Thesis*
+results/thesis*
+*.db
+*.sqlite*
+.vericite/
+
+# course material (not ours to redistribute)
+docs/*.pdf
+
+# large or regenerable
+data/raw/
+.cache/

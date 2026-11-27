@@ -1,0 +1,7 @@
+# E1: retrieval and embedders (no LLM). Plan §6.2.
+methods: [bm25, dense, hybrid, hybrid_rerank]
+embedders:
+  - sentence-transformers/all-MiniLM-L6-v2
+  - BAAI/bge-small-en-v1.5
+  - BAAI/bge-base-en-v1.5
+  - BAAI/bge-large-en-v1.5
