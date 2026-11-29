@@ -23,7 +23,8 @@ Read the plan sections named below in docs/VeriCite_project_plan.md before writi
 from decisions D1–D23 without asking me. Work on a new git branch named after this session. Write unit
 tests for everything testable (no test may call the Anthropic API; mock it). Code is PEP 8: run
 `uv run pytest`, `uv run ruff check` and `uv run ruff format` before finishing, and update the
-README status table and commands for what you built. Commit with a clear message, then report: what you built, test
+README status table and commands for what you built, and add your findings and decisions to
+docs/findings.md. Commit with a clear message, then report: what you built, test
 results, anything you were unsure about, and what the next session needs. Never run a paid command
 with --execute unless I have said the run_id is approved.
 ```

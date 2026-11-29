@@ -12,6 +12,7 @@ Agentic RAG tool that checks whether citations in a LaTeX draft (`.tex` + `.bib`
 - Cache every LLM call; draw 10 samples once; log token usage and cost.
 - Tune on dev only; test split behind a `--final` flag.
 - All prompt text lives in code (`verify/prompts.py`, later the evidence-check and resolution prompts too). Bump the prompt version on any change and regenerate `docs/prompts.md` (`uv run python scripts/gen_prompts_doc.py`), which is the prompt record for the report.
+- After every experiment run or design decision, update `docs/findings.md` (findings with numbers + result paths, decisions with reasons). It is the source for the report and slides; `results/<run_id>/` holds the raw outputs.
 - Secrets only in `.env` (never commit). Thesis files and the history DB stay out of git.
 
 ## Spending and secrets (hard rules)

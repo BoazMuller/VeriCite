@@ -1,0 +1,58 @@
+# VeriCite: findings and decisions log (for the report and presentation)
+
+A running record of **what we found, what we decided and why**, with a pointer to the result files that hold each number. Update it after every run or decision.
+
+- Numbers here are copied from `results/<run_id>/summary.md` and `metrics.json`; those files are the source of truth.
+- Detailed dev tables: `results/dev_summary.md` (E0–E4, A1, τ).
+- Prompts: `docs/prompts.md`.
+- Plan and decisions: `docs/VeriCite_project_plan.md`.
+
+**Status (29 Nov 2026):** everything below is on the **dev split** (316 citations, 10 articles); CIs are wide. Test-split runs (`--final`) come after the configuration is frozen. **Spend to date: $13.93.**
+
+---
+
+## 1. Headline findings (dev)
+
+| # | Finding | Evidence | Report section / slide |
+|---|---|---|---|
+| F1 | The default tool (Haiku, retrieved evidence, re-search loop on) reaches **macro-F1 0.664 [0.59, 0.73]**. The published best on this corpus is 0.52 (on test, so not yet directly comparable). | `results/e5-dev-haiku-loopon` | Results; slide 8 |
+| F2 | **Retrieval loses little.** Oracle (gold) evidence 0.619 vs retrieved 0.599 macro-F1 (+0.021, n.s.). Catch rate +0.079 [+0.010, +0.144] with gold. | `results/compare-dev`, `e2-dev-haiku-*` | E2; slide 8 |
+| F3 | **RAG matches long context.** Whole paper in the prompt 0.593 vs retrieved 0.599 (n.s.). On dev the whole paper was even cheaper because ~30 citations share each paper's cached prefix (98% cache reads), which does not carry over to real drafts. | `e2-dev-haiku-fullpaper` | E2; slide 8 |
+| F4 | **A paywall costs ~7 points.** Abstract-only 0.532 vs retrieved 0.599 (macro-F1 +0.073, accuracy +0.126, both significant). Abstract-only keeps 88% of retrieved macro-F1 (target ≥ 80% met), but flags 39% of accurate citations vs 17%. | `e2-dev-haiku-abstract`, `compare-dev` | E2; slide 8 |
+| F5 | **Sonnet is not worth ~15× the cost.** Macro-F1 0.614 vs Haiku 0.599 (n.s.); catch rate 0.57 vs 0.48. Sonnet used **0 thinking tokens** at medium effort (adaptive thinking chose not to think); Haiku ~200–250, thinking on about half its calls. | `e3-dev-*`, pilot | E3; slide 9 |
+| F6 | **Sampling 10 times does not make confidence reliable** (the feedback's question). The 10 samples are unanimous for most citations, so the vote share sits at 1.0 even when wrong: ECE 0.24 (Haiku) / 0.28 (Sonnet). A **single call's verbal confidence** is far better calibrated: ECE 0.05 / 0.08 (paired-bootstrap ΔECE −0.19 / −0.20, CIs exclude 0). It is no worse at choosing what to flag (Sonnet: +0.05 accuracy at 80% coverage, CI excludes 0; Haiku: tie). After isotonic recalibration on dev the vote share catches up. | `e4-dev-*`, `compare-dev` | E4; slide 10 (key slide) |
+| F7 | **A model that is probabilistic by design fails here.** Zero-shot DeBERTa-v3 NLI: macro-F1 0.253 (≈ majority class 0.251). It calls almost everything "neutral" (→ IRRELEVANT: 187 predicted vs 24 gold), catches no contradictions, AUROC 0.50. Verified not to be a bug (label order, premise/hypothesis order, truncation, fp16 vs fp32). | `nli-check-dev`, `e4-dev-*` | E4; slide 10 |
+| F8 | **The re-search agent helps.** Loop on vs off: macro-F1 **+0.066 [+0.015, +0.124]**, accuracy +0.035 (both significant), catch rate unchanged; +$0.02 per 50-citation draft (batch). It triggered on 42% of citations (0.69 extra rounds on average). Final-evidence recall 0.686 vs 0.592 for the first search; it rescued gold for 24 of the 104 citations whose first search missed it. Loop on (0.664) beats even the oracle arm (0.619). | `e5-dev-haiku-loopon` | E5; slide 8 |
+| F9 | **Agent failures** (for §7): 60 premature "sufficient" answers while gold was missing (A2); 55 citations with bad queries (A1); the 10-passage cap dropped a found gold passage only 3 times. | `e5-dev-haiku-loopon` | Error analysis; slide 11 |
+| F10 | **Which errors are hard (A1).** Contradictions suffer most from retrieval misses (caught 0.68 with gold evidence vs 0.45 retrieved). Oversimplification is hard for Haiku even with gold evidence (2/8) but Sonnet catches 5/8. ETIQUETTE (ambiguous citation style; 43% of test NOT_ACCURATE) is never recognised as such, only caught by accident. | `a1-dev` | Error analysis; slide 11 |
+| F11 | **Embedder (E1):** bge-base is best (hybrid + reranker R@5 0.592, R@10 ~0.74); bge-large is no better and ~3× slower; the bge query instruction helps (0.580 vs 0.529 dense R@5). | `e1-dev-local` | Method; backup slide |
+| F12 | **Abstention:** τ = 0.9 on the vote share gives coverage 0.83 at accuracy 0.74 and flags 57% of NOT_ACCURATE (48% without τ). No τ reaches the §1.4 target of accuracy ≥ 0.80 at 80% coverage (report as missed). | `tau-dev-haiku` | Results |
+| F13 | **Cost is low.** Haiku, retrieved + loop, batch: about **$0.14 per 50-citation draft** ($0.28 standard). Pilot measured 2,817 input / 412 output tokens per Haiku call (assumed 2,000 / 950). Zero truncations, refusals or invalid JSON across ~17,000 calls. | pilot, all runs | Results; slide 9 |
+
+## 2. Decisions taken (and why)
+
+| Date | Decision | Why | Where |
+|---|---|---|---|
+| 29 Nov | ETIQUETTE → NOT_ACCURATE (paper's mapping); also report metrics without ETIQUETTE | Comparability with the published 0.52; ETIQUETTE is 43% of test NOT_ACCURATE and barely judgeable from one paper | plan §4.1 |
+| 29 Nov | Context trimmed to ±1 sentence in experiments | Same input as the live tool | plan §4.1 |
+| 29 Nov | Oracle arm: retrieved passages where no gold evidence exists (61 dev citations) | An empty evidence list would leak the IRRELEVANT label | session 3 |
+| 29 Nov | Embedder bge-base-en-v1.5; reranker kept (D7) | E1 (F11) | `configs/base.yaml` |
+| 29 Nov | `max_tokens` 2048 (was 4096) | Pilot max output 1,279 tokens; halves worst-case approvals | `configs/base.yaml` |
+| 29 Nov | Passages without a section heading labelled "main text" (prompt v2) | Short-format papers have no headings; "no section" was misleading | `docs/prompts.md` |
+| 29 Nov | τ = 0.9 (vote share) | Dev risk–coverage curve (F12) | `configs/base.yaml` |
+| 29 Nov | Re-search loop on by default | E5 (F8) | `configs/base.yaml` |
+| open | N = 10 votes vs N = 1–3 with verbal confidence (would change D9; up to 10× cheaper verifier) | F6; decide after the test runs, which provide N = 1/3/5 for free | plan §6.2 E4 |
+| open | Run E3 (Sonnet) on the full test set (~$21 batch) instead of n = 300 | Cost is far below budget; tighter CIs | plan §6.2 |
+
+## 3. Engineering notes worth a sentence in the report
+- Every paid call goes through one guarded client with per-run approvals and a monthly cap. All calls are cached, and costs are logged per call (`~/.vericite/spend.jsonl`).
+- Self-consistency samples are drawn once (10 per citation), and N = 1/3/5 are subsets, so E4 needs no extra calls.
+- Prompt caching made the whole-paper arm cheap on this corpus (F3 caveat).
+- The test split is locked behind `--final`, and every test run is logged (`results/test_runs.jsonl`).
+
+## 4. Still to come
+- Live pipeline (session 6) → smoke test on `data/demo/planted_errors` (score against its answer key).
+- Plain UI (session 7) → UI polish.
+- Freeze the configuration → **test runs** (E1–E5, A1 on test).
+- Thesis evaluation **A2** (after your labels): flags, false alarms, misses, review time saved. That run is also the presentation demo.
+- Figures notebook; report (2,000 words); slides (15 min); individual note.
