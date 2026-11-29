@@ -31,7 +31,7 @@ retrieval:              # Appendix A
   neighbour_window: 1
   bge_query_instruction: "Represent this sentence for searching relevant passages: "
 research:               # evidence-check agent + re-search loop (step 5; D8); same model/effort as the verifier
-  enabled: false        # live tool default until E5 decides
+  enabled: true         # E5 on dev: loop on +0.066 macro-F1 [+0.015, +0.124], ~+$0.02 per 50-citation draft (batch)
   max_extra_rounds: 2   # extra searches; one check before each, so <= 2 checks and 3 retrievals
   max_evidence_passages: 10
 resolution_agent:
