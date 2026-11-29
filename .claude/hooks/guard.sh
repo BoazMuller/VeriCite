@@ -24,7 +24,7 @@ case "$tool" in
       deny "The approval file and spend ledger may only be changed by the vericite CLI and llm.py."
     fi
     if printf '%s' "$cmd" | grep -Eq '(^|[^.[:alnum:]_])\.env([^.[:alnum:]_]|$)|ANTHROPIC_API_KEY|printenv|^env$|[;&|][[:space:]]*env[[:space:]]*($|[;&|])'; then
-      deny "Do not read or print secrets (.env / ANTHROPIC_API_KEY). Code loads them via python-dotenv."
+      deny "Do not read or print secrets (.env / ANTHROPIC_API_KEY); code loads them via python-dotenv. If you were only writing text that mentions .env (docs, heredocs), use the Write/Edit tools instead of a shell command."
     fi
     ;;
   Read|Edit|Write|MultiEdit|NotebookEdit|Grep)

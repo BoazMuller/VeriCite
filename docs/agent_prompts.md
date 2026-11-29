@@ -1,15 +1,15 @@
 # Build sessions for a coding agent
 
-How to have a separate Claude Code window build VeriCite, one session per block of the build order (plan §13). Each session starts fresh, reads `CLAUDE.md` and the named plan sections, works on its own branch, and ends with tests passing, a commit and a short report. It stops before anything that costs money.
+How to have a separate Claude Code window build VeriCite, one session per block of the build order (plan §13). **Phase A** builds the tool and smoke-tests it with its UI, **phase B** runs the experiments on the same core code, and **phase C** evaluates and writes up. Each session starts fresh, reads `CLAUDE.md` and the named plan sections, works on its own branch, and ends with tests passing, a commit and a short report. It stops before anything that costs money.
 
 ## Model and effort
-- **Default: Claude Opus 5.5 at `high` effort** (`/model opus`, `/effort high`). This project is mostly careful plumbing with many small modules. High effort is the right balance between getting the details right (schemas, metrics, caching, the spend guard) and speed.
-- **Use `xhigh`** for sessions 3 and 6, the two with the trickiest design (the Batch API and caching layer; the live fetch pipeline with messy real-world inputs).
-- Sonnet 5.5 at `high` is a cheaper fallback for session 7 (plain UI) if usage limits bite.
-- These are your Claude Code subscription settings for the *builder*. They are unrelated to the models VeriCite itself calls (Haiku/Sonnet 5.5, medium effort; plan D3/D4).
+- **Default: Claude Opus 5.5 at `high` effort** (`/model opus`, `/effort high`). The project is mostly careful plumbing with many small modules; high effort balances getting the details right (schemas, caching, the spend guard) with speed.
+- **Use `xhigh`** for sessions 2, 3 and 7: the LLM layer with the agent loop, the live fetch pipeline with messy real-world inputs, and the Batch API experiment harness.
+- Sonnet 5.5 at `high` is a cheaper fallback for session 4 (plain UI) if usage limits bite.
+- These settings are for the *builder* in your Claude Code subscription. They are unrelated to the models VeriCite itself calls (Haiku/Sonnet 5.5 at medium effort; plan D3/D4).
 
 ## How to run each session
-1. Open a new Claude Code window in the repo. Start each session with `/clear` or a new window, never a long carried-over chat.
+1. Open a new Claude Code window in the repo. Start each session fresh (new window or `/clear`).
 2. For sessions marked **plan first**, press Shift+Tab into plan mode, paste the prompt, review its plan, then let it build.
 3. When it finishes, review the diff (or run `/code-review`), then merge the branch into `main`.
 4. **Paid steps:** the agent prints a dry-run estimate and a run_id. If you agree, run this yourself in a normal terminal:
@@ -29,147 +29,165 @@ with --execute unless I have said the run_id is approved.
 
 ---
 
-## Session 1: data, splits, metrics (free) — plan §2.4, §4.1, §6.1, App. B, §13 steps 1–2
+# Phase A: build and smoke-test the tool (no experiments)
+
+## Session 1: schemas, LaTeX extraction, labelling sheet, retrieval (free)
 ```
-Session 1 — branch s1-data-metrics. Plan: §2.4, §4.1, §6.1, §6.3, Appendix B, §13 steps 1–2.
+Session 1 — branch s1-extract-retrieval. Plan: §2.2 (steps 1, 3-segmentation and 4), §2.4, §4.2 (A2
+protocol), §13 phase A steps 1–2, Appendix A.
 1. src/vericite/schemas.py: the Pydantic models of §2.4 (incl. gold_fine_label, verbal_confidence).
-2. data/scripts/get_citation_integrity.py: download the ScienceNLP-Lab/Citation-Integrity repo data
-   (Data/*.jsonl, Data/multivers-format/*, Data/annotations.zip) into data/raw/ (git-ignored).
-3. src/vericite/data/citation_integrity.py: load the official splits into Instance objects plus
-   SourceDocument per cited article (full text, gold evidence sentence ids). Attach the fine-grained
-   labels from annotations.zip and check that mapping them to coarse labels (Sarol et al. §2.5.3,
-   INDIRECT -> ACCURATE) reproduces the jsonl labels; report mismatches. Deduplicate identical
-   (sentence, article) pairs and report the count.
-4. data/scripts/make_splits.py -> data/splits.json; print dataset statistics (per split: instances,
-   articles, coarse and fine label counts, abstract availability). Save them to results/dataset_stats.json.
-5. src/vericite/eval/{retrieval_metrics,cls_metrics,calibration,stats}.py: M1–M11 from §6.1 and
-   Appendix B (recall@k, macro-F1, per-class recall, confusion matrix, ECE with discrete bins,
-   reliability-diagram data, Brier, accuracy at coverage, catch rate per fine label, flag
-   precision / review load), bootstrap CIs incl. cluster bootstrap by article and paired bootstrap.
-   Test each metric on small hand-computed examples.
-Do not touch retrieval or the LLM yet.
+2. src/vericite/latex/{extract,bib}.py: strip markup (pylatexenc), sentences (pysbd), \cite \citep
+   \citet \autocite (+ optional args, starred forms), one Instance per cite key, ±1 context, bib lookup
+   (bibtexparser). Tests on a small synthetic .tex/.bib.
+3. A CLI: `uv run python -m vericite.latex.extract <tex> <bib> --labels-csv <out>` writing a labelling
+   sheet (iid, cite_key, statement, context, bib title, year, doi; empty columns my_label,
+   problem_type, minutes). No verdicts. Run it on data/thesis/main.tex + References.bib and write
+   data/thesis/labels_template.csv (git-ignored). Report counts only, no thesis text.
+4. src/vericite/fetch/{segment,index}.py: cleaning (A1), segmentation (A2), ±1-neighbour passages (A3),
+   per-document index cache under ~/.vericite/cache/ keyed by doc id + embedder (A15).
+5. src/vericite/retrieval/{bm25,dense,fusion,rerank}.py per Appendix A (A4–A14). Provisional default
+   embedder BAAI/bge-base-en-v1.5 (plan §13; E1 decides later, so keep it configurable), RRF k=60,
+   bge-reranker-base, Apple MPS if available. Unit tests on synthetic documents.
+```
+After session 1: **you** fill in `data/thesis/labels_template.csv` whenever it suits you (plan §4.2, about 2–3 h). Do it before you see any tool output on the thesis.
+
+## Session 2: LLM layer, verifier, evidence-check agent (plan first, xhigh)
+```
+Session 2 — branch s2-llm-agent. Plan: §2.2 steps 5–7, §2.3, §2.5, §2.7, §5 items 6–7, decisions D1–D4,
+D8–D10, D16, D17. Start in plan mode and show me the design of llm.py and the graph first.
+1. src/vericite/verify/llm.py — the ONLY module that imports anthropic. Read budget.py and
+   tests/test_budget.py first. Structured outputs with the Pydantic schema (no forced tool choice),
+   output_config effort "medium", never temperature/top_p/top_k, pinned model ids, disk cache keyed by
+   (model, effort, prompt hash, sample index), token + cost logging, retries and validation-retry rate.
+   Before every request call SpendGuard.authorize(run_id, worst_case) (input tokens + max_tokens
+   output) and SpendGuard.record() with the real usage afterwards. Synchronous calls only for now;
+   the Batch API comes in phase B, so design it to be added without changing callers.
+2. verify/{prompts,verifier,aggregate}.py: verifier prompt per §2.5 (incl. verbal_confidence), N
+   samples, majority vote, vote share, tau abstention (provisional tau = 0.7), evidence-id validation.
+3. research/evidence_check.py + graph.py: evidence-check agent and the LangGraph loop (conditional
+   edge, max 2 extra rounds, evidence merged and capped at 10, SearchTrace recorded) for one citation
+   whose document is already indexed.
+4. Tests with a mocked client for everything, incl. the loop cap and the guard being called. No paid
+   call in this session.
 ```
 
-## Session 2: retrieval stack, E1, LaTeX extraction (free) — plan §2.2 steps 1 and 4, §5, App. A, E1
+## Session 3: live pipeline end to end (plan first, xhigh)
 ```
-Session 2 — branch s2-retrieval-e1. Plan: §2.2 (steps 1 and 4), §5 items 2–5, §6.2 E1, Appendix A.
-1. src/vericite/fetch/{segment,index}.py: sentence segmentation (pysbd), A1 cleaning, ±1-neighbour
-   passages, per-document index cache under ~/.vericite/cache/ keyed by doc id + embedder.
-2. src/vericite/retrieval/{bm25,dense,fusion,rerank}.py per Appendix A (A4–A14), embedders from D5,
-   bge query instruction, RRF k=60, bge-reranker-base. Use Apple MPS if available, else CPU.
-3. src/vericite/eval/run_experiment.py with an `e1` subcommand driven by configs/experiments/e1.yaml:
-   recall@1/3/5/10 with bootstrap CIs and indexing time per paper, for every retriever variant, on
-   dev (test only with --final). Write results/<run_id>/{config.yaml,predictions.jsonl,metrics.json}.
-   Run E1 on dev and report the table.
-4. src/vericite/latex/{extract,bib}.py (step 1 of §2.2): citing sentences with ±1 context, one
-   Instance per cite key (multi-cites split), \cite \citep \citet \autocite variants, bib lookup.
-   Tests on a small synthetic .tex. Then add `uv run python -m vericite.latex.extract <tex> <bib>
-   --labels-csv <out>` which writes a labelling sheet (iid, cite_key, statement, context, bib title,
-   empty columns: my_label, problem_type, minutes) — no verdicts. Run it on data/thesis/ and write
-   data/thesis/labels_template.csv (git-ignored). Do not print thesis text in your report beyond counts.
+Session 3 — branch s3-live-pipeline. Plan: §2.1, §2.2 steps 1–3 and 2b, §2.5 resolution agent, D11,
+D15, D18, §4.2 (planted errors). Start in plan mode.
+1. resolve/{deterministic,tools,agent}.py: Crossref/OpenAlex/Semantic Scholar, fuzzy title >= 90 +
+   year; Haiku agent fallback with max 6 tool calls, going through llm.py.
+2. fetch/sources.py: Unpaywall -> PMC XML -> arXiv -> OA link (pypdf for PDFs) -> abstract ->
+   unverifiable, with coverage tags; polite rate limiting; the Unpaywall contact email loaded from the
+   environment via python-dotenv (UNPAYWALL_EMAIL); disk cache by DOI.
+3. graph.py: the full pipeline .tex/.bib -> Instances -> resolution -> fetch+index -> retrieval ->
+   evidence check -> verify -> Verdicts, with progress callbacks for the UI, and a CLI:
+   `uv run python -m vericite.graph <tex> <bib> --run-id <id> [--execute]`. Without --execute it does
+   everything free (extraction, resolution, fetching, indexing, retrieval) and prints the resolution
+   routes, coverage split and the cost estimate of the paid steps.
+4. data/demo/planted_errors.{tex,bib}: a real open-access paragraph, ~15 citations, 3 planted errors
+   (overstated claim, wrong number, swapped key), one citation whose evidence is in the results.
+5. Offline tests with recorded HTTP fixtures. Run the free dry run on data/demo and report the
+   resolution routes, coverage split and estimate for run_id `smoke-demo-haiku`. Never run the
+   pipeline on data/thesis in this session. Then stop.
 ```
-After session 2: **you** fill in `data/thesis/labels_template.csv` (plan §4.2 A2, about 2–3 h), before you ever see tool output for the thesis.
+**Smoke test, part 1:** if the estimate looks right, approve `smoke-demo-haiku` with `--max-usd 2` and ask the agent to execute it from the CLI. Check that the 3 planted errors are flagged.
 
-## Session 3: LLM layer, verifier, NLI, dry runs (plan first, xhigh) — plan §2.3, §2.5, §2.7, §6.2, §15
+## Session 4: UI round 1, simple (Sonnet 5.5 high is fine)
 ```
-Session 3 — branch s3-llm-verifier. Plan: §2.2 steps 6–7, §2.3, §2.5, §2.7, §6.2 (E0, E2, E3, E4),
-§15, decisions D2–D4, D9, D10, D12, D16, D21. Start in plan mode and show me the design of llm.py first.
-1. src/vericite/verify/llm.py — the ONLY module that imports anthropic. Structured outputs with the
-   Pydantic schema (no forced tool choice), output_config effort "medium", never temperature/top_p/top_k,
-   pinned model ids. Disk cache keyed by (model, effort, prompt hash, sample index). Token + cost
-   logging. Message Batches API path for offline runs (submit, poll, collect, cache). Before every
-   request or batch call SpendGuard.authorize(run_id, worst_case) — worst case = input tokens +
-   max_tokens output for every request in the batch — and SpendGuard.record() per result with real
-   usage. Retries and validation-retry rate logged. Read budget.py and tests/test_budget.py first.
-2. verify/{prompts,verifier,aggregate}.py: verifier prompt per §2.5 (incl. verbal_confidence), 10
-   samples, majority vote, vote share, tau abstention, evidence-id validation.
-3. verify/nli.py: zero-shot DeBERTa-v3 NLI baseline (D12) with label mapping and softmax; calibration
-   helpers (temperature scaling, isotonic) in eval/calibration.py fitted on dev only.
-4. data/scripts/get_abstracts.py: abstracts of the 100 cited articles from PubMed/OpenAlex using
-   UNPAYWALL_EMAIL from .env as the contact address -> data/abstracts.json.
-5. run_experiment.py subcommands pilot, e0, e2, e3, e4 (configs/experiments/*.yaml). Every paid
-   subcommand is dry-run unless --execute: print run_id, calls, expected and worst-case cost
-   (standard and batch). E0 and E4 need no new paid calls. Mock-client tests for the whole path.
-Finish by printing the dry-run estimate for `pilot-dev-haiku` (50 dev instances, Haiku and Sonnet,
-10 samples) and stop. I will approve it and ask you to execute it in a follow-up message, then you
-compare measured vs assumed tokens and update the §15 cost table with real numbers.
-```
-
-## Session 4: run the offline experiments (paid; approvals) — plan §6, §7 A1, §15
-```
-Session 4 — branch s4-experiments. Plan: §6.2–6.3, §7 step 0 (A1), §15 with the pilot's measured costs.
-Using the code from session 3: for each of E2 (oracle, retrieved, abstract_only on dev; full_paper on
-the n=300 subset), E3 (Sonnet subset) — print the dry-run estimate, run_id and approval command one
-run at a time, wait for my approval, then execute with the Batch API. Tune tau and any ★ setting on
-dev only. Then compute E0 and E4 (all confidence sources, raw and recalibrated) and A1 (catch rate per
-fine label) from saved predictions in src/vericite/analysis/error_types.py. Produce
-results/<run_id>/metrics.json and a short markdown summary per experiment. Test-split runs only when
-I say "final", with --final.
-```
-
-## Session 5: evidence-check agent and E5 (plan first) — plan §2.2 step 5, §2.5, D1, D8, E5
-```
-Session 5 — branch s5-research-loop. Plan: §2.2 step 5, §2.5 evidence-check prompt, §2.7 (batched
-rounds), §5 item 6, decisions D1 and D8, §6.2 E5, §7 categories A1/A2.
-Build research/evidence_check.py and the LangGraph loop in graph.py (conditional edge, max 2 extra
-rounds, evidence merged and capped at 10, SearchTrace recorded). Offline E5 runs the check rounds as
-successive batches. Unit-test the loop cap and merging with a mocked LLM. Add an `e5` subcommand
-(dry-run by default), print its estimate and stop for my approval.
-```
-
-## Session 6: live pipeline (plan first, xhigh) — plan §2.2 steps 1–3, D11, D15, D18, §4.2
-```
-Session 6 — branch s6-live-pipeline. Plan: §2.2 steps 1–3 and 2b, §2.5 resolution agent, D11, D15,
-D18, §4.2. Build resolve/{deterministic,tools,agent}.py (Crossref/OpenAlex/Semantic Scholar, fuzzy
-title >= 90 + year; Haiku agent fallback with max 6 tool calls, going through llm.py), and
-fetch/sources.py (Unpaywall -> PMC XML -> arXiv -> OA link -> abstract -> unverifiable, coverage tags,
-polite rate limiting, UNPAYWALL_EMAIL from .env, disk cache by DOI). Wire the full graph from .tex/.bib
-to Verdicts. Write data/demo/planted_errors.{tex,bib} as in §4.2. Make resolution and fetching
-testable offline (recorded HTTP fixtures). A dry run on data/demo and data/thesis must report
-resolution routes and coverage split without any paid call; then print the paid estimate and stop.
-Report only counts for the thesis, not its text.
-```
-
-## Session 7: UI round 1, simple (Sonnet 5.5 high is fine) — plan §9 "Round 1", §9.2, D19, D20, D23
-```
-Session 7 — branch s7-ui-round1. Plan: §9 (the "Two build rounds" part; build ROUND 1 ONLY), §9.2,
+Session 4 — branch s4-ui-round1. Plan: §9 (the "Two build rounds" part; build ROUND 1 ONLY), §9.2,
 D19, D20, D23. Build store/history.py (SQLite at ~/.vericite/history.db, delete per check / all) and a
 plain Streamlit app (app/Home.py, app/components.py) with default widgets and no custom CSS: sidebar
-"New check" + history list; upload .tex/.bib, model select, Check citations with st.status progress;
-result = st.metric summary, flagged citations first as expanders (verdict, vote share, coverage,
-sentence, rationale; evidence, bib vs resolved title, search trace), then "Show all citations".
-Runs that would cost money must show the estimate and require the user to have approved the run_id
-(the app shows the approve command if not). Load stored checks with no API calls. No polish: stop
-after round 1 and list what round 2 should add.
+"New check" + history list; upload .tex/.bib, model select, a free dry run first that shows the
+resolution/coverage summary and the cost estimate with its run_id; if that run_id is not approved,
+show the approve command for me to run in a terminal, plus a "Check again" button; then "Check
+citations" with st.status progress. Result: st.metric summary, flagged citations first as expanders
+(verdict, vote share, coverage, sentence, rationale; evidence, bib vs resolved title, search trace),
+then "Show all citations". Opening a stored check makes no API calls. Store the smoke-demo-haiku run
+from session 3 in history. No polish: stop after round 1 and list what round 2 should add.
 ```
+**Smoke test, part 2:** run `uv run streamlit run app/Home.py`, open the demo check from history, then run one new check on an open-access arXiv paper with LaTeX source (not your thesis). Approve its run_id when the app asks (`--max-usd 2`). Check that the re-search trace and coverage badges appear and the cost per citation is sensible. Tell the agent what to fix.
 
-## Session 8: thesis evaluation and error analysis — plan §4.2 A2, §7
+## Session 5: UI round 2, polish
 ```
-Session 8 — branch s8-a2-errors. Plan: §4.2 (A2 protocol), §6.2 A2, §7. Precondition: I have filled in
-data/thesis/labels_template.csv. Print the estimate for the thesis run, wait for approval, run it with
-the frozen final configuration and store it in history. Then src/vericite/analysis/practical_eval.py:
-the 2x2 table, flag precision, false alarms, misses, review load, time saved (t from my minutes
-column), coverage split, cost and wall-clock. Then analysis/error_sampling.py: stratified sample of
-60–80 test errors into a coding sheet for me (§7). Output results/thesis/ (git-ignored) and a summary.
-```
-
-## Session 9: UI round 2, polish — plan §9 round 2
-```
-Session 9 — branch s9-ui-polish. Plan: §9 (everything marked round 2), §9.1 layout, §9.2. Starting
+Session 5 — branch s5-ui-polish. Plan: §9 (everything marked round 2), §9.1 layout, §9.2. Starting
 from the working round-1 app, add: verdict chips and coverage badges (colours from §9), the layout
 sketch in §9.1, rename/delete in history, Re-run and version comparison, CSV/Markdown export, an
-empty state, a privacy notice and a tidy collapsed settings panel. Keep behaviour identical; add
-screenshots of before/after to the report.
+empty state, a privacy notice and a tidy collapsed settings panel (N, tau, re-search on/off). Keep
+behaviour identical. Take before/after screenshots.
+```
+**Checkpoint:** use the tool yourself on a paper or two and sign it off before phase B. Any fixes go in a short follow-up session.
+
+---
+
+# Phase B: experiments (same core code)
+
+## Session 6: dataset, metrics, E1 (free)
+```
+Session 6 — branch s6-data-e1. Plan: §4.1, §6.1, §6.2 E1, §6.3, Appendix B, §13 phase B steps 8–9.
+1. data/scripts/get_citation_integrity.py: download the ScienceNLP-Lab/Citation-Integrity data
+   (Data/*.jsonl, Data/multivers-format/*, Data/annotations.zip) into data/raw/ (git-ignored).
+2. src/vericite/data/citation_integrity.py: official splits -> Instance objects + SourceDocument per
+   cited article (full text, gold evidence ids). Attach fine-grained labels from annotations.zip; check
+   that mapping them to coarse labels (Sarol et al. §2.5.3, INDIRECT -> ACCURATE) reproduces the jsonl
+   labels and report mismatches. Deduplicate identical (sentence, article) pairs; report the count.
+3. data/scripts/make_splits.py -> data/splits.json; dataset statistics -> results/dataset_stats.json.
+4. src/vericite/eval/{retrieval_metrics,cls_metrics,calibration,stats}.py: M1–M11 and Appendix B,
+   bootstrap CIs incl. cluster bootstrap by article and paired bootstrap; tests on hand-computed cases.
+5. eval/run_experiment.py `e1` subcommand (configs/experiments/e1.yaml) reusing the session-1
+   retrieval code: recall@1/3/5/10 with CIs and indexing time per paper for every variant, dev only
+   (test with --final). Write results/<run_id>/... Report the table and recommend the embedder.
 ```
 
-## Session 10: figures, README, final test runs — plan §10, §12, §13 step 10
+## Session 7: experiment harness and pilot (plan first, xhigh)
 ```
-Session 10 — branch s10-final. Plan: §6.3, §10 figures list, §12 checklist, §13 step 10. Build
-notebooks/figures.ipynb to regenerate every figure from results/. Complete the README (setup, .env,
+Session 7 — branch s7-harness. Plan: §2.7, §4.1 (abstracts), §6.2 (E0, E2, E3, E4), §15, D12, D21.
+1. Add the Message Batches path to llm.py (submit, poll, collect, cache; authorize the whole batch's
+   worst case before submitting; record each result).
+2. data/scripts/get_abstracts.py -> data/abstracts.json (PubMed/OpenAlex, UNPAYWALL_EMAIL as contact).
+3. verify/nli.py: zero-shot DeBERTa-v3 NLI baseline; temperature scaling / isotonic in
+   eval/calibration.py fitted on dev only.
+4. run_experiment.py subcommands pilot, e0, e2, e3, e4 — paid ones dry-run unless --execute, printing
+   run_id, calls, expected and worst-case cost (standard and batch). Mock-client tests.
+Finish by printing the dry-run estimate for `pilot-dev-haiku` (50 dev instances, Haiku and Sonnet, 10
+samples) and stop. After I approve it, execute it, compare measured vs assumed tokens and update the
+§15 cost table with real numbers.
+```
+
+## Session 8: run E2/E3/E4 + A1, then E5 (paid; approvals)
+```
+Session 8 — branch s8-experiments. Plan: §6.2–6.3, §7 step 0 (A1), §15 with the pilot's measured costs.
+For each run — E2 (oracle, retrieved, abstract_only; full_paper on the n=300 subset), E3 (Sonnet
+subset), E5 (loop off/on, check rounds as successive batches) — print the dry-run estimate, run_id and
+approval command one run at a time, wait for my approval, then execute with the Batch API. Tune tau
+and any ★ setting on dev only. Compute E0, E4 (all confidence sources, raw and recalibrated) and A1
+(src/vericite/analysis/error_types.py) from saved predictions. Write results/<run_id>/metrics.json and
+a short markdown summary per experiment. Finally propose the frozen configuration for configs/base.yaml
+(plan §13 step 12) and wait for my OK. Test-split runs only when I say "final", with --final.
+```
+
+---
+
+# Phase C: evaluation and write-up
+
+## Session 9: thesis evaluation (A2) and error analysis
+```
+Session 9 — branch s9-a2-errors. Plan: §4.2 (A2 protocol), §6.2 A2, §7. Precondition: I have filled
+in data/thesis/labels_template.csv. Print the estimate for the thesis run, wait for approval, run it
+with the frozen configuration and store it in history. Then src/vericite/analysis/practical_eval.py:
+the 2x2 table, flag precision, false alarms, misses, review load, time saved (t from my minutes
+column), coverage split, cost and wall-clock. Then analysis/error_sampling.py: a stratified sample of
+60–80 test errors in a coding sheet for me (§7). Output to results/thesis/ (git-ignored) + a summary.
+```
+
+## Session 10: figures, README, final test runs
+```
+Session 10 — branch s10-final. Plan: §6.3, §10 figures list, §12 checklist, §13 step 14. Build
+notebooks/figures.ipynb to regenerate every figure from results/. Complete the README (setup, secrets,
 data script, one command per experiment, app launch, approval workflow). Then, only when I say
 "final", print the estimates for the --final test runs of the chosen configuration, wait for approval
 and run them once. Tick off the §12 checklist and report anything missing.
 ```
 
 ## Order and parallelism
-Sessions 1 → 2 → 3 must run in order. After session 3, sessions 5, 6 and 7 can run in parallel worktrees if you want speed, but sequential is simpler to review. Session 4 needs session 3 and December budget. Session 8 needs 6 and 7 plus your labels.
+Phase A runs in order (1 → 2 → 3 → 4 → 5) and ends with your sign-off. Session 6 is free and needs only session 1, so you can run it in a parallel worktree during phase A to save time. Sessions 7 → 8 → 9 → 10 follow in order. The thesis labels (available after session 1) are needed only by session 9.
