@@ -1,3 +1,9 @@
-# E3: model size. Retrieved evidence, loop off, n=300 subset. Plan §6.2.
-models: [claude-haiku-5-5, claude-sonnet-5-5]
-subset_size: 300
+# E3: model size. Retrieved evidence, loop off, 10 samples, medium effort. Plan §6.2.
+# On dev: all dev citations (Haiku is then served from the e2 retrieved cache: same prompts).
+# With --final: the stratified n = 300 test subset shared with the E2 full_paper arm.
+compare_models: [haiku, sonnet]   # keys of base.yaml `models`
+evidence: retrieved
+subset_size: 300        # test only
+seed: 0
+bootstrap: {n_resamples: 1000, seed: 0}
+calibration_bins: 10

@@ -1,0 +1,7 @@
+# E0: reference points (plan §6.2). No LLM, free.
+# Majority class from the train labels, and the published Sarol et al. (2024) best system.
+published:
+  system: "BM25 + MonoT5 + fine-tuned MultiVerS (Sarol et al., 2024)"
+  macro_f1: 0.52
+  micro_f1: 0.59
+bootstrap: {n_resamples: 1000, seed: 0}

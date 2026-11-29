@@ -1,2 +1,10 @@
-# E2: evidence source. Haiku, 10 samples. full_paper uses n=300; others full test. Plan §6.2.
+# E2: evidence source. Haiku, medium effort, 10 samples, retrieval loop off. Plan §6.2.
+# On dev every arm uses all dev citations (n = 316). With --final, full_paper uses the
+# stratified n = 300 test subset (the same one as E3); the other arms use the full test split.
 evidence_source: [oracle, retrieved, full_paper, abstract_only]
+model: haiku
+subset_size: 300        # test only (full_paper); dev uses all citations
+seed: 0
+abstracts_path: data/abstracts.json
+bootstrap: {n_resamples: 1000, seed: 0}
+calibration_bins: 10
