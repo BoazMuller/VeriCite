@@ -1038,18 +1038,18 @@ def details_text(run: LiveRun) -> str:
     return "\n".join(lines)
 
 
-def write_results(run: LiveRun, out: str | Path) -> None:
-    """One JSON line per citation (instance, resolution, verdict, status). Opt-in only."""
-    path = Path(out)
-    path.parent.mkdir(parents=True, exist_ok=True)
+def result_rows(run: LiveRun) -> list[dict[str, Any]]:
+    """One dict per citation (instance, resolution, verdict, status): the ``--out`` JSONL rows
+    and what the history store saves."""
     statuses = run.statuses()
-    with path.open("w", encoding="utf-8") as f:
-        for inst in run.instances:
-            key = run.key_of(inst)
-            res = run.resolutions.get(key) if key else None
-            doc = run.documents.get(run.doc_for_key.get(key or "", ""))
-            v = run.verdicts.get(inst.iid)
-            row = {
+    rows = []
+    for inst in run.instances:
+        key = run.key_of(inst)
+        res = run.resolutions.get(key) if key else None
+        doc = run.documents.get(run.doc_for_key.get(key or "", ""))
+        v = run.verdicts.get(inst.iid)
+        rows.append(
+            {
                 "iid": inst.iid,
                 "cite_key": inst.cite_key,
                 "statement": inst.statement,
@@ -1068,6 +1068,16 @@ def write_results(run: LiveRun, out: str | Path) -> None:
                 "verdict": v.model_dump() if v else None,
                 "research": run.research.get(inst.iid),
             }
+        )
+    return rows
+
+
+def write_results(run: LiveRun, out: str | Path) -> None:
+    """One JSON line per citation (:func:`result_rows`). Opt-in only."""
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for row in result_rows(run):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
@@ -1094,7 +1104,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--details", action="store_true", help="per-key table (no draft text)")
     ap.add_argument("--out", help="write per-citation results (JSONL; contains draft sentences)")
     ap.add_argument("--quiet", action="store_true", help="no progress lines")
+    ap.add_argument(
+        "--save-history",
+        action="store_true",
+        help="with --execute: save the check to the local history DB (opens in the app)",
+    )
+    ap.add_argument("--title", help="history title (default: the .tex file name)")
     args = ap.parse_args(argv)
+    if args.save_history and not args.execute:
+        ap.error("--save-history needs --execute (a dry run has no verdicts)")
     cfg = load_config()
     model = cfg["models"][args.model]
     run_id = args.run_id or default_run_id(args.tex, cfg, model)
@@ -1122,6 +1140,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         write_results(run, args.out)
         print(f"wrote {len(run.instances)} rows to {args.out}")
+    if args.save_history:
+        from vericite.store.history import HistoryStore, save_run
+
+        store = HistoryStore.from_config(cfg)
+        check_id = save_run(store, run, title=args.title, filename=Path(args.tex).name)
+        print(f"saved to history as check {check_id} ({store.path})")
     return 0
 
 

@@ -71,6 +71,8 @@ fetch:                  # step 3 (fetch/sources.py, fetch/http.py)
     arxiv.org: 1.0
 live:                   # the live pipeline (graph.py)
   citation_concurrency: 4   # citations verified at a time (each runs its samples in parallel too)
+history:                # local SQLite history of checks (store/history.py; plan §9.2, D20)
+  db: ~/.vericite/history.db   # outside the repo; VERICITE_HISTORY_DB overrides; drafts never stored
 abstention:
   tau: 0.9              # tuned on dev (D10; results/tau-dev-haiku): vote share >= 0.9, coverage 0.83, accuracy 0.74
 budget:                 # spend guard (src/vericite/verify/budget.py); approvals via `vericite approve`

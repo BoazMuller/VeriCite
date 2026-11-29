@@ -138,6 +138,12 @@ class SpyGuard(SpendGuard):
 
 @pytest.fixture
 def env(tmp_path):
+    return make_env(tmp_path)
+
+
+def make_env(tmp_path):
+    """Fake HTTP, models and Anthropic client around ``graph.LiveDeps`` (also used by
+    ``test_app_service.py``)."""
     (tmp_path / "draft.tex").write_text(TEX)
     (tmp_path / "refs.bib").write_text(BIB)
     cfg = load_config()
