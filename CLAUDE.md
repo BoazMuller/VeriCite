@@ -11,6 +11,7 @@ Agentic RAG tool that checks whether citations in a LaTeX draft (`.tex` + `.bib`
 - Claude models: `claude-haiku-5-5` and `claude-sonnet-5-5`, effort fixed at `medium`; never set temperature/top_p/top_k; use structured outputs, not forced tool choice.
 - Cache every LLM call; draw 10 samples once; log token usage and cost.
 - Tune on dev only; test split behind a `--final` flag.
+- All prompt text lives in code (`verify/prompts.py`, later the evidence-check and resolution prompts too). Bump the prompt version on any change and regenerate `docs/prompts.md` (`uv run python scripts/gen_prompts_doc.py`), which is the prompt record for the report.
 - Secrets only in `.env` (never commit). Thesis files and the history DB stay out of git.
 
 ## Spending and secrets (hard rules)

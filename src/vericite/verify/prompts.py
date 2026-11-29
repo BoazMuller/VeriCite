@@ -24,7 +24,7 @@ from typing import Any
 from vericite.fetch.segment import split_sentences
 from vericite.schemas import Passage
 
-PROMPT_VERSION = "verifier-v1"
+PROMPT_VERSION = "verifier-v2"  # v2: passages without a section heading are labelled "main text"
 
 VERIFIER_SYSTEM = """\
 You check whether a cited scientific paper supports the statement that cites it.
@@ -146,8 +146,10 @@ def trim_context(statement: str, context: str | None, window: int = 1) -> str | 
 
 
 def evidence_line(p: Passage) -> str:
+    # Short-format papers (letters, comments) have body text without section headings; the
+    # corpus marks it with an empty "##" heading, so its passages have no section name.
     text = " ".join(p.text.split())
-    return f"{p.pid} [{p.section or 'no section'}]: {text}"
+    return f"{p.pid} [{p.section or 'main text'}]: {text}"
 
 
 def format_evidence(evidence: Sequence[Passage]) -> str:

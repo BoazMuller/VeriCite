@@ -67,7 +67,7 @@ def test_user_message_and_evidence_order():
     assert f"Statement: <<<{STMT}>>>" in user
     assert "Context: <<<Prior work used mice." in user
     assert "Further trials" not in user  # trimmed
-    i, j = user.index("3_1 [Results]: Mortality fell by 33%."), user.index("1_0 [no section]")
+    i, j = user.index("3_1 [Results]: Mortality fell by 33%."), user.index("1_0 [main text]")
     assert i < j  # the given (document) order is kept
     assert "2 passages" in user and user.rstrip().endswith(prompts.FOOTER)
 

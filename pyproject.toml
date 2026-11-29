@@ -56,3 +56,4 @@ ignore = ["N818"]   # exception names SpendNotApproved / BudgetExceeded are part
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]   # long literal LaTeX/test fixtures
+"scripts/gen_prompts_doc.py" = ["E501"]   # long prose literals for the report
