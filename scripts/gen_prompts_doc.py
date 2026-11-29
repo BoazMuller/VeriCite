@@ -1,6 +1,7 @@
 """Write docs/prompts.md from the live prompt code (exact text) plus real dev examples: two
 verifier prompts (pilot subset) and an evidence-check round (and, once E5 has run, a real
-round-2 check with the agent's answers, read from the LLM cache)."""
+round-2 check with the agent's answers, read from the LLM cache), and the resolution agent's
+prompt, tools and a first turn for an entry of the planted-errors demo bibliography."""
 
 import argparse
 import json
@@ -9,12 +10,14 @@ from pathlib import Path
 
 from vericite.eval import llm_runs
 from vericite.eval.evidence import EvidenceBuilder, load_abstracts
+from vericite.latex.bib import parse_bib
 from vericite.research.evidence_check import (
     ResearchSettings,
     ScopedSearcher,
     check_request,
     start,
 )
+from vericite.resolve.agent import AgentSettings, agent_request
 from vericite.verify import prompts
 
 deps = llm_runs.Deps()
@@ -95,7 +98,8 @@ w = out.append
 w("# VeriCite prompts (for the research report)\n")
 w(
     f"Generated from `src/vericite/verify/prompts.py` at prompt versions **`{prompts.PROMPT_VERSION}`** "
-    f"(verifier) and **`{prompts.EVIDENCE_CHECK_VERSION}`** (evidence-check agent). "
+    f"(verifier), **`{prompts.EVIDENCE_CHECK_VERSION}`** (evidence-check agent) and "
+    f"**`{prompts.RESOLUTION_VERSION}`** (resolution agent). "
     "Do not edit by hand. To regenerate after a prompt change, run the generator script described "
     "at the end. Every run records its prompt version in `results/<run_id>/config.yaml`, so "
     "each reported number can be traced to the exact prompt text.\n"
@@ -262,12 +266,87 @@ else:
         "A real round-2 prompt with the agent's answers is added here once the E5 loop_on run "
         "exists (the generator reads it from the LLM cache).\n"
     )
-w("## 7. Prompts still to come\n")
-w("- **Reference-resolution agent** (step 2b): added when built.\n")
+# Resolution agent (step 2b): first turn for the demo entry that code cannot resolve.
+asettings = AgentSettings.from_config(cfg)
+demo_bib = parse_bib("data/demo/planted_errors.bib")
+demo_key = "nishiura2020"
+example_reason = (
+    "OpenAlex: 5 candidates, best title 81 (year mismatch or below threshold); "
+    "Semantic Scholar: 5 candidates, best title 81 (year mismatch or below threshold)"
+)
+res_req = agent_request(
+    demo_bib.entries[demo_key],
+    demo_bib.fields.get(demo_key, {}),
+    example_reason,
+    asettings,
+    entry_type=demo_bib.entry_types.get(demo_key),
+)
+res_params = res_req.params()
+
+w("## 7. Reference-resolution agent (step 2b)\n")
+w("| Aspect | Choice | Why |\n|---|---|---|")
+w(
+    "| Role | Matches one bib entry to the published work it refers to, for entries that "
+    "deterministic resolution (DOI lookup; title search with fuzzy title >= 90 and the same year) "
+    "could not resolve. It writes its own queries, compares candidates and answers with a "
+    "candidate id or unresolved | Code resolves the clean entries for free; the agent handles "
+    "messy ones (plan §2.2 step 2b, D11) |"
+)
+w(
+    f"| Model and reasoning | `{asettings.model}`, effort `medium`, adaptive thinking; standard "
+    "API, one cached request per turn, each authorized by the spend guard | Plan §2.3 |"
+)
+w(
+    f"| Tools | `crossref_search`, `openalex_search`, `semantic_scholar_search` (client-side, "
+    f"strict JSON schema with one `query` string), top {asettings.n_candidates} candidates each, "
+    "every candidate numbered `c1`, `c2`, ... across the run; tool choice left at `auto` (no "
+    "forced tool use) | Three complementary indexes (D15); numbered ids make the answer checkable |"
+)
+w(
+    f"| Loop cap | At most {asettings.max_tool_calls} executed tool calls; a call beyond the cap "
+    "gets an error result asking for the final answer; asking for tools again after that ends "
+    f"the loop as unresolved; at most {asettings.max_turns} turns | Bounded cost (plan §8 agent "
+    "runaway) |"
+)
+w(
+    f"| Acceptance (in code) | The chosen id must be one the tools returned; accept if fuzzy title "
+    f">= {asettings.title_threshold:.0f} and year within ±{asettings.year_tolerance}, otherwise only "
+    "with the agent's `mismatch_explanation` (kept in the resolution's reason) | Plan §2.5; §8 "
+    "wrong resolution: the resolved title is shown next to the bib entry |"
+)
+w(
+    "| Prompt-injection guard | Entry and tool results declared untrusted; `<<< >>>` delimiters; "
+    "structured output; candidate ids validated | Plan §8 |"
+)
+w(
+    "| Output | Structured outputs: `status` (match / unresolved), `candidate_id`, `reason`, "
+    "`mismatch_explanation` | Parseable; the guardrail is applied to the chosen candidate |"
+)
+w("")
+w("### 7.1 System prompt (verbatim)\n")
+w("```text\n" + res_params["system"][0]["text"] + "\n```\n")
+w("### 7.2 Tool definitions (verbatim)\n")
+w("```json\n" + json.dumps(res_params["tools"], indent=2) + "\n```\n")
+w(
+    "A tool result lists the candidates one per line, for example `c3 | title: ... | authors: "
+    "...; ... (+4 more) | year: 2020 | venue: ... | doi: 10... | type: article` (at most 4,000 "
+    "characters). A call beyond the cap gets this error result:\n"
+)
+w("```text\n" + prompts.RESOLUTION_TOOL_CAP.format(n=asettings.max_tool_calls) + "\n```\n")
+w("### 7.3 First turn for a demo entry\n")
+w(
+    f"`{demo_key}` in `data/demo/planted_errors.bib` has no DOI and a shortened title, so the "
+    "title search scores it below 90 and it goes to the agent. The failure line below is an "
+    "example of the reason text deterministic resolution passes on:\n"
+)
+w("```text\n" + res_params["messages"][0]["content"] + "\n```\n")
+w("Output schema:\n")
+w("```json\n" + json.dumps(res_params["output_config"]["format"]["schema"], indent=2) + "\n```\n")
 w("## Regenerating this file\n")
 w(
     "The generator lives at `scripts/gen_prompts_doc.py`: `uv run python scripts/gen_prompts_doc.py`. "
-    "It needs the corpus (`data/scripts/get_citation_integrity.py`) and the local retrieval models.\n"
+    "It needs the corpus (`data/scripts/get_citation_integrity.py`), the local retrieval models "
+    "and `data/demo/planted_errors.bib`.\n"
 )
 Path("docs/prompts.md").write_text("\n".join(out))
 print("wrote docs/prompts.md")

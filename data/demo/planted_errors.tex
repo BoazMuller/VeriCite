@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[authoryear,round]{natbib}
+\usepackage[T1]{fontenc}
+
+\title{Early epidemiology of COVID-19: a short review\\(VeriCite demo with planted citation errors)}
+\author{VeriCite demo}
+\date{}
+
+% Demo input for VeriCite (plan §4.2). Every cited work is open access with full text in PMC.
+% Three citations contain planted errors; data/demo/README.md is the answer key.
+
+\begin{document}
+\maketitle
+
+\section{Transmission}
+
+Early in the outbreak, the basic reproduction number of the novel coronavirus was estimated at around 2.2, indicating the potential for sustained human-to-human transmission \citep{riou2020}.
+In Wuhan, the median daily reproduction number fell from 2.35 one week before travel restrictions were introduced on 23 January 2020 to 1.05 one week after \citep{kucharski2020}.
+Using the travel history and symptom onset of 88 confirmed cases detected outside Wuhan, \citet{backer2020} estimated the mean incubation period at 8.4 days, ranging from 2.1 to 11.1 days.
+A meta-analysis of eight studies put the median incubation period at 5.1 days, with a 95th percentile of 11.7 days \citep{mcaloon2020}.
+Because the serial interval is close to or shorter than the incubation period, a substantial share of secondary transmission probably occurs before symptom onset \citep{nishiura2020,tindale2020}.
+In clusters in Singapore and Tianjin, the proportion of pre-symptomatic transmission was estimated at 48\% and 62\%, respectively \citep{ganyani2020}.
+
+\section{Asymptomatic infection and household spread}
+
+About one in five people infected with SARS-CoV-2 remain asymptomatic throughout their infection \citep{buitrago2020}.
+On board the Diamond Princess cruise ship, the delay-adjusted asymptomatic proportion was estimated at 17.9\% \citep{mizumoto2020}.
+Households are a major setting for transmission: the household secondary attack rate was 16.6\%, higher than for SARS-CoV and MERS-CoV \citep{madewell2020}.
+Although viral RNA is shed for 17 days on average in the upper respiratory tract, no study detected live virus beyond day 9 of illness \citep{cevik2021}.
+
+\section{Severity}
+
+On the Diamond Princess, the corrected infection fatality ratio was 1.3\% across all ages and 6.4\% among passengers aged 70 years and older \citep{russell2020}.
+The infection fatality rate rises exponentially with age, from 0.002\% at age 10 to 15\% at age 85 \citep{mizumoto2020}.
+After adjusting for demography and under-ascertainment, the case fatality ratio in China was estimated at 1.38\% \citep{verity2020}.
+Infected Syrian hamsters develop severe lung lesions that share characteristics with the lung injury seen in patients with COVID-19 \citep{imai2020}.
+People who recover from COVID-19 are fully protected against reinfection \citep{imai2020}.
+
+\bibliographystyle{plainnat}
+\bibliography{planted_errors}
+
+\end{document}

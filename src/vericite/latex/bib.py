@@ -3,6 +3,10 @@
 ``parse_bib`` turns a ``.bib`` file into ``{key: BibRef}`` with plain-text title (LaTeX markup
 and protective braces removed), author list, year and normalised DOI. ``lookup`` matches a cite
 key exactly first and case-insensitively second (BibTeX itself is case-insensitive about keys).
+
+``Bibliography.fields`` keeps a few more raw fields per entry (journal, eprint, url, ...) as
+plain text: reference resolution uses them (a DOI in ``url``, an arXiv ``eprint``) and the
+resolution agent sees them.
 """
 
 from __future__ import annotations
@@ -17,6 +21,25 @@ from pylatexenc.latex2text import LatexNodes2Text
 from vericite.schemas import BibRef
 
 _L2T = LatexNodes2Text()
+
+# Raw fields kept for reference resolution (step 2), as plain text.
+EXTRA_FIELDS = (
+    "journal",
+    "booktitle",
+    "publisher",
+    "volume",
+    "number",
+    "pages",
+    "eprint",
+    "archiveprefix",
+    "primaryclass",
+    "url",
+    "note",
+    "howpublished",
+    "institution",
+    "school",
+    "type",
+)
 
 
 def latex_to_plain(value: str | None) -> str | None:
@@ -98,6 +121,7 @@ class Bibliography:
     failed_blocks: int = 0
     duplicate_keys: list[str] = field(default_factory=list)
     corporate_authors: set[str] = field(default_factory=set)
+    fields: dict[str, dict[str, str]] = field(default_factory=dict)  # key -> EXTRA_FIELDS
 
     def lookup(self, key: str) -> BibRef | None:
         if key in self.entries:
@@ -140,6 +164,13 @@ def parse_bib_string(text: str) -> Bibliography:
             doi=normalize_doi(_field(entry, "doi")),
         )
         bib.entry_types[key] = entry.entry_type
+        extra = {}
+        for name in EXTRA_FIELDS:
+            raw = _field(entry, name)
+            value = raw.strip() if name in ("url", "eprint") and raw else latex_to_plain(raw)
+            if value:
+                extra[name] = value
+        bib.fields[key] = extra
     # Duplicate keys are reported by bibtexparser as failed blocks; record their keys too.
     for block in library.failed_blocks:
         k = getattr(block, "key", None)

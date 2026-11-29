@@ -34,9 +34,43 @@ research:               # evidence-check agent + re-search loop (step 5; D8); sa
   enabled: false        # live tool default until E5 decides
   max_extra_rounds: 2   # extra searches; one check before each, so <= 2 checks and 3 retrievals
   max_evidence_passages: 10
-resolution_agent:
+  estimate: {assumed_trigger_rate: 0.5}   # dry-run share of citations getting a second check
+resolution:             # step 2a, code (resolve/deterministic.py)
+  title_threshold: 90   # fuzzy title (rapidfuzz token_sort_ratio) for a title-search match; year must match
+  doi_title_floor: 60   # a bib DOI whose title scores below this is not trusted (wrong-resolution guard)
+  n_candidates: 5
+resolution_agent:       # step 2b, Haiku fallback for unresolved entries only (D11)
   model: claude-haiku-5-5
   max_tool_calls: 6
+  max_tokens: 2048
+  n_candidates: 5       # per search tool
+  title_threshold: 80   # accept if title >= 80 and year within +-1, or the agent explains the mismatch
+  year_tolerance: 1
+  estimate: {expected_turns: 3, turn_chars: 2200}   # dry-run sizing (resolve/agent.py)
+fetch:                  # step 3 (fetch/sources.py, fetch/http.py)
+  min_full_text_chars: 3000   # body text outside the abstract; less falls through to the next source
+  title_word_share: 0.6       # generic pages must contain this share of the title's content words
+  min_abstract_chars: 150
+  max_locations: 4            # Unpaywall OA locations tried
+  max_links: 4                # OpenAlex / Semantic Scholar OA links tried
+  connect_timeout: 10
+  read_timeout: 30
+  max_retries: 3
+  max_mb: 40
+  http_cache: ~/.vericite/cache/http   # API responses and OA texts; local only, never redistributed
+  doc_cache: ~/.vericite/cache/docs    # segmented documents per DOI (A15)
+  index_cache: ~/.vericite/cache       # IndexCache root (index/<doc>/...)
+  rate_limits:                # seconds between requests per host
+    api.crossref.org: 0.2
+    api.openalex.org: 0.15
+    api.semanticscholar.org: 1.1
+    api.unpaywall.org: 0.1
+    www.ebi.ac.uk: 0.1
+    eutils.ncbi.nlm.nih.gov: 0.34
+    pmc.ncbi.nlm.nih.gov: 0.34
+    arxiv.org: 1.0
+live:                   # the live pipeline (graph.py)
+  citation_concurrency: 4   # citations verified at a time (each runs its samples in parallel too)
 abstention:
   tau: 0.9              # tuned on dev (D10; results/tau-dev-haiku): vote share >= 0.9, coverage 0.83, accuracy 0.74
 budget:                 # spend guard (src/vericite/verify/budget.py); approvals via `vericite approve`

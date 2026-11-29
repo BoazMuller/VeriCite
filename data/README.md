@@ -14,7 +14,7 @@
     kept), otherwise the PubMed abstract (NCBI idconv -> efetch) with an OpenAlex fallback. It
     needs `UNPAYWALL_EMAIL` in the env file (sent as the contact address, never printed). Until it
     has been run, the abstract arm excludes the citations of the 15 articles without one.
-- `demo/`: planted-error example (to be written). Thesis files stay local and are never committed.
+- `demo/`: `planted_errors.{tex,bib}`, a short review citing 14 open-access biomedical papers (16 citations) with three planted errors; `demo/README.md` is the answer key. Thesis files stay local and are never committed.
 
 ## What the corpus files are, and which we use
 
