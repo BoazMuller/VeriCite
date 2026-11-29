@@ -8,11 +8,24 @@ before each request or batch submission and ``SpendGuard.record(...)`` for each 
 
 Request shape (the only one ever sent, identical for ``messages.create`` and batch ``params``)::
 
-    model, max_tokens, system, messages=[{"role": "user", "content": user}],
+    model, max_tokens, system, messages=[{"role": "user", "content": user}, *history],
+    [tools=[...],]
     output_config={"effort": "medium", "format": {"type": "json_schema", "schema": ...}}
 
 No ``thinking`` (adaptive thinking is the default on these models), no ``temperature`` /
-``top_p`` / ``top_k``, no ``tool_choice`` and no ``fallbacks``.
+``top_p`` / ``top_k``, no ``tool_choice`` (``auto`` is the default; forced tool choice is not
+used) and no ``fallbacks``.
+
+Client-side tool use (the resolution agent, step 2b): a request may carry ``tools`` (strict
+JSON-schema tool definitions) and ``history`` (the earlier turns: assistant content blocks,
+thinking blocks included and unchanged, and user ``tool_result`` blocks). A response with
+``stop_reason == "tool_use"`` is a valid turn; its tool calls are returned in
+``LLMResult.tool_calls`` and its content blocks in ``LLMResult.content`` for the next turn.
+:meth:`LLMClient.run_tool_loop` runs the loop with a hard cap on executed tool calls. Every turn
+is one ordinary request: cached by (model, effort, prompt hash of the whole conversation so far,
+sample 0), authorized by the spend guard before it is sent and recorded after. Tool-use requests
+always use the standard API (the loop is sequential). Requests without tools and history hash
+exactly as before.
 
 Cache (SQLite, default ``~/.vericite/llm_cache.sqlite``): a sample is keyed by
 ``(model, effort, prompt_hash, sample_idx)``; only valid samples are cached, and a cached sample
@@ -44,7 +57,7 @@ from typing import Any, NamedTuple
 import anthropic
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
-from vericite.schemas import EvidenceCheck, VerifierSample
+from vericite.schemas import EvidenceCheck, ResolutionAnswer, VerifierSample
 from vericite.verify.budget import (
     BudgetExceeded,
     SpendGuard,
@@ -59,6 +72,7 @@ ALLOWED_EFFORTS: tuple[str, ...] = ("medium",)  # D4: medium for every call
 OUTPUT_MODELS: dict[str, type[BaseModel]] = {
     "VerifierSample": VerifierSample,
     "EvidenceCheck": EvidenceCheck,
+    "ResolutionAnswer": ResolutionAnswer,
 }
 DEFAULT_CACHE_DB = "~/.vericite/llm_cache.sqlite"
 BILLED = ("valid", "invalid")  # attempt statuses that cost money
@@ -88,12 +102,20 @@ class CacheKey(NamedTuple):
     sample_idx: int
 
 
+class ToolCall(BaseModel):
+    """One client-side tool call requested by the model."""
+
+    id: str
+    name: str
+    input: dict[str, Any]
+
+
 class LLMRequest(BaseModel):
-    """One sample of one prompt."""
+    """One sample of one prompt (or one turn of a tool-use conversation)."""
 
     model_config = ConfigDict(frozen=True)
 
-    task: str  # "verifier", "evidence_check" (later "resolve")
+    task: str  # "verifier", "evidence_check", "resolution"
     model: str
     effort: str = "medium"
     system: tuple[dict[str, Any], ...] = ()  # text blocks; a block may carry cache_control
@@ -102,6 +124,8 @@ class LLMRequest(BaseModel):
     max_tokens: int = 4096
     sample_idx: int = 0
     prompt_version: str = ""  # part of the prompt hash: bumping it invalidates the cache
+    history: tuple[dict[str, Any], ...] = ()  # earlier turns of a tool-use conversation
+    tools: tuple[dict[str, Any], ...] = ()  # client-side tool definitions (strict schemas)
 
     @field_validator("model")
     @classmethod
@@ -144,12 +168,17 @@ class LLMRequest(BaseModel):
         max_tokens, model and sample index are not part of it: they are in the cache key or
         do not change what is asked.
         """
-        payload = {
+        payload: dict[str, Any] = {
             "system": list(self.system),
             "user": self.user,
             "schema": output_schema(self.output_model),
             "prompt_version": self.prompt_version,
         }
+        # Only tool-use requests carry these keys, so every other request hashes as before.
+        if self.tools:
+            payload["tools"] = list(self.tools)
+        if self.history:
+            payload["history"] = list(self.history)
         return hashlib.sha256(_canonical(payload).encode()).hexdigest()
 
     @property
@@ -159,7 +188,12 @@ class LLMRequest(BaseModel):
     @cached_property
     def prompt_chars(self) -> int:
         schema_chars = len(_canonical(output_schema(self.output_model)))
-        return sum(len(b.get("text", "")) for b in self.system) + len(self.user) + schema_chars
+        extra = (len(_canonical(list(self.tools))) if self.tools else 0) + (
+            len(_canonical(list(self.history))) if self.history else 0
+        )
+        return (
+            sum(len(b.get("text", "")) for b in self.system) + len(self.user) + schema_chars + extra
+        )
 
     @cached_property
     def cached_chars(self) -> int:
@@ -170,7 +204,9 @@ class LLMRequest(BaseModel):
         p: dict[str, Any] = {"model": self.model, "max_tokens": self.max_tokens}
         if self.system:
             p["system"] = [dict(b) for b in self.system]
-        p["messages"] = [{"role": "user", "content": self.user}]
+        p["messages"] = [{"role": "user", "content": self.user}, *(dict(m) for m in self.history)]
+        if self.tools:
+            p["tools"] = [dict(t) for t in self.tools]
         p["output_config"] = {
             "effort": self.effort,
             "format": {"type": "json_schema", "schema": output_schema(self.output_model)},
@@ -193,6 +229,28 @@ class LLMResult:
     attempts: int = 0
     latency_s: float | None = None
     from_cache: bool = False  # True: served from the cache in this run, so it cost $0 now
+    tool_calls: list[ToolCall] = field(default_factory=list)  # a tool-use turn's calls
+    content: list[dict[str, Any]] = field(default_factory=list)  # tool-use requests only
+
+
+@dataclass
+class ToolLoopResult:
+    """Outcome of :meth:`LLMClient.run_tool_loop`."""
+
+    final: BaseModel | None  # the validated final answer; None if the loop did not finish
+    turns: list[LLMResult]
+    tool_calls: int  # tool calls actually executed (never more than the cap)
+    stop: str  # "answered" | "turn_failed" | "tool_cap" | "max_turns"
+    error: str | None = None
+    transcript: list[dict[str, Any]] = field(default_factory=list)  # the history after the loop
+
+    @property
+    def cost_usd(self) -> float:
+        return sum(t.cost_usd for t in self.turns if not t.from_cache)
+
+    @property
+    def latency_s(self) -> float:
+        return sum(t.latency_s or 0.0 for t in self.turns)
 
 
 @dataclass
@@ -256,6 +314,10 @@ def parse_message(msg: Any, output_model: str) -> tuple[BaseModel | None, str, b
     stop = getattr(msg, "stop_reason", None)
     if stop == "max_tokens":
         return None, text, False, "truncated"
+    if stop == "tool_use":
+        if tool_calls_of(msg):
+            return None, text, True, None
+        return None, text, False, "tool_use without a tool call"
     if stop == "refusal":
         details = getattr(msg, "stop_details", None)
         category = getattr(details, "category", None) if details is not None else None
@@ -266,6 +328,33 @@ def parse_message(msg: Any, output_model: str) -> tuple[BaseModel | None, str, b
         first = e.errors()[0] if e.errors() else {}
         loc = ".".join(str(x) for x in first.get("loc", ()))
         return None, text, False, f"validation: {loc} {first.get('msg', str(e))}".strip()
+
+
+def tool_calls_of(msg: Any) -> list[ToolCall]:
+    """The client-side tool calls of a response (``tool_use`` blocks), in order."""
+    calls = []
+    for b in getattr(msg, "content", []) or []:
+        if getattr(b, "type", "") == "tool_use":
+            calls.append(ToolCall(id=b.id, name=b.name, input=dict(getattr(b, "input", {}) or {})))
+    return calls
+
+
+def _drop_none(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: _drop_none(v) for k, v in obj.items() if v is not None}
+    if isinstance(obj, list):
+        return [_drop_none(v) for v in obj]
+    return obj
+
+
+def content_of(msg: Any) -> list[dict[str, Any]]:
+    """A response's content blocks as request params, unchanged (thinking blocks included;
+    unset fields dropped, the same whether the turn is live or read from the cache)."""
+    out = []
+    for b in getattr(msg, "content", []) or []:
+        dump = getattr(b, "model_dump", None)
+        out.append(_drop_none(dump(mode="json") if callable(dump) else dict(b)))
+    return out
 
 
 def is_retryable(exc: BaseException) -> bool:
@@ -570,6 +659,10 @@ class LLMClient:
         self._client = client
         self._sleep = sleep
         self._progress = progress
+        # Shared by every concurrent run() on this client: the spend guard sees the worst cases
+        # of all requests in flight, and the ledger is never read while a line is written.
+        self._guard_lock = threading.Lock()
+        self._reserved = 0.0
 
     # -- lazy pieces --------------------------------------------------------------------------
 
@@ -692,6 +785,8 @@ class LLMClient:
         Raises SpendNotApproved / BudgetExceeded before any unapproved request is sent.
         """
         requests = list(requests)
+        if batch and any(r.tools or r.history for r in requests):
+            raise ValueError("tool-use requests run on the standard API (batch=False)")
         unique: dict[CacheKey, LLMRequest] = {}
         for r in requests:
             unique.setdefault(r.key, r)
@@ -704,6 +799,75 @@ class LLMClient:
             else:
                 self._run_standard(todo, run_id, results)
         return [results[r.key] for r in requests]
+
+    def run_tool_loop(
+        self,
+        request: LLMRequest,
+        execute: Callable[[ToolCall], tuple[str, bool]],
+        run_id: str,
+        *,
+        max_tool_calls: int,
+        cap_message: str,
+        max_turns: int | None = None,
+    ) -> ToolLoopResult:
+        """A client-side tool-use loop on the standard API, one guarded request per turn.
+
+        ``execute(call)`` returns (result text, is_error). At most ``max_tool_calls`` calls are
+        executed; a call beyond the cap gets ``cap_message`` as an error result instead, and if
+        the model asks for tools again after that, the loop stops (``stop="tool_cap"``). Each
+        turn's assistant content goes back unchanged (thinking blocks included). Turns are
+        cached, so re-running the same loop with the same tool results costs nothing.
+        """
+        if not request.tools:
+            raise ValueError("run_tool_loop needs a request with tools")
+        max_turns = max_turns or max_tool_calls + 2
+        history: list[dict[str, Any]] = list(request.history)
+        turns: list[LLMResult] = []
+        n_exec = 0
+        capped = False
+        for _ in range(max_turns):
+            req = request.model_copy(update={"history": tuple(history)})
+            res = self.run([req], run_id, batch=False)[0]
+            turns.append(res)
+            if not res.valid:
+                return ToolLoopResult(None, turns, n_exec, "turn_failed", res.error, history)
+            if not res.tool_calls:
+                return ToolLoopResult(res.parsed, turns, n_exec, "answered", None, history)
+            if capped:
+                return ToolLoopResult(
+                    None,
+                    turns,
+                    n_exec,
+                    "tool_cap",
+                    f"asked for more tools after the cap of {max_tool_calls}",
+                    history,
+                )
+            results = []
+            for call in res.tool_calls:
+                if n_exec >= max_tool_calls:
+                    capped = True
+                    text, is_error = cap_message, True
+                else:
+                    n_exec += 1
+                    try:
+                        text, is_error = execute(call)
+                    except Exception as e:  # noqa: BLE001 - reported to the model as a tool error
+                        text, is_error = f"The tool failed ({type(e).__name__}).", True
+                block: dict[str, Any] = {
+                    "type": "tool_result",
+                    "tool_use_id": call.id,
+                    "content": text,
+                }
+                if is_error:
+                    block["is_error"] = True
+                results.append(block)
+            history += [
+                {"role": "assistant", "content": res.content},
+                {"role": "user", "content": results},
+            ]
+        return ToolLoopResult(
+            None, turns, n_exec, "max_turns", f"no answer after {max_turns} turns", history
+        )
 
     def _fill_from_cache(
         self,
@@ -721,9 +885,19 @@ class LLMClient:
             row = self.cache.get_sample(k)
             if row is None:
                 continue
+            tool_turn = row["stop_reason"] == "tool_use"
+            calls, content = [], []
+            if tool_turn:
+                calls = [ToolCall(**c) for c in json.loads(row["parsed_json"])["tool_calls"]]
+            if r.tools:
+                content = _drop_none(json.loads(row["response_json"]).get("content", []))
             results[k] = LLMResult(
                 key=k,
-                parsed=OUTPUT_MODELS[r.output_model].model_validate_json(row["parsed_json"]),
+                parsed=None
+                if tool_turn
+                else OUTPUT_MODELS[r.output_model].model_validate_json(row["parsed_json"]),
+                tool_calls=calls,
+                content=content,
                 text=row["parsed_json"],
                 usage=Usage(**json.loads(row["usage_json"])),
                 thinking_tokens=row["thinking_tokens"] or 0,
@@ -778,11 +952,13 @@ class LLMClient:
         latency_s: float | None,
         batch_id: str | None = None,
         custom_id: str | None = None,
+        with_content: bool = False,
     ) -> LLMResult:
         """Record the billed result in the ledger, validate it, cache it if valid."""
         usage, thinking = usage_from_api(getattr(msg, "usage", None))
         parsed, text, valid, error = parse_message(msg, output_model)
         stop = getattr(msg, "stop_reason", None)
+        calls = tool_calls_of(msg) if valid and stop == "tool_use" else []
         meta = {
             "task": task,
             "prompt_hash": key.prompt_hash,
@@ -812,12 +988,16 @@ class LLMClient:
             custom_id=custom_id,
         )
         if valid:
-            assert parsed is not None
+            if calls:
+                parsed_json = json.dumps({"tool_calls": [c.model_dump() for c in calls]})
+            else:
+                assert parsed is not None
+                parsed_json = parsed.model_dump_json()
             self.cache.put_sample(
                 key,
                 task=task,
                 response_json=_message_json(msg),
-                parsed_json=parsed.model_dump_json(),
+                parsed_json=parsed_json,
                 usage=usage,
                 thinking_tokens=thinking,
                 cost=cost,
@@ -839,6 +1019,8 @@ class LLMClient:
             error=error,
             attempts=attempt,
             latency_s=latency_s,
+            tool_calls=calls,
+            content=content_of(msg) if with_content else [],
         )
 
     def _backoff(self, n: int) -> None:
@@ -862,8 +1044,7 @@ class LLMClient:
     def _run_standard(
         self, todo: dict[CacheKey, LLMRequest], run_id: str, results: dict[CacheKey, LLMResult]
     ) -> None:
-        lock = threading.Lock()
-        reserved = [0.0]  # worst cases of requests sent and not yet recorded
+        lock = self._guard_lock
         stop = threading.Event()
 
         def one(req: LLMRequest) -> LLMResult | None:
@@ -881,11 +1062,12 @@ class LLMClient:
                     if stop.is_set():
                         return None
                     try:
-                        self.guard.authorize(run_id, worst + reserved[0])
+                        # worst cases of requests sent and not yet recorded, in any thread
+                        self.guard.authorize(run_id, worst + self._reserved)
                     except (SpendNotApproved, BudgetExceeded):
                         stop.set()
                         raise
-                    reserved[0] += worst
+                    self._reserved += worst
                 attempt += 1
                 try:
                     self.cache.put_prompt(req)
@@ -895,7 +1077,7 @@ class LLMClient:
                     latency = time.perf_counter() - t0
                 except Exception as e:
                     with lock:
-                        reserved[0] -= worst
+                        self._reserved -= worst
                     if not is_retryable(e):
                         stop.set()
                         if isinstance(e, anthropic.APIStatusError):
@@ -925,9 +1107,10 @@ class LLMClient:
                             attempt=attempt,
                             batch=False,
                             latency_s=latency,
+                            with_content=bool(req.tools),
                         )
                     finally:
-                        reserved[0] -= worst
+                        self._reserved -= worst
                 if res.valid:
                     return res
                 n_invalid += 1

@@ -36,7 +36,8 @@ class SourceDocument(BaseModel):
     doc_id: str
     title: str | None = None
     passages: list[Passage]
-    origin: Literal["dataset", "unpaywall", "pmc", "arxiv", "oa_link", "abstract_only"]
+    # "none": nothing was found (coverage "unverifiable"); added to the plan's list in session 6
+    origin: Literal["dataset", "unpaywall", "pmc", "arxiv", "oa_link", "abstract_only", "none"]
     coverage: Literal["full_text", "abstract_only", "unverifiable"]
     oa_url: str | None = None
     oa_version: str | None = None  # Unpaywall publishedVersion / acceptedVersion / submittedVersion
@@ -70,6 +71,17 @@ class Resolution(BaseModel):
     oa_urls: list[str] = []
     reason: str | None = None
     tool_calls: int = 0
+    # Added in session 6 (additive): the resolved work's year, shown next to the bib entry, and
+    # its other identifiers (openalex, pmcid, pmid, arxiv, s2), used by the fetch chain.
+    year: int | None = None
+    ids: dict[str, str] = {}
+
+
+class ResolutionAnswer(BaseModel):  # step 2b output: the resolution agent's final answer
+    status: Literal["match", "unresolved"]
+    candidate_id: str | None  # id of the chosen candidate exactly as shown in a tool result
+    reason: str  # why this candidate is the cited work (or why none is)
+    mismatch_explanation: str | None  # why a title or year difference is acceptable; else null
 
 
 class EvidenceCheck(BaseModel):  # step 5 output, one per round

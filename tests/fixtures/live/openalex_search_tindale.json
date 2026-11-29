@@ -1,0 +1,357 @@
+{
+ "meta": {
+  "count": 2
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W3035882304",
+   "doi": "https://doi.org/10.7554/elife.57149",
+   "title": "Evidence for transmission of COVID-19 prior to symptom onset",
+   "display_name": "Evidence for transmission of COVID-19 prior to symptom onset",
+   "publication_year": 2020,
+   "type": "article",
+   "ids": {
+    "openalex": "https://openalex.org/W3035882304",
+    "doi": "https://doi.org/10.7554/elife.57149",
+    "mag": "3035882304",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/32568070",
+    "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/7386904"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "gold",
+    "oa_url": "https://doi.org/10.7554/elife.57149",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "id": "doi:10.7554/elife.57149",
+    "doi": "https://doi.org/10.7554/elife.57149",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.7554/elife.57149",
+    "pdf_url": null,
+    "source": {
+     "display_name": "eLife"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "eLife",
+    "raw_type": "journal-article"
+   },
+   "locations": [
+    {
+     "id": "doi:10.7554/elife.57149",
+     "doi": "https://doi.org/10.7554/elife.57149",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.7554/elife.57149",
+     "pdf_url": null,
+     "source": {
+      "display_name": "eLife"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "journal-article"
+    },
+    {
+     "id": "doi:10.1101/2020.03.03.20029983",
+     "doi": "https://doi.org/10.1101/2020.03.03.20029983",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1101/2020.03.03.20029983",
+     "pdf_url": "https://www.medrxiv.org/content/medrxiv/early/2020/03/06/2020.03.03.20029983.full.pdf",
+     "source": {
+      "display_name": "medRxiv"
+     },
+     "license": "cc-by-nc",
+     "license_id": "https://openalex.org/licenses/cc-by-nc",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "medRxiv",
+     "raw_type": "posted-content"
+    },
+    {
+     "id": "pmh:oai:alma.31UKB_LEU:9940743539802711",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://scholarlypublications.universiteitleiden.nl/handle/1887/3185099",
+     "pdf_url": "https://scholarlypublications.universiteitleiden.nl/download/1887/3185099/1?col=81522199330002711",
+     "source": {
+      "display_name": "Leiden Repository (Leiden University)"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "http://purl.org/coar/resource_type/c_6501"
+    },
+    {
+     "id": "pmh:oai:pubmedcentral.nih.gov:7386904",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386904/",
+     "pdf_url": null,
+     "source": {
+      "display_name": "PubMed Central"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "Text"
+    },
+    {
+     "id": "pmid:32568070",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/32568070",
+     "pdf_url": null,
+     "source": {
+      "display_name": "PubMed"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "Journal Article"
+    },
+    {
+     "id": "pmh:oai:scholarlypublications.universiteitleiden.nl:9940743539802711",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://hdl.handle.net/1887/3185099",
+     "pdf_url": null,
+     "source": {
+      "display_name": "Leiden Repository (Leiden University)"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "eLife",
+     "raw_type": "journal article"
+    },
+    {
+     "id": "pmh:oai:scholarbank.nus.edu.sg:10635/197934",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://scholarbank.nus.edu.sg/handle/10635/197934",
+     "pdf_url": null,
+     "source": {
+      "display_name": "National University of Singapore"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "Scopus OA2020",
+     "raw_type": "Article"
+    },
+    {
+     "id": "pmh:oai:doaj.org/article:bf7b2d7a89434979ade2bc96506058e0",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://doaj.org/article/bf7b2d7a89434979ade2bc96506058e0",
+     "pdf_url": null,
+     "source": {
+      "display_name": "DOAJ (DOAJ: Directory of Open Access Journals)"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "eLife, Vol 9 (2020)",
+     "raw_type": "article"
+    },
+    {
+     "id": "pmh:oai:rivm.openrepository.com:10029/623947",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://hdl.handle.net/10029/623947",
+     "pdf_url": null,
+     "source": {
+      "display_name": "Rivm (National Institute for Public Health and the Environment)"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "eLife",
+     "raw_type": "Article"
+    },
+    {
+     "id": "pmh:oai:rivm.openrepository.com:10029/652494",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://rivm.openrepository.com/handle/10029/652494",
+     "pdf_url": null,
+     "source": {
+      "display_name": "Rivm Repository (Netherlands National Institute for Public Health and the Environment)"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "Article"
+    },
+    {
+     "id": "pmh:oai:scholarlypublications.universiteitleiden.nl:item_3185099",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://elifesciences.org/articles/57149",
+     "pdf_url": null,
+     "source": {
+      "display_name": "Leiden Repository (Leiden University)"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "eLife",
+     "raw_type": "Article / Letter to editor"
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.7554/elife.57149",
+    "doi": "https://doi.org/10.7554/elife.57149",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.7554/elife.57149",
+    "pdf_url": null,
+    "source": {
+     "display_name": "eLife"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "eLife",
+    "raw_type": "journal-article"
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Lauren C. Tindale"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michelle Coombe"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jessica E. Stockdale"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3045701291",
+   "doi": "https://doi.org/10.7554/elife.57149.sa2",
+   "title": "Author response: Evidence for transmission of COVID-19 prior to symptom onset",
+   "display_name": "Author response: Evidence for transmission of COVID-19 prior to symptom onset",
+   "publication_year": 2020,
+   "type": "peer-review",
+   "ids": {
+    "openalex": "https://openalex.org/W3045701291",
+    "doi": "https://doi.org/10.7554/elife.57149.sa2",
+    "mag": "3045701291"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "gold",
+    "oa_url": "https://doi.org/10.7554/elife.57149.sa2",
+    "any_repository_has_fulltext": false
+   },
+   "best_oa_location": {
+    "id": "doi:10.7554/elife.57149.sa2",
+    "doi": "https://doi.org/10.7554/elife.57149.sa2",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.7554/elife.57149.sa2",
+    "pdf_url": null,
+    "source": {
+     "display_name": "eLife"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": null,
+    "raw_type": "peer-review"
+   },
+   "locations": [
+    {
+     "id": "doi:10.7554/elife.57149.sa2",
+     "doi": "https://doi.org/10.7554/elife.57149.sa2",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.7554/elife.57149.sa2",
+     "pdf_url": null,
+     "source": {
+      "display_name": "eLife"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": null,
+     "raw_type": "peer-review"
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.7554/elife.57149.sa2",
+    "doi": "https://doi.org/10.7554/elife.57149.sa2",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.7554/elife.57149.sa2",
+    "pdf_url": null,
+    "source": {
+     "display_name": "eLife"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": null,
+    "raw_type": "peer-review"
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Lauren C. Tindale"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jessica E. Stockdale"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michelle Coombe"
+     }
+    }
+   ]
+  }
+ ]
+}

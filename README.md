@@ -20,7 +20,7 @@ MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs
 | Pilot → E2, E3, E4 on dev | done (session 3) |
 | Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ = 0.9 set in `configs/base.yaml` |
 | Evidence-check agent + re-search loop (LangGraph: `research/`, `graph.py`); E5 runner (`e5`) | built (session 5); E5 on dev awaits approval of `e5-dev-haiku-loopon` |
-| Live pipeline (reference resolution, Unpaywall fetch chain) | to do |
+| Live pipeline: reference resolution (code + Haiku agent fallback), fetch chain (Unpaywall → PMC XML → arXiv → OA link → abstract) with coverage tags, full LangGraph pipeline + CLI (`python -m vericite.graph`); demo with planted errors ([data/demo/README.md](data/demo/README.md)) | built (session 6); free dry runs on the demo and thesis next, then approval of `live-planted_errors-haiku` |
 | Streamlit app: round 1 (plain), round 2 (polish) | to do |
 | Test runs (`--final`), thesis evaluation (A2), manual error coding, figures | to do |
 
@@ -30,17 +30,17 @@ The **tool** and the **experiments** share one core pipeline (plan §9), so what
 | Path | Role |
 |---|---|
 | `src/vericite/latex/` | Tool, step 1: extract citing sentences and bib entries |
-| `src/vericite/resolve/` | Tool, step 2: match bib entries to papers (code, plus a Haiku agent fallback) |
-| `src/vericite/fetch/` | Tool, step 3: fetch open-access text, segment it, cache the index |
+| `src/vericite/resolve/` | Tool, step 2: match bib entries to papers (`deterministic.py`; `agent.py`, the Haiku fallback; `tools.py`, Crossref/OpenAlex/Semantic Scholar) |
+| `src/vericite/fetch/` | Tool, step 3: fetch chain (`sources.py`), polite cached HTTP (`http.py`), XML/HTML/PDF/LaTeX to text (`fulltext.py`), segmentation and the per-paper index |
 | `src/vericite/retrieval/` | Tool, step 4: BM25 + dense + RRF + reranker, scoped to one paper |
 | `src/vericite/research/` | Tool, step 5: evidence-check agent (re-search loop) |
 | `src/vericite/verify/` | Tool, steps 6–7: prompts, LLM client (`llm.py`), spend guard (`budget.py`), verifier, aggregation, NLI baseline |
-| `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: pipeline graph, SQLite history, Streamlit app |
+| `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: the live pipeline graph and its CLI, SQLite history, Streamlit app |
 | `src/vericite/data/` | Experiments: Citation-Integrity loader and splits |
 | `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` (verifier runs in `llm_runs.py`, E5 in `research_runs.py`) |
 | `src/vericite/analysis/` | Experiments: A1 error types, abstention τ, paired run comparisons; later error sampling and A2 |
 | `configs/` | `base.yaml` (tool defaults, pricing, budget) and `experiments/e1–e5.yaml` |
-| `data/` | Download scripts, `splits.json`, `abstracts.json`, demo files (raw corpus and thesis are git-ignored) |
+| `data/` | Download scripts, `splits.json`, `abstracts.json`, `demo/` (planted-errors draft and its answer key; raw corpus and thesis are git-ignored) |
 | `results/<run_id>/` | Per run: `config.yaml`, `predictions.jsonl`, `metrics.json`, `summary.md` (re-analyses such as `a1-dev` have no predictions); `results/dev_summary.md` brings the dev results together |
 | `tests/` | Unit tests (offline; the API is always mocked) |
 
@@ -86,6 +86,17 @@ uv run python data/scripts/get_abstracts.py                         # abstracts 
 uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv   # labelling sheet
 ```
 Common options: `--limit N` (smoke run), `--no-batch` (standard API instead of Batch), `--top-k K`.
+
+## Checking a draft (live pipeline)
+```
+uv run python -m vericite.graph data/demo/planted_errors.tex data/demo/planted_errors.bib --run-id live-planted_errors-haiku --details
+uv run vericite approve live-planted_errors-haiku --max-usd <worst case from the dry run>   # you
+uv run python -m vericite.graph data/demo/planted_errors.tex data/demo/planted_errors.bib --run-id live-planted_errors-haiku --execute
+```
+- The dry run does every free step: citation extraction, deterministic reference resolution (DOI lookup on OpenAlex/Crossref, else title search on OpenAlex/Semantic Scholar with fuzzy title ≥ 90 and the same year), the open-access fetch chain, segmentation, indexing and first-round retrieval. It prints the citation count, the resolution routes (doi / search / needs-agent / unresolved), the coverage split (full text / abstract only / unverifiable) and the expected and worst-case cost of the paid steps (Haiku resolution agent for the entries code could not resolve, evidence checks if `research.enabled`, 10 verifier samples), then the approval command.
+- `--execute` runs the paid steps through the spend guard (standard API, several citations at a time) and prints the status counts (not accurate / needs review / irrelevant / accurate), coverage, cost and wall-clock time.
+- Output is counts only by default; `--details` adds a per-key table (still no draft text). `--out results.jsonl` writes per-citation records (statements, resolutions, verdicts), only when asked.
+- Unpaywall needs `UNPAYWALL_EMAIL` in `.env` (sent only as Unpaywall's `email` parameter); without it the chain starts at PMC. HTTP responses and fetched open-access texts are cached under `~/.vericite/cache/` (local, never redistributed), so a re-run repeats no request.
 
 E5 runs the evidence-check rounds as successive Batch API batches: round 1 for every citation, local re-retrieval with the agent's queries, round 2, then one verifier batch. A run therefore waits for up to three batches in turn. Every check and verifier sample is cached, so an interrupted run resumes without paying twice, and citations whose evidence did not change reuse the loop_off (E2 retrieved) samples.
 

@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.2807/1560-7917.es.2020.25.12.2000256",
+  "title": [
+   "Estimating the infection and case fatality ratio for coronavirus disease (COVID-19) using age-adjusted data from the outbreak on the Diamond Princess cruise ship, February 2020"
+  ],
+  "author": [
+   {
+    "given": "Timothy W",
+    "family": "Russell",
+    "sequence": "first",
+    "affiliation": [
+     {
+      "name": "Centre for the Mathematical Modelling of Infectious Diseases, Department of Infectious Disease Epidemiology, London School of Hygiene and Tropical Medicine, London, United Kingdom"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Joel",
+    "family": "Hellewell",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "These authors contributed equally to this work"
+     },
+     {
+      "name": "Centre for the Mathematical Modelling of Infectious Diseases, Department of Infectious Disease Epidemiology, London School of Hygiene and Tropical Medicine, London, United Kingdom"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Christopher I",
+    "family": "Jarvis",
+    "sequence": "additional",
+    "affiliation": [
+     {
+      "name": "These authors contributed equally to this work"
+     },
+     {
+      "name": "Centre for the Mathematical Modelling of Infectious Diseases, Department of Infectious Disease Epidemiology, London School of Hygiene and Tropical Medicine, London, United Kingdom"
+     }
+    ],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2020,
+     3,
+     26
+    ]
+   ]
+  },
+  "container-title": [
+   "Eurosurveillance"
+  ],
+  "type": "journal-article"
+ }
+}

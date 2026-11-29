@@ -1,0 +1,355 @@
+{
+ "id": "https://openalex.org/W3012883349",
+ "doi": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+ "title": "Estimating the infection and case fatality ratio for coronavirus disease (COVID-19) using age-adjusted data from the outbreak on the Diamond Princess cruise ship, February 2020",
+ "display_name": "Estimating the infection and case fatality ratio for coronavirus disease (COVID-19) using age-adjusted data from the outbreak on the Diamond Princess cruise ship, February 2020",
+ "publication_year": 2020,
+ "type": "article",
+ "ids": {
+  "openalex": "https://openalex.org/W3012883349",
+  "doi": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+  "mag": "3012883349",
+  "pmid": "https://pubmed.ncbi.nlm.nih.gov/32234121",
+  "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/7118348"
+ },
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "diamond",
+  "oa_url": "https://www.eurosurveillance.org/deliver/fulltext/eurosurveillance/25/12/eurosurv-25-12-3.pdf?itemId=%2Fcontent%2F10.2807%2F1560-7917.ES.2020.25.12.2000256&mimeType=pdf&containerItemId=content/eurosurveillance",
+  "any_repository_has_fulltext": true
+ },
+ "best_oa_location": {
+  "id": "doi:10.2807/1560-7917.es.2020.25.12.2000256",
+  "doi": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+  "pdf_url": "https://www.eurosurveillance.org/deliver/fulltext/eurosurveillance/25/12/eurosurv-25-12-3.pdf?itemId=%2Fcontent%2F10.2807%2F1560-7917.ES.2020.25.12.2000256&mimeType=pdf&containerItemId=content/eurosurveillance",
+  "source": {
+   "display_name": "Eurosurveillance"
+  },
+  "license": "cc-by",
+  "license_id": "https://openalex.org/licenses/cc-by",
+  "version": "publishedVersion",
+  "is_accepted": true,
+  "is_published": true,
+  "raw_source_name": "Eurosurveillance",
+  "raw_type": "journal-article"
+ },
+ "locations": [
+  {
+   "id": "doi:10.2807/1560-7917.es.2020.25.12.2000256",
+   "doi": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+   "pdf_url": "https://www.eurosurveillance.org/deliver/fulltext/eurosurveillance/25/12/eurosurv-25-12-3.pdf?itemId=%2Fcontent%2F10.2807%2F1560-7917.ES.2020.25.12.2000256&mimeType=pdf&containerItemId=content/eurosurveillance",
+   "source": {
+    "display_name": "Eurosurveillance"
+   },
+   "license": "cc-by",
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Eurosurveillance",
+   "raw_type": "journal-article"
+  },
+  {
+   "id": "doi:10.1101/2020.03.05.20031773",
+   "doi": "https://doi.org/10.1101/2020.03.05.20031773",
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.1101/2020.03.05.20031773",
+   "pdf_url": "https://www.medrxiv.org/content/medrxiv/early/2020/03/09/2020.03.05.20031773.full.pdf",
+   "source": {
+    "display_name": "medRxiv"
+   },
+   "license": "cc-by",
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "submittedVersion",
+   "is_accepted": false,
+   "is_published": false,
+   "raw_source_name": "medRxiv",
+   "raw_type": "posted-content"
+  },
+  {
+   "id": "pmh:oai:pubmedcentral.nih.gov:7118348",
+   "doi": null,
+   "is_oa": true,
+   "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7118348/",
+   "pdf_url": null,
+   "source": {
+    "display_name": "PubMed Central"
+   },
+   "license": "cc-by",
+   "license_id": "https://openalex.org/licenses/cc-by",
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Euro Surveill",
+   "raw_type": "Text"
+  },
+  {
+   "id": "pmid:32234121",
+   "doi": null,
+   "is_oa": false,
+   "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/32234121",
+   "pdf_url": null,
+   "source": {
+    "display_name": "PubMed"
+   },
+   "license": null,
+   "license_id": null,
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Euro surveillance : bulletin Europeen sur les maladies transmissibles = European communicable disease bulletin",
+   "raw_type": "Journal Article"
+  },
+  {
+   "id": "pmh:oai:researchonline.lshtm.ac.uk:4656526",
+   "doi": null,
+   "is_oa": false,
+   "landing_page_url": "https://researchonline.lshtm.ac.uk/id/eprint/4656526/",
+   "pdf_url": null,
+   "source": {
+    "display_name": "LSHTM Research Online (London School of Hygiene and Tropical Medicine)"
+   },
+   "license": null,
+   "license_id": null,
+   "version": "acceptedVersion",
+   "is_accepted": true,
+   "is_published": false,
+   "raw_source_name": null,
+   "raw_type": "Article"
+  },
+  {
+   "id": "pmh:oai:researchonline.lshtm.ac.uk:4660109",
+   "doi": null,
+   "is_oa": false,
+   "landing_page_url": "https://researchonline.lshtm.ac.uk/id/eprint/4660109/",
+   "pdf_url": null,
+   "source": {
+    "display_name": "LSHTM Research Online (London School of Hygiene and Tropical Medicine)"
+   },
+   "license": null,
+   "license_id": null,
+   "version": "acceptedVersion",
+   "is_accepted": true,
+   "is_published": false,
+   "raw_source_name": null,
+   "raw_type": "Article"
+  }
+ ],
+ "primary_location": {
+  "id": "doi:10.2807/1560-7917.es.2020.25.12.2000256",
+  "doi": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256",
+  "pdf_url": "https://www.eurosurveillance.org/deliver/fulltext/eurosurveillance/25/12/eurosurv-25-12-3.pdf?itemId=%2Fcontent%2F10.2807%2F1560-7917.ES.2020.25.12.2000256&mimeType=pdf&containerItemId=content/eurosurveillance",
+  "source": {
+   "display_name": "Eurosurveillance"
+  },
+  "license": "cc-by",
+  "license_id": "https://openalex.org/licenses/cc-by",
+  "version": "publishedVersion",
+  "is_accepted": true,
+  "is_published": true,
+  "raw_source_name": "Eurosurveillance",
+  "raw_type": "journal-article"
+ },
+ "authorships": [
+  {
+   "author": {
+    "display_name": "Timothy Russell"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Joel Hellewell"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Christopher I Jarvis"
+   }
+  }
+ ],
+ "abstract_inverted_index": {
+  "Adjusting": [
+   0
+  ],
+  "for": [
+   1,
+   16
+  ],
+  "delay": [
+   2
+  ],
+  "from": [
+   3,
+   50
+  ],
+  "confirmation": [
+   4
+  ],
+  "to": [
+   5,
+   59
+  ],
+  "death,": [
+   6
+  ],
+  "we": [
+   7,
+   52
+  ],
+  "estimated": [
+   8,
+   53
+  ],
+  "case": [
+   9
+  ],
+  "and": [
+   10,
+   32,
+   55,
+   65
+  ],
+  "infection": [
+   11
+  ],
+  "fatality": [
+   12
+  ],
+  "ratios": [
+   13
+  ],
+  "(CFR,": [
+   14
+  ],
+  "IFR)": [
+   15
+  ],
+  "coronavirus": [
+   17
+  ],
+  "disease": [
+   18
+  ],
+  "(COVID-19)": [
+   19
+  ],
+  "on": [
+   20,
+   40,
+   46
+  ],
+  "the": [
+   21
+  ],
+  "Diamond": [
+   22
+  ],
+  "Princess": [
+   23
+  ],
+  "ship": [
+   24
+  ],
+  "as": [
+   25
+  ],
+  "2.6%": [
+   26
+  ],
+  "(95%": [
+   27,
+   34,
+   62,
+   67
+  ],
+  "confidence": [
+   28
+  ],
+  "interval": [
+   29
+  ],
+  "(CI):": [
+   30
+  ],
+  "0.89-6.7)": [
+   31
+  ],
+  "1.3%": [
+   33
+  ],
+  "CI:": [
+   35,
+   63,
+   68
+  ],
+  "0.38-3.6),": [
+   36
+  ],
+  "respectively.": [
+   37,
+   70
+  ],
+  "Comparing": [
+   38
+  ],
+  "deaths": [
+   39,
+   44
+  ],
+  "board": [
+   41
+  ],
+  "with": [
+   42
+  ],
+  "expected": [
+   43
+  ],
+  "based": [
+   45
+  ],
+  "naive": [
+   47
+  ],
+  "CFR": [
+   48,
+   54
+  ],
+  "estimates": [
+   49
+  ],
+  "China,": [
+   51
+  ],
+  "IFR": [
+   56
+  ],
+  "in": [
+   57
+  ],
+  "China": [
+   58
+  ],
+  "be": [
+   60
+  ],
+  "1.2%": [
+   61
+  ],
+  "0.3-2.7)": [
+   64
+  ],
+  "0.6%": [
+   66
+  ],
+  "0.2-1.3),": [
+   69
+  ]
+ }
+}
