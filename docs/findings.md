@@ -29,6 +29,8 @@ A running record of **what we found, what we decided and why**, with a pointer t
 | F12 | **Abstention:** τ = 0.9 on the vote share gives coverage 0.83 at accuracy 0.74 and flags 57% of NOT_ACCURATE (48% without τ). No τ reaches the §1.4 target of accuracy ≥ 0.80 at 80% coverage (report as missed). | `tau-dev-haiku` | Results |
 | F13 | **Cost is low.** Haiku, retrieved + loop, batch: about **$0.14 per 50-citation draft** ($0.28 standard). Pilot measured 2,817 input / 412 output tokens per Haiku call (assumed 2,000 / 950). Zero truncations, refusals or invalid JSON across ~17,000 calls. | pilot, all runs | Results; slide 9 |
 
+| F14 | **Live pipeline, free dry runs (no verdicts).** Demo: 14 of 14 works resolved (12 by DOI, 1 by title search, 1 left for the agent by design), and **all 15 resolved citations fetched in full text** via Unpaywall. **Thesis: 32 of 33 works resolved by DOI** (1 needs the agent), but coverage is only **20 full text · 22 abstract only · 11 unverifiable** of 54 citations (37% / 41% / 20%). Finance/economics journals are mostly paywalled, and books / working papers often have no abstract either. Estimated cost of a full thesis check: $0.20 expected (standard API). | `graph` dry runs, 29 Nov | Practical evaluation; slide 12 |
+
 ## 2. Decisions taken (and why)
 
 | Date | Decision | Why | Where |
@@ -66,6 +68,7 @@ A running record of **what we found, what we decided and why**, with a pointer t
 | S4 | **A1**, τ, NLI sanity check, paired comparisons, dev summary | 189 tests | – | `834bd09` |
 | S5 | Evidence-check agent + loop, E5 runner | 206 tests; prompt read | – | `8069fa3` |
 | E5 | **E5** on dev (loop on vs off) | results read; loop enabled by default | $0.49 | `11c92dd` |
+| S6 | Live pipeline: resolution (code + agent), fetch chain, full graph, demo file with answer key | 259 tests; 2 test fixes for loop-on default; real dry runs on demo + thesis | – | `02fd720` |
 
 ## 5. Still to come
 - Live pipeline (session 6) → smoke test on `data/demo/planted_errors` (score against its answer key).

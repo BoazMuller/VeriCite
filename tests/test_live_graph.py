@@ -141,6 +141,8 @@ def env(tmp_path):
     (tmp_path / "draft.tex").write_text(TEX)
     (tmp_path / "refs.bib").write_text(BIB)
     cfg = load_config()
+    # These tests cover the loop-off path explicitly; the loop-on path has its own test.
+    cfg["research"] = {**cfg["research"], "enabled": False}
     r = router()
     http = http_client(r, tmp_path / "http")
     scholar = Scholar(http)
