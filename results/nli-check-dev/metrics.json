@@ -1,0 +1,160 @@
+{
+ "source_run": "e3-dev-haiku",
+ "model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+ "device": "mps",
+ "columns": [
+  "ACCURATE",
+  "IRRELEVANT",
+  "NOT_ACCURATE"
+ ],
+ "sanity_pairs": [
+  {
+   "hypothesis": "A man is playing an instrument.",
+   "expected": "ACCURATE",
+   "predicted": "ACCURATE"
+  },
+  {
+   "hypothesis": "Nobody is playing music.",
+   "expected": "NOT_ACCURATE",
+   "predicted": "NOT_ACCURATE"
+  },
+  {
+   "hypothesis": "The man is famous.",
+   "expected": "IRRELEVANT",
+   "predicted": "IRRELEVANT"
+  },
+  {
+   "hypothesis": "Aspirin lowered heart attack risk.",
+   "expected": "ACCURATE",
+   "predicted": "ACCURATE"
+  },
+  {
+   "hypothesis": "Aspirin increased heart attack risk.",
+   "expected": "NOT_ACCURATE",
+   "predicted": "NOT_ACCURATE"
+  }
+ ],
+ "premise_tokens": {
+  "median": 530.0,
+  "p95": 813.5,
+  "max": 1665,
+  "pairs_over_512": 232
+ },
+ "hypotheses_with_marker_residue": [
+  "Vpx interacts with SAMHD1 and induces proteasomal degradation of SAMHD1 in THP-1 cells or macrophages, which can be restored by treatment with a proteasome inhibitor [",
+  "only Vpx from the SIVsm/HIV-2 lineage counteracts SAMHD1-mediated HIV-1 restriction in myeloid cells [",
+  "HIV-1 Vpr does not interact or degrade SAMHD1 [",
+  "reports of Laguette et al. and Hrecka et al. and Hrecka et al. [19] that identified SAMHD1 as a Vpx and V",
+  "Epidemiologists have argued that widespread dissemination of cheap and rapid tests might be as effective as a vaccine at interrupting coronavirus transmission by identifying and isolating people with the virus when they are most infectious [3",
+  "in. Notably, in [14], the relative number of cases under each testing scenario were not strongly influenced by use of an agent-based versus homogenous mixing modeling framework, which supports the use of a homogenous mixing model for our smaller-sca",
+  "the mortality rate is higher in COVID-19 patients with alcohol-related liver disease and cirrhosis, increasing in line with the Child\u2013Pugh class (A [19%], B [35%], C [51%] reaching up to 100% in patients presenting as acute-on-chronic liver failure.",
+  "mortality rate appears to be positively correlated with Child-Turcotte-Pugh (CTP) class [A (19%), B (35%) and C (51%)]",
+  "Marjot and colleagues found that patients with ARLD had a higher risk of mortality from COVID-19 [odds ratio (OR) 3.11, 95% CI 2.12\u20134.55, P < 0.001] compared to other aetiologies.",
+  "In the setting of the current COVID-19 pandemic, engaging care through electronic means such as patient portals and telehealth have increased [4",
+  "ferrets, which have a much lower sequence identity to hACE2 than the new-world monkeys, can be infected by SARS-CoV-2 in nature and/or in vivo [\u2013",
+  "Various SARS-CoV-2 strains have been used, including human strains [e.g., NMC-nCoV02",
+  "the highest viral load occurring at 4 days [e.g., 3.8 log RNA copies/ml ], but also in blood, saliva, urine, and feces"
+ ],
+ "max_abs_diff_vs_stored_logits": 0.0,
+ "hub_id2label": {
+  "0": "entailment",
+  "1": "neutral",
+  "2": "contradiction"
+ },
+ "reference_check_16_longest": {
+  "max_abs_diff": 0.004991054534912109,
+  "argmax_agreement": 1.0
+ },
+ "predictions": {
+  "macro_f1": 0.25322977711519423,
+  "accuracy": 0.3291139240506329,
+  "distribution": {
+   "IRRELEVANT": 187,
+   "ACCURATE": 117,
+   "NOT_ACCURATE": 12
+  }
+ },
+ "by_fine_label": {
+  "ACCURATE": {
+   "IRRELEVANT": 97,
+   "ACCURATE": 81,
+   "NOT_ACCURATE": 7
+  },
+  "CONTRADICT": {
+   "ACCURATE": 8,
+   "IRRELEVANT": 14
+  },
+  "ETIQUETTE": {
+   "IRRELEVANT": 30,
+   "ACCURATE": 9,
+   "NOT_ACCURATE": 1
+  },
+  "INDIRECT": {
+   "IRRELEVANT": 3,
+   "ACCURATE": 3
+  },
+  "IRRELEVANT": {
+   "IRRELEVANT": 17,
+   "ACCURATE": 5,
+   "NOT_ACCURATE": 2
+  },
+  "MISQUOTE": {
+   "ACCURATE": 2,
+   "IRRELEVANT": 4
+  },
+  "NOT_SUBSTANTIATE": {
+   "ACCURATE": 7,
+   "IRRELEVANT": 17,
+   "NOT_ACCURATE": 1
+  },
+  "OVERSIMPLIFY": {
+   "IRRELEVANT": 5,
+   "ACCURATE": 2,
+   "NOT_ACCURATE": 1
+  }
+ },
+ "auroc_confidence_vs_correct": 0.5009978229317852,
+ "auroc_column_vs_gold": {
+  "ACCURATE": {
+   "ACCURATE": 0.6001675392670157,
+   "IRRELEVANT": 0.37763350785340316,
+   "NOT_ACCURATE": 0.5541361256544503
+  },
+  "NOT_ACCURATE": {
+   "ACCURATE": 0.3996546166244532,
+   "IRRELEVANT": 0.5990329265484688,
+   "NOT_ACCURATE": 0.4717015887635275
+  },
+  "IRRELEVANT": {
+   "ACCURATE": 0.4696775114155251,
+   "IRRELEVANT": 0.6100171232876712,
+   "NOT_ACCURATE": 0.4032534246575343
+  }
+ },
+ "swapped_order": {
+  "macro_f1": 0.24826438170363066,
+  "accuracy": 0.3291139240506329,
+  "distribution": {
+   "IRRELEVANT": 167,
+   "ACCURATE": 134,
+   "NOT_ACCURATE": 15
+  }
+ },
+ "per_passage_max_rule": {
+  "macro_f1": 0.27824068532473606,
+  "accuracy": 0.34177215189873417,
+  "distribution": {
+   "IRRELEVANT": 182,
+   "ACCURATE": 114,
+   "NOT_ACCURATE": 20
+  }
+ },
+ "per_passage_two_way": {
+  "macro_f1": 0.3484800934994103,
+  "accuracy": 0.5031645569620253,
+  "distribution": {
+   "NOT_ACCURATE": 200,
+   "ACCURATE": 116
+  }
+ }
+}

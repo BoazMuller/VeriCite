@@ -1,0 +1,12 @@
+run:
+  run_id: a1-dev
+  experiment: a1
+  sources:
+  - e2-dev-haiku-oracle
+  - e2-dev-haiku-retrieved
+  - e2-dev-haiku-fullpaper
+  - e2-dev-haiku-abstract
+  - e3-dev-haiku
+  - e3-dev-sonnet
+  git_sha: 048c9c771be09a7ae6d895a80ace5cda09ecb4a8
+  date: '2026-11-29T19:44:46'

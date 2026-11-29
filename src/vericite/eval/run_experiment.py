@@ -8,9 +8,13 @@
     uv run python -m vericite.eval.run_experiment e2 --arm all   # dry run
     uv run python -m vericite.eval.run_experiment e3 --model both
     uv run python -m vericite.eval.run_experiment e4 --source results/e2-dev-haiku-retrieved
+    uv run python -m vericite.eval.run_experiment a1             # A1 error types (no API)
+    uv run python -m vericite.eval.run_experiment tau            # abstention threshold on dev
+    uv run python -m vericite.eval.run_experiment compare        # paired run differences, costs
 
 The verifier experiments (pilot, E0, E2-E4) live in ``eval/llm_runs.py``; paid subcommands are
-dry runs unless ``--execute`` is given and the user has approved the run_id.
+dry runs unless ``--execute`` is given and the user has approved the run_id. The re-analyses
+(a1, tau, compare) live in ``vericite/analysis/`` and read saved predictions only.
 
 Every run writes ``results/<run_id>/{config.yaml, predictions.jsonl, metrics.json}`` plus a
 ``summary.md`` table. run_id = ``<experiment>-<split>-<model>[-<tag>]``; E1 uses no LLM, so its
@@ -521,6 +525,12 @@ def main(argv: list[str] | None = None) -> int:
     from vericite.eval import llm_runs  # imported here: llm_runs imports this module
 
     llm_runs.add_subcommands(sub)
+
+    from vericite.analysis import abstention, compare, error_types
+
+    error_types.add_subcommand(sub)
+    abstention.add_subcommand(sub)
+    compare.add_subcommand(sub)
 
     args = parser.parse_args(argv)
     return args.fn(args)
