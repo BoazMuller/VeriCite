@@ -184,6 +184,32 @@ def test_estimate_excludes_cached_and_switches_to_measured_output(guard, cache):
     assert est.output_tokens_expected == 1000  # 2 calls x 500
 
 
+def test_check_output_uses_the_verifier_as_proxy_until_measured(guard, cache):
+    c = client(guard, cache)
+    check = req(user="check", task="evidence_check", output_model="EvidenceCheck")
+    assert c.estimate([check]).output_source == "assumed"  # nothing measured yet
+    for i in range(30):
+        r = req(user=f"verifier {i}")
+        cache.put_prompt(r)
+        cache.put_sample(
+            r.key,
+            task="verifier",
+            response_json="{}",
+            parsed_json=json.dumps(sample_payload()),
+            usage=Usage(1000, 400),
+            thinking_tokens=0,
+            cost=0.0,
+            batch=True,
+            stop_reason="end_turn",
+            latency_s=None,
+            run_id="old",
+        )
+    est = c.estimate([check])
+    assert est.output_source == "verifier measured n=30 (proxy for evidence_check)"
+    assert est.output_tokens_expected == 400
+    assert c.expected_output_tokens(HAIKU, "verifier") == (400.0, "measured n=30")
+
+
 def test_cached_paper_block_is_priced_as_cache_write(guard, cache):
     c = client(guard, cache)
     paper = {"type": "text", "text": "p" * 25_000, "cache_control": {"type": "ephemeral"}}

@@ -18,8 +18,8 @@ MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs
 | LaTeX/BibTeX citation extraction; thesis labelling sheet | done (session 2) |
 | LLM layer (cache, cost, spend guard, structured outputs, Batch API), verifier, aggregation, NLI baseline, recalibration; E0 | done (session 3) |
 | Pilot → E2, E3, E4 on dev | done (session 3) |
-| Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ recommended, not yet set in `configs/base.yaml` |
-| Evidence-check agent + re-search loop (E5) | to do |
+| Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ = 0.9 set in `configs/base.yaml` |
+| Evidence-check agent + re-search loop (LangGraph: `research/`, `graph.py`); E5 runner (`e5`) | built (session 5); E5 on dev awaits approval of `e5-dev-haiku-loopon` |
 | Live pipeline (reference resolution, Unpaywall fetch chain) | to do |
 | Streamlit app: round 1 (plain), round 2 (polish) | to do |
 | Test runs (`--final`), thesis evaluation (A2), manual error coding, figures | to do |
@@ -37,7 +37,7 @@ The **tool** and the **experiments** share one core pipeline (plan §9), so what
 | `src/vericite/verify/` | Tool, steps 6–7: prompts, LLM client (`llm.py`), spend guard (`budget.py`), verifier, aggregation, NLI baseline |
 | `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: pipeline graph, SQLite history, Streamlit app |
 | `src/vericite/data/` | Experiments: Citation-Integrity loader and splits |
-| `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` |
+| `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` (verifier runs in `llm_runs.py`, E5 in `research_runs.py`) |
 | `src/vericite/analysis/` | Experiments: A1 error types, abstention τ, paired run comparisons; later error sampling and A2 |
 | `configs/` | `base.yaml` (tool defaults, pricing, budget) and `experiments/e1–e5.yaml` |
 | `data/` | Download scripts, `splits.json`, `abstracts.json`, demo files (raw corpus and thesis are git-ignored) |
@@ -74,14 +74,20 @@ uv run python -m vericite.eval.run_experiment e1                    # retrieval 
 uv run python -m vericite.eval.run_experiment e2 --arm all          # evidence source (paid)
 uv run python -m vericite.eval.run_experiment e3 --subset 100       # Haiku vs Sonnet (paid)
 uv run python -m vericite.eval.run_experiment e4 --source results/e3-dev-haiku   # confidence sources (no API; NLI local)
+uv run python -m vericite.eval.run_experiment e5                    # re-search loop off vs on (paid; loop_off comes from the cache)
+uv run python -m vericite.eval.run_experiment e5 --execute          # once e5-dev-haiku-loopon is approved
 uv run python -m vericite.eval.run_experiment a1                    # A1: catch rate per error type (no API)
 uv run python -m vericite.eval.run_experiment tau                   # abstention threshold on dev (no API)
-uv run python -m vericite.eval.run_experiment compare               # paired run differences, costs, confidence CIs
+uv run python -m vericite.eval.run_experiment compare               # paired run differences, costs, confidence CIs (adds E5 once run)
+uv run python -m vericite.eval.run_experiment compare --pairs e5-dev-haiku-loopon,e5-dev-haiku-loopoff --cost-runs --e4-runs --tag e5
+uv run python scripts/gen_prompts_doc.py                            # regenerate docs/prompts.md after a prompt change
 uv run python scripts/nli_sanity_check.py                           # NLI baseline sanity check (local)
 uv run python data/scripts/get_abstracts.py                         # abstracts for the abstract-only arm
 uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv   # labelling sheet
 ```
 Common options: `--limit N` (smoke run), `--no-batch` (standard API instead of Batch), `--top-k K`.
+
+E5 runs the evidence-check rounds as successive Batch API batches: round 1 for every citation, local re-retrieval with the agent's queries, round 2, then one verifier batch. A run therefore waits for up to three batches in turn. Every check and verifier sample is cached, so an interrupted run resumes without paying twice, and citations whose evidence did not change reuse the loop_off (E2 retrieved) samples.
 
 ## Code style
 PEP 8, enforced with ruff (`E, W, F, I, N, UP, B` rules; line length 100) and formatted with `ruff format`:

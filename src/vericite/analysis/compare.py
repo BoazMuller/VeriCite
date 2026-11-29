@@ -15,7 +15,11 @@ Default dev pairs (plan §6.2 E2/E3):
 * oracle - retrieved = loss due to retrieval;
 * full paper - retrieved = is RAG worth it (long-context vs retrieval);
 * retrieved - abstract only = cost of a paywall (on the citations with an abstract);
-* Sonnet - Haiku (both retrieved) = is the bigger model worth it.
+* Sonnet - Haiku (both retrieved) = is the bigger model worth it;
+* loop on - loop off (E5) = re-search gain, once both E5 runs exist.
+
+``cost_row`` prices the verifier samples only; for E5 the checks' cost is in the run's own
+``metrics.json`` (``cost_total``).
 """
 
 from __future__ import annotations
@@ -38,6 +42,10 @@ DEV_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("e2-dev-haiku-fullpaper", "e2-dev-haiku-retrieved", "full paper - retrieved"),
     ("e2-dev-haiku-retrieved", "e2-dev-haiku-abstract", "paywall cost (retrieved - abstract)"),
     ("e3-dev-sonnet", "e3-dev-haiku", "Sonnet - Haiku (retrieved)"),
+)
+# Included by default once both runs exist (E5 is run after the others).
+OPTIONAL_DEV_PAIRS: tuple[tuple[str, str, str], ...] = (
+    ("e5-dev-haiku-loopon", "e5-dev-haiku-loopoff", "re-search gain (loop on - loop off)"),
 )
 COST_RUNS = (
     "e2-dev-haiku-oracle",
@@ -193,7 +201,14 @@ def run_compare(args: argparse.Namespace, out: Callable[[str], None] = print) ->
     from vericite.eval.run_experiment import git_sha, write_run
 
     results = Path(args.results)
-    pairs = [tuple(p.split(",", 2)) for p in args.pairs] if args.pairs else list(DEV_PAIRS)
+    if args.pairs:
+        pairs = [tuple(p.split(",", 2)) for p in args.pairs]
+    else:
+        pairs = list(DEV_PAIRS) + [
+            p
+            for p in OPTIONAL_DEV_PAIRS
+            if all((results / r / "predictions.jsonl").exists() for r in p[:2])
+        ]
     boot = {"n_resamples": args.n_resamples, "seed": 0}
     cache: dict[str, list[dict]] = {}
 

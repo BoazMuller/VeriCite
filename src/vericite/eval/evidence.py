@@ -18,7 +18,7 @@ one lies in the (corpus-marked) abstract.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -120,6 +120,10 @@ class EvidenceBuilder:
             r.s.top_k = self.top_k
         return r
 
+    def retriever_for(self, inst: Instance) -> ScopedRetriever:
+        """The scoped retriever of the citation's paper (the one the retrieved arm uses)."""
+        return self._retriever(self.docs[inst.doc_id])
+
     @staticmethod
     def query(inst: Instance) -> str:
         return build_query(inst.statement, inst.context)
@@ -184,11 +188,17 @@ class EvidenceBuilder:
             flags["abstract_source"] = source
             flags["abstract_missing"] = passages is None
             query = "abstract"
-        gold = set(inst.gold_evidence or [])
-        pids = {p.pid for p in passages or []}
-        abs_pids = abstract_pids(doc)
-        flags["has_gold"] = bool(gold)
-        flags["gold_in_evidence"] = bool(gold & pids) if gold else None
-        # Only known where the corpus marks the abstract (85 of 100 articles).
-        flags["gold_in_abstract"] = bool(gold & abs_pids) if gold and abs_pids else None
+        flags.update(gold_flags(inst, doc, [p.pid for p in passages or []]))
         return Evidence(passages, query, flags)
+
+
+def gold_flags(inst: Instance, doc: SourceDocument, pids: Sequence[str]) -> dict[str, Any]:
+    """has_gold, gold_in_evidence (a gold sentence among ``pids``) and gold_in_abstract."""
+    gold = set(inst.gold_evidence or [])
+    abs_pids = abstract_pids(doc)
+    return {
+        "has_gold": bool(gold),
+        "gold_in_evidence": bool(gold & set(pids)) if gold else None,
+        # Only known where the corpus marks the abstract (85 of 100 articles).
+        "gold_in_abstract": bool(gold & abs_pids) if gold and abs_pids else None,
+    }

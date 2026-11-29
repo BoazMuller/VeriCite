@@ -9,12 +9,13 @@ llm:
   max_concurrency: 4    # threads on the standard (non-batch) path
   cache_db: ~/.vericite/llm_cache.sqlite   # outside the repo, like the index cache
   batch: {poll_seconds: 60, max_requests: 10000, max_mb: 200}
-  estimate:             # dry-run token heuristics until the pilot measures them (plan §15)
-    chars_per_token: 3.5
+  estimate:             # dry-run token heuristics (plan §15)
+    chars_per_token: 2.85 # pilot-dev-haiku measured 2.85 chars/token + 300 overhead (2,817 input tokens/call; 3.5 gave 2,350)
     worst_chars_per_token: 2.5
     overhead_tokens: 300
     assumed_output_tokens: 950
     min_measured: 30    # switch to the measured mean output once n >= this per (model, task)
+    output_proxy: {evidence_check: verifier}   # until the check has n >= min_measured, use the verifier's measured output
 models: {haiku: claude-haiku-5-5, sonnet: claude-sonnet-5-5}
 nli:                    # E4 source (iv) and the D12 baseline; local, free
   model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
@@ -29,9 +30,9 @@ retrieval:              # Appendix A
   top_k: 5
   neighbour_window: 1
   bge_query_instruction: "Represent this sentence for searching relevant passages: "
-research:
-  enabled: false
-  max_extra_rounds: 2
+research:               # evidence-check agent + re-search loop (step 5; D8); same model/effort as the verifier
+  enabled: false        # live tool default until E5 decides
+  max_extra_rounds: 2   # extra searches; one check before each, so <= 2 checks and 3 retrievals
   max_evidence_passages: 10
 resolution_agent:
   model: claude-haiku-5-5
