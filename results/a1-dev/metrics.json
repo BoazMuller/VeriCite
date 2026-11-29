@@ -1,0 +1,2051 @@
+{
+ "run_id": "a1-dev",
+ "bootstrap": {
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "names": {
+  "e2-dev-haiku-oracle": "Haiku oracle",
+  "e2-dev-haiku-retrieved": "Haiku retrieved",
+  "e2-dev-haiku-fullpaper": "Haiku full paper",
+  "e2-dev-haiku-abstract": "Haiku abstract",
+  "e3-dev-haiku": "E3 Haiku",
+  "e3-dev-sonnet": "Sonnet retrieved"
+ },
+ "duplicates": {
+  "e3-dev-haiku": "e2-dev-haiku-retrieved"
+ },
+ "groups": [
+  "CONTRADICT",
+  "NOT_SUBSTANTIATE",
+  "OVERSIMPLIFY",
+  "MISQUOTE",
+  "ETIQUETTE",
+  "ACCURATE",
+  "INDIRECT",
+  "IRRELEVANT"
+ ],
+ "labels": [
+  "ACCURATE",
+  "NOT_ACCURATE",
+  "IRRELEVANT"
+ ],
+ "runs": {
+  "e2-dev-haiku-oracle": {
+   "n": 316,
+   "catch_rate": 0.5544554455445545,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.5544554455445545,
+     "ci": [
+      0.45544554455445546,
+      0.6534653465346535
+     ],
+     "k": 56,
+     "n": 101
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.6065573770491803,
+     "ci": [
+      0.4918032786885246,
+      0.7213114754098361
+     ],
+     "k": 37,
+     "n": 61
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.6732673267326733,
+     "ci": [
+      0.5841584158415841,
+      0.7623762376237624
+     ],
+     "k": 68,
+     "n": 101
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.06962025316455696,
+     "rate": {
+      "estimate": 0.6818181818181818,
+      "ci": [
+       0.5,
+       0.8636363636363636
+      ],
+      "k": 15,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.7272727272727273,
+      "ci": [
+       0.5454545454545454,
+       0.9090909090909091
+      ],
+      "k": 16,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 25,
+     "prevalence": 0.07911392405063292,
+     "rate": {
+      "estimate": 0.6,
+      "ci": [
+       0.4,
+       0.76
+      ],
+      "k": 15,
+      "n": 25
+     },
+     "flag_rate": {
+      "estimate": 0.72,
+      "ci": [
+       0.56,
+       0.88
+      ],
+      "k": 18,
+      "n": 25
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.02531645569620253,
+     "rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 40,
+     "prevalence": 0.12658227848101267,
+     "rate": {
+      "estimate": 0.475,
+      "ci": [
+       0.325,
+       0.625
+      ],
+      "k": 19,
+      "n": 40
+     },
+     "flag_rate": {
+      "estimate": 0.675,
+      "ci": [
+       0.525,
+       0.825
+      ],
+      "k": 27,
+      "n": 40
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 185,
+     "prevalence": 0.5854430379746836,
+     "rate": {
+      "estimate": 0.8162162162162162,
+      "ci": [
+       0.7621621621621621,
+       0.8702702702702703
+      ],
+      "k": 151,
+      "n": 185
+     },
+     "flag_rate": {
+      "estimate": 0.1837837837837838,
+      "ci": [
+       0.12972972972972974,
+       0.23783783783783785
+      ],
+      "k": 34,
+      "n": 185
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.3333333333333333,
+      "ci": [
+       0.0,
+       0.6666666666666666
+      ],
+      "k": 2,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 24,
+     "prevalence": 0.0759493670886076,
+     "rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.2916666666666667,
+       0.7083333333333334
+      ],
+      "k": 12,
+      "n": 24
+     },
+     "flag_rate": {
+      "estimate": 0.9166666666666666,
+      "ci": [
+       0.7916666666666666,
+       1.0
+      ],
+      "k": 22,
+      "n": 24
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 6,
+     "contradiction": 10,
+     "not_addressed": 6,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 7,
+     "contradiction": 0,
+     "not_addressed": 16,
+     "overstatement": 1,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 6,
+     "contradiction": 0,
+     "not_addressed": 0,
+     "overstatement": 1,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ETIQUETTE": {
+     "none": 13,
+     "contradiction": 2,
+     "not_addressed": 22,
+     "overstatement": 3,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ACCURATE": {
+     "none": 151,
+     "contradiction": 0,
+     "not_addressed": 22,
+     "overstatement": 2,
+     "wrong_population": 2,
+     "numeric": 8,
+     "misattribution": 0,
+     "other": 0
+    },
+    "INDIRECT": {
+     "none": 4,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 2,
+     "contradiction": 0,
+     "not_addressed": 22,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 15,
+     "matching": 10,
+     "share": 0.6666666666666666
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 15,
+     "matching": 13,
+     "share": 0.8666666666666667
+    },
+    "OVERSIMPLIFY": {
+     "caught": 2,
+     "matching": 1,
+     "share": 0.5
+    },
+    "MISQUOTE": {
+     "caught": 5,
+     "matching": 3,
+     "share": 0.6
+    },
+    "ETIQUETTE": {
+     "caught": 19,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "e2-dev-haiku-retrieved": {
+   "n": 316,
+   "catch_rate": 0.4752475247524752,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.4752475247524752,
+     "ci": [
+      0.37623762376237624,
+      0.5742574257425742
+     ],
+     "k": 48,
+     "n": 101
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.4918032786885246,
+     "ci": [
+      0.36065573770491804,
+      0.6069672131147538
+     ],
+     "k": 30,
+     "n": 61
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.594059405940594,
+     "ci": [
+      0.504950495049505,
+      0.693069306930693
+     ],
+     "k": 60,
+     "n": 101
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.06962025316455696,
+     "rate": {
+      "estimate": 0.45454545454545453,
+      "ci": [
+       0.22727272727272727,
+       0.6818181818181818
+      ],
+      "k": 10,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.45454545454545453,
+      "ci": [
+       0.22727272727272727,
+       0.6818181818181818
+      ],
+      "k": 10,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 25,
+     "prevalence": 0.07911392405063292,
+     "rate": {
+      "estimate": 0.56,
+      "ci": [
+       0.36,
+       0.76
+      ],
+      "k": 14,
+      "n": 25
+     },
+     "flag_rate": {
+      "estimate": 0.64,
+      "ci": [
+       0.44,
+       0.84
+      ],
+      "k": 16,
+      "n": 25
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.02531645569620253,
+     "rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 40,
+     "prevalence": 0.12658227848101267,
+     "rate": {
+      "estimate": 0.45,
+      "ci": [
+       0.3,
+       0.6
+      ],
+      "k": 18,
+      "n": 40
+     },
+     "flag_rate": {
+      "estimate": 0.675,
+      "ci": [
+       0.525,
+       0.825
+      ],
+      "k": 27,
+      "n": 40
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 185,
+     "prevalence": 0.5854430379746836,
+     "rate": {
+      "estimate": 0.8324324324324325,
+      "ci": [
+       0.772972972972973,
+       0.8864864864864865
+      ],
+      "k": 154,
+      "n": 185
+     },
+     "flag_rate": {
+      "estimate": 0.16756756756756758,
+      "ci": [
+       0.11351351351351352,
+       0.22702702702702704
+      ],
+      "k": 31,
+      "n": 185
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 1.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "k": 6,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "k": 0,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 24,
+     "prevalence": 0.0759493670886076,
+     "rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.2916666666666667,
+       0.7083333333333334
+      ],
+      "k": 12,
+      "n": 24
+     },
+     "flag_rate": {
+      "estimate": 0.9166666666666666,
+      "ci": [
+       0.7916666666666666,
+       1.0
+      ],
+      "k": 22,
+      "n": 24
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 12,
+     "contradiction": 6,
+     "not_addressed": 1,
+     "overstatement": 0,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 2,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 9,
+     "contradiction": 0,
+     "not_addressed": 13,
+     "overstatement": 2,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 6,
+     "contradiction": 1,
+     "not_addressed": 0,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ETIQUETTE": {
+     "none": 13,
+     "contradiction": 2,
+     "not_addressed": 21,
+     "overstatement": 3,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ACCURATE": {
+     "none": 154,
+     "contradiction": 1,
+     "not_addressed": 20,
+     "overstatement": 2,
+     "wrong_population": 2,
+     "numeric": 5,
+     "misattribution": 1,
+     "other": 0
+    },
+    "INDIRECT": {
+     "none": 6,
+     "contradiction": 0,
+     "not_addressed": 0,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 2,
+     "contradiction": 0,
+     "not_addressed": 22,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 10,
+     "matching": 6,
+     "share": 0.6
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 14,
+     "matching": 11,
+     "share": 0.7857142857142857
+    },
+    "OVERSIMPLIFY": {
+     "caught": 2,
+     "matching": 0,
+     "share": 0.0
+    },
+    "MISQUOTE": {
+     "caught": 4,
+     "matching": 3,
+     "share": 0.75
+    },
+    "ETIQUETTE": {
+     "caught": 18,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "e2-dev-haiku-fullpaper": {
+   "n": 316,
+   "catch_rate": 0.43564356435643564,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.43564356435643564,
+     "ci": [
+      0.3465346534653465,
+      0.5346534653465347
+     ],
+     "k": 44,
+     "n": 101
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.47540983606557374,
+     "ci": [
+      0.3442622950819672,
+      0.5901639344262295
+     ],
+     "k": 29,
+     "n": 61
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.6534653465346535,
+     "ci": [
+      0.5643564356435643,
+      0.7524752475247525
+     ],
+     "k": 66,
+     "n": 101
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.06962025316455696,
+     "rate": {
+      "estimate": 0.6363636363636364,
+      "ci": [
+       0.4090909090909091,
+       0.8181818181818182
+      ],
+      "k": 14,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.7272727272727273,
+      "ci": [
+       0.5454545454545454,
+       0.9090909090909091
+      ],
+      "k": 16,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 25,
+     "prevalence": 0.07911392405063292,
+     "rate": {
+      "estimate": 0.32,
+      "ci": [
+       0.16,
+       0.52
+      ],
+      "k": 8,
+      "n": 25
+     },
+     "flag_rate": {
+      "estimate": 0.56,
+      "ci": [
+       0.36,
+       0.76
+      ],
+      "k": 14,
+      "n": 25
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.02531645569620253,
+     "rate": {
+      "estimate": 0.375,
+      "ci": [
+       0.125,
+       0.75
+      ],
+      "k": 3,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.375,
+      "ci": [
+       0.125,
+       0.75
+      ],
+      "k": 3,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 40,
+     "prevalence": 0.12658227848101267,
+     "rate": {
+      "estimate": 0.375,
+      "ci": [
+       0.225,
+       0.525
+      ],
+      "k": 15,
+      "n": 40
+     },
+     "flag_rate": {
+      "estimate": 0.7,
+      "ci": [
+       0.55,
+       0.825
+      ],
+      "k": 28,
+      "n": 40
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 185,
+     "prevalence": 0.5854430379746836,
+     "rate": {
+      "estimate": 0.8,
+      "ci": [
+       0.745945945945946,
+       0.8594594594594595
+      ],
+      "k": 148,
+      "n": 185
+     },
+     "flag_rate": {
+      "estimate": 0.2,
+      "ci": [
+       0.14054054054054055,
+       0.25405405405405407
+      ],
+      "k": 37,
+      "n": 185
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.3333333333333333,
+      "ci": [
+       0.0,
+       0.6666666666666666
+      ],
+      "k": 2,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 24,
+     "prevalence": 0.0759493670886076,
+     "rate": {
+      "estimate": 0.75,
+      "ci": [
+       0.5833333333333334,
+       0.9166666666666666
+      ],
+      "k": 18,
+      "n": 24
+     },
+     "flag_rate": {
+      "estimate": 0.9583333333333334,
+      "ci": [
+       0.875,
+       1.0
+      ],
+      "k": 23,
+      "n": 24
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 6,
+     "contradiction": 9,
+     "not_addressed": 5,
+     "overstatement": 1,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 1,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 11,
+     "contradiction": 0,
+     "not_addressed": 9,
+     "overstatement": 2,
+     "wrong_population": 1,
+     "numeric": 2,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 5,
+     "contradiction": 0,
+     "not_addressed": 0,
+     "overstatement": 2,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 1,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 4,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ETIQUETTE": {
+     "none": 12,
+     "contradiction": 1,
+     "not_addressed": 21,
+     "overstatement": 2,
+     "wrong_population": 1,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ACCURATE": {
+     "none": 148,
+     "contradiction": 1,
+     "not_addressed": 16,
+     "overstatement": 4,
+     "wrong_population": 3,
+     "numeric": 8,
+     "misattribution": 4,
+     "other": 1
+    },
+    "INDIRECT": {
+     "none": 4,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 1,
+     "contradiction": 1,
+     "not_addressed": 22,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 14,
+     "matching": 9,
+     "share": 0.6428571428571429
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 8,
+     "matching": 3,
+     "share": 0.375
+    },
+    "OVERSIMPLIFY": {
+     "caught": 3,
+     "matching": 2,
+     "share": 0.6666666666666666
+    },
+    "MISQUOTE": {
+     "caught": 4,
+     "matching": 4,
+     "share": 1.0
+    },
+    "ETIQUETTE": {
+     "caught": 15,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "e2-dev-haiku-abstract": {
+   "n": 293,
+   "catch_rate": 0.5280898876404494,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.5280898876404494,
+     "ci": [
+      0.4044943820224719,
+      0.6292134831460674
+     ],
+     "k": 47,
+     "n": 89
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.5614035087719298,
+     "ci": [
+      0.42105263157894735,
+      0.6842105263157895
+     ],
+     "k": 32,
+     "n": 57
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.651685393258427,
+     "ci": [
+      0.5393258426966292,
+      0.7415730337078652
+     ],
+     "k": 58,
+     "n": 89
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.07508532423208192,
+     "rate": {
+      "estimate": 0.5909090909090909,
+      "ci": [
+       0.36363636363636365,
+       0.7738636363636353
+      ],
+      "k": 13,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.6363636363636364,
+      "ci": [
+       0.4090909090909091,
+       0.8181818181818182
+      ],
+      "k": 14,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 21,
+     "prevalence": 0.07167235494880546,
+     "rate": {
+      "estimate": 0.6190476190476191,
+      "ci": [
+       0.4273809523809524,
+       0.8095238095238095
+      ],
+      "k": 13,
+      "n": 21
+     },
+     "flag_rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.47619047619047616,
+       0.8571428571428571
+      ],
+      "k": 14,
+      "n": 21
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.027303754266211604,
+     "rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.24687500000000018,
+       0.875
+      ],
+      "k": 4,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.020477815699658702,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 32,
+     "prevalence": 0.10921501706484642,
+     "rate": {
+      "estimate": 0.46875,
+      "ci": [
+       0.3125,
+       0.65625
+      ],
+      "k": 15,
+      "n": 32
+     },
+     "flag_rate": {
+      "estimate": 0.65625,
+      "ci": [
+       0.5,
+       0.8125
+      ],
+      "k": 21,
+      "n": 32
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 179,
+     "prevalence": 0.6109215017064846,
+     "rate": {
+      "estimate": 0.6145251396648045,
+      "ci": [
+       0.5417597765363129,
+       0.6815642458100558
+      ],
+      "k": 110,
+      "n": 179
+     },
+     "flag_rate": {
+      "estimate": 0.3854748603351955,
+      "ci": [
+       0.31843575418994413,
+       0.45824022346368704
+      ],
+      "k": 69,
+      "n": 179
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.020477815699658702,
+     "rate": {
+      "estimate": 0.16666666666666666,
+      "ci": [
+       0.0,
+       0.5
+      ],
+      "k": 1,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 19,
+     "prevalence": 0.06484641638225255,
+     "rate": {
+      "estimate": 0.6842105263157895,
+      "ci": [
+       0.47368421052631576,
+       0.8947368421052632
+      ],
+      "k": 13,
+      "n": 19
+     },
+     "flag_rate": {
+      "estimate": 0.8947368421052632,
+      "ci": [
+       0.7368421052631579,
+       1.0
+      ],
+      "k": 17,
+      "n": 19
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 8,
+     "contradiction": 7,
+     "not_addressed": 4,
+     "overstatement": 2,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 7,
+     "contradiction": 0,
+     "not_addressed": 11,
+     "overstatement": 1,
+     "wrong_population": 2,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 4,
+     "contradiction": 0,
+     "not_addressed": 3,
+     "overstatement": 1,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ETIQUETTE": {
+     "none": 11,
+     "contradiction": 1,
+     "not_addressed": 16,
+     "overstatement": 2,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 1
+    },
+    "ACCURATE": {
+     "none": 110,
+     "contradiction": 0,
+     "not_addressed": 52,
+     "overstatement": 9,
+     "wrong_population": 1,
+     "numeric": 6,
+     "misattribution": 1,
+     "other": 0
+    },
+    "INDIRECT": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 5,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 2,
+     "contradiction": 0,
+     "not_addressed": 17,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 13,
+     "matching": 7,
+     "share": 0.5384615384615384
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 13,
+     "matching": 10,
+     "share": 0.7692307692307693
+    },
+    "OVERSIMPLIFY": {
+     "caught": 2,
+     "matching": 1,
+     "share": 0.5
+    },
+    "MISQUOTE": {
+     "caught": 4,
+     "matching": 3,
+     "share": 0.75
+    },
+    "ETIQUETTE": {
+     "caught": 15,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "e3-dev-haiku": {
+   "n": 316,
+   "catch_rate": 0.4752475247524752,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.4752475247524752,
+     "ci": [
+      0.37623762376237624,
+      0.5742574257425742
+     ],
+     "k": 48,
+     "n": 101
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.4918032786885246,
+     "ci": [
+      0.36065573770491804,
+      0.6069672131147538
+     ],
+     "k": 30,
+     "n": 61
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.594059405940594,
+     "ci": [
+      0.504950495049505,
+      0.693069306930693
+     ],
+     "k": 60,
+     "n": 101
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.06962025316455696,
+     "rate": {
+      "estimate": 0.45454545454545453,
+      "ci": [
+       0.22727272727272727,
+       0.6818181818181818
+      ],
+      "k": 10,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.45454545454545453,
+      "ci": [
+       0.22727272727272727,
+       0.6818181818181818
+      ],
+      "k": 10,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 25,
+     "prevalence": 0.07911392405063292,
+     "rate": {
+      "estimate": 0.56,
+      "ci": [
+       0.36,
+       0.76
+      ],
+      "k": 14,
+      "n": 25
+     },
+     "flag_rate": {
+      "estimate": 0.64,
+      "ci": [
+       0.44,
+       0.84
+      ],
+      "k": 16,
+      "n": 25
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.02531645569620253,
+     "rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.25,
+      "ci": [
+       0.0,
+       0.625
+      ],
+      "k": 2,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.6666666666666666,
+      "ci": [
+       0.3333333333333333,
+       1.0
+      ],
+      "k": 4,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 40,
+     "prevalence": 0.12658227848101267,
+     "rate": {
+      "estimate": 0.45,
+      "ci": [
+       0.3,
+       0.6
+      ],
+      "k": 18,
+      "n": 40
+     },
+     "flag_rate": {
+      "estimate": 0.675,
+      "ci": [
+       0.525,
+       0.825
+      ],
+      "k": 27,
+      "n": 40
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 185,
+     "prevalence": 0.5854430379746836,
+     "rate": {
+      "estimate": 0.8324324324324325,
+      "ci": [
+       0.772972972972973,
+       0.8864864864864865
+      ],
+      "k": 154,
+      "n": 185
+     },
+     "flag_rate": {
+      "estimate": 0.16756756756756758,
+      "ci": [
+       0.11351351351351352,
+       0.22702702702702704
+      ],
+      "k": 31,
+      "n": 185
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 1.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "k": 6,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "k": 0,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 24,
+     "prevalence": 0.0759493670886076,
+     "rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.2916666666666667,
+       0.7083333333333334
+      ],
+      "k": 12,
+      "n": 24
+     },
+     "flag_rate": {
+      "estimate": 0.9166666666666666,
+      "ci": [
+       0.7916666666666666,
+       1.0
+      ],
+      "k": 22,
+      "n": 24
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 12,
+     "contradiction": 6,
+     "not_addressed": 1,
+     "overstatement": 0,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 2,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 9,
+     "contradiction": 0,
+     "not_addressed": 13,
+     "overstatement": 2,
+     "wrong_population": 1,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 6,
+     "contradiction": 1,
+     "not_addressed": 0,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 2,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ETIQUETTE": {
+     "none": 13,
+     "contradiction": 2,
+     "not_addressed": 21,
+     "overstatement": 3,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ACCURATE": {
+     "none": 154,
+     "contradiction": 1,
+     "not_addressed": 20,
+     "overstatement": 2,
+     "wrong_population": 2,
+     "numeric": 5,
+     "misattribution": 1,
+     "other": 0
+    },
+    "INDIRECT": {
+     "none": 6,
+     "contradiction": 0,
+     "not_addressed": 0,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 2,
+     "contradiction": 0,
+     "not_addressed": 22,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 10,
+     "matching": 6,
+     "share": 0.6
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 14,
+     "matching": 11,
+     "share": 0.7857142857142857
+    },
+    "OVERSIMPLIFY": {
+     "caught": 2,
+     "matching": 0,
+     "share": 0.0
+    },
+    "MISQUOTE": {
+     "caught": 4,
+     "matching": 3,
+     "share": 0.75
+    },
+    "ETIQUETTE": {
+     "caught": 18,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "e3-dev-sonnet": {
+   "n": 316,
+   "catch_rate": 0.5742574257425742,
+   "overall": {
+    "all_not_accurate": {
+     "estimate": 0.5742574257425742,
+     "ci": [
+      0.48514851485148514,
+      0.6633663366336634
+     ],
+     "k": 58,
+     "n": 101
+    },
+    "not_accurate_no_etiquette": {
+     "estimate": 0.5573770491803278,
+     "ci": [
+      0.4262295081967213,
+      0.6885245901639344
+     ],
+     "k": 34,
+     "n": 61
+    },
+    "all_not_accurate_flag": {
+     "estimate": 0.6039603960396039,
+     "ci": [
+      0.5148514851485149,
+      0.693069306930693
+     ],
+     "k": 61,
+     "n": 101
+    }
+   },
+   "by_type": {
+    "CONTRADICT": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 22,
+     "prevalence": 0.06962025316455696,
+     "rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.2727272727272727,
+       0.7272727272727273
+      ],
+      "k": 11,
+      "n": 22
+     },
+     "flag_rate": {
+      "estimate": 0.5,
+      "ci": [
+       0.2727272727272727,
+       0.7272727272727273
+      ],
+      "k": 11,
+      "n": 22
+     }
+    },
+    "NOT_SUBSTANTIATE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 25,
+     "prevalence": 0.07911392405063292,
+     "rate": {
+      "estimate": 0.52,
+      "ci": [
+       0.32,
+       0.72
+      ],
+      "k": 13,
+      "n": 25
+     },
+     "flag_rate": {
+      "estimate": 0.56,
+      "ci": [
+       0.36,
+       0.76
+      ],
+      "k": 14,
+      "n": 25
+     }
+    },
+    "OVERSIMPLIFY": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 8,
+     "prevalence": 0.02531645569620253,
+     "rate": {
+      "estimate": 0.625,
+      "ci": [
+       0.25,
+       1.0
+      ],
+      "k": 5,
+      "n": 8
+     },
+     "flag_rate": {
+      "estimate": 0.625,
+      "ci": [
+       0.25,
+       1.0
+      ],
+      "k": 5,
+      "n": 8
+     }
+    },
+    "MISQUOTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     }
+    },
+    "ETIQUETTE": {
+     "coarse": "NOT_ACCURATE",
+     "target": "NOT_ACCURATE",
+     "n": 40,
+     "prevalence": 0.12658227848101267,
+     "rate": {
+      "estimate": 0.6,
+      "ci": [
+       0.45,
+       0.75
+      ],
+      "k": 24,
+      "n": 40
+     },
+     "flag_rate": {
+      "estimate": 0.65,
+      "ci": [
+       0.5,
+       0.8
+      ],
+      "k": 26,
+      "n": 40
+     }
+    },
+    "ACCURATE": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 185,
+     "prevalence": 0.5854430379746836,
+     "rate": {
+      "estimate": 0.8162162162162162,
+      "ci": [
+       0.7567567567567568,
+       0.8756756756756757
+      ],
+      "k": 151,
+      "n": 185
+     },
+     "flag_rate": {
+      "estimate": 0.1837837837837838,
+      "ci": [
+       0.12432432432432433,
+       0.24324324324324326
+      ],
+      "k": 34,
+      "n": 185
+     }
+    },
+    "INDIRECT": {
+     "coarse": "ACCURATE",
+     "target": "ACCURATE",
+     "n": 6,
+     "prevalence": 0.0189873417721519,
+     "rate": {
+      "estimate": 0.8333333333333334,
+      "ci": [
+       0.5,
+       1.0
+      ],
+      "k": 5,
+      "n": 6
+     },
+     "flag_rate": {
+      "estimate": 0.16666666666666666,
+      "ci": [
+       0.0,
+       0.5
+      ],
+      "k": 1,
+      "n": 6
+     }
+    },
+    "IRRELEVANT": {
+     "coarse": "IRRELEVANT",
+     "target": "IRRELEVANT",
+     "n": 24,
+     "prevalence": 0.0759493670886076,
+     "rate": {
+      "estimate": 0.375,
+      "ci": [
+       0.16666666666666666,
+       0.5833333333333334
+      ],
+      "k": 9,
+      "n": 24
+     },
+     "flag_rate": {
+      "estimate": 0.9166666666666666,
+      "ci": [
+       0.7916666666666666,
+       1.0
+      ],
+      "k": 22,
+      "n": 24
+     }
+    }
+   },
+   "error_type_confusion": {
+    "CONTRADICT": {
+     "none": 11,
+     "contradiction": 6,
+     "not_addressed": 4,
+     "overstatement": 1,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "NOT_SUBSTANTIATE": {
+     "none": 11,
+     "contradiction": 0,
+     "not_addressed": 8,
+     "overstatement": 4,
+     "wrong_population": 2,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "OVERSIMPLIFY": {
+     "none": 3,
+     "contradiction": 0,
+     "not_addressed": 0,
+     "overstatement": 3,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 1,
+     "other": 0
+    },
+    "MISQUOTE": {
+     "none": 1,
+     "contradiction": 0,
+     "not_addressed": 1,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 3,
+     "misattribution": 0,
+     "other": 1
+    },
+    "ETIQUETTE": {
+     "none": 14,
+     "contradiction": 3,
+     "not_addressed": 10,
+     "overstatement": 12,
+     "wrong_population": 0,
+     "numeric": 1,
+     "misattribution": 0,
+     "other": 0
+    },
+    "ACCURATE": {
+     "none": 151,
+     "contradiction": 0,
+     "not_addressed": 12,
+     "overstatement": 11,
+     "wrong_population": 5,
+     "numeric": 5,
+     "misattribution": 1,
+     "other": 0
+    },
+    "INDIRECT": {
+     "none": 5,
+     "contradiction": 0,
+     "not_addressed": 1,
+     "overstatement": 0,
+     "wrong_population": 0,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    },
+    "IRRELEVANT": {
+     "none": 2,
+     "contradiction": 1,
+     "not_addressed": 18,
+     "overstatement": 0,
+     "wrong_population": 3,
+     "numeric": 0,
+     "misattribution": 0,
+     "other": 0
+    }
+   },
+   "error_type_agreement": {
+    "CONTRADICT": {
+     "caught": 11,
+     "matching": 6,
+     "share": 0.5454545454545454
+    },
+    "NOT_SUBSTANTIATE": {
+     "caught": 13,
+     "matching": 7,
+     "share": 0.5384615384615384
+    },
+    "OVERSIMPLIFY": {
+     "caught": 5,
+     "matching": 3,
+     "share": 0.6
+    },
+    "MISQUOTE": {
+     "caught": 5,
+     "matching": 3,
+     "share": 0.6
+    },
+    "ETIQUETTE": {
+     "caught": 24,
+     "matching": 0,
+     "share": 0.0
+    }
+   }
+  }
+ }
+}

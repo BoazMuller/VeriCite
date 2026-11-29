@@ -1,0 +1,18 @@
+run:
+  run_id: compare-dev
+  experiment: compare
+  pairs:
+  - - e2-dev-haiku-oracle
+    - e2-dev-haiku-retrieved
+    - retrieval loss (oracle - retrieved)
+  - - e2-dev-haiku-fullpaper
+    - e2-dev-haiku-retrieved
+    - full paper - retrieved
+  - - e2-dev-haiku-retrieved
+    - e2-dev-haiku-abstract
+    - paywall cost (retrieved - abstract)
+  - - e3-dev-sonnet
+    - e3-dev-haiku
+    - Sonnet - Haiku (retrieved)
+  git_sha: 048c9c771be09a7ae6d895a80ace5cda09ecb4a8
+  date: '2026-11-29T19:44:53'

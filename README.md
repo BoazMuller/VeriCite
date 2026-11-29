@@ -17,11 +17,12 @@ MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs
 | Retrieval stack (BM25, bge embedders, RRF, reranker); **E1 on dev** | done (session 2); embedder = bge-base |
 | LaTeX/BibTeX citation extraction; thesis labelling sheet | done (session 2) |
 | LLM layer (cache, cost, spend guard, structured outputs, Batch API), verifier, aggregation, NLI baseline, recalibration; E0 | done (session 3) |
-| Pilot → E2, E3, E4 | next (needs approval) |
+| Pilot → E2, E3, E4 on dev | done (session 3) |
+| Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ recommended, not yet set in `configs/base.yaml` |
 | Evidence-check agent + re-search loop (E5) | to do |
 | Live pipeline (reference resolution, Unpaywall fetch chain) | to do |
 | Streamlit app: round 1 (plain), round 2 (polish) | to do |
-| Thesis evaluation (A2), error analysis, figures | to do |
+| Test runs (`--final`), thesis evaluation (A2), manual error coding, figures | to do |
 
 ## How the repository is organised
 The **tool** and the **experiments** share one core pipeline (plan §9), so what is evaluated is exactly what the app runs. The dependency goes one way only: experiment code imports the tool, never the reverse.
@@ -37,10 +38,10 @@ The **tool** and the **experiments** share one core pipeline (plan §9), so what
 | `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: pipeline graph, SQLite history, Streamlit app |
 | `src/vericite/data/` | Experiments: Citation-Integrity loader and splits |
 | `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` |
-| `src/vericite/analysis/` | Experiments: error analysis, practical evaluation |
+| `src/vericite/analysis/` | Experiments: A1 error types, abstention τ, paired run comparisons; later error sampling and A2 |
 | `configs/` | `base.yaml` (tool defaults, pricing, budget) and `experiments/e1–e5.yaml` |
 | `data/` | Download scripts, `splits.json`, `abstracts.json`, demo files (raw corpus and thesis are git-ignored) |
-| `results/<run_id>/` | Per run: `config.yaml`, `predictions.jsonl`, `metrics.json`, `summary.md` |
+| `results/<run_id>/` | Per run: `config.yaml`, `predictions.jsonl`, `metrics.json`, `summary.md` (re-analyses such as `a1-dev` have no predictions); `results/dev_summary.md` brings the dev results together |
 | `tests/` | Unit tests (offline; the API is always mocked) |
 
 ## Setup
@@ -72,7 +73,11 @@ uv run python -m vericite.eval.run_experiment e0                    # majority c
 uv run python -m vericite.eval.run_experiment e1                    # retrieval + embedders (free, local)
 uv run python -m vericite.eval.run_experiment e2 --arm all          # evidence source (paid)
 uv run python -m vericite.eval.run_experiment e3 --subset 100       # Haiku vs Sonnet (paid)
-uv run python -m vericite.eval.run_experiment e4                    # confidence sources (no API; NLI local)
+uv run python -m vericite.eval.run_experiment e4 --source results/e3-dev-haiku   # confidence sources (no API; NLI local)
+uv run python -m vericite.eval.run_experiment a1                    # A1: catch rate per error type (no API)
+uv run python -m vericite.eval.run_experiment tau                   # abstention threshold on dev (no API)
+uv run python -m vericite.eval.run_experiment compare               # paired run differences, costs, confidence CIs
+uv run python scripts/nli_sanity_check.py                           # NLI baseline sanity check (local)
 uv run python data/scripts/get_abstracts.py                         # abstracts for the abstract-only arm
 uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv   # labelling sheet
 ```
