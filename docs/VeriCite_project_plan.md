@@ -307,6 +307,12 @@ vericite/
   4. Write split ids to `data/splits.json`.
 - **Official splits exist** (checked 29 Nov 2026): `Data/{train,dev,test}.jsonl` = 2,143 / 317 / 606 citation instances (70 / 10 / 20 cited articles). Use them as they are. Claims and evidence in SciFact format are in `Data/multivers-format/`. The full texts and brat-derived annotations are in `Data/annotations.zip`.
 - **Fine-grained labels exist** in `annotations.zip`: ACCURATE, CONTRADICT, NOT_SUBSTANTIATE, IRRELEVANT, OVERSIMPLIFY, MISQUOTE, INDIRECT, ETIQUETTE. Approximate test counts: OVERSIMPLIFY 47, NOT_SUBSTANTIATE 29, CONTRADICT 12, MISQUOTE 9, ETIQUETTE 73. Load them into `Instance.gold_fine_label` and map them to the 3 coarse labels exactly as Sarol et al. §2.5.3 do (INDIRECT → ACCURATE). Check that the mapping reproduces the coarse labels in the jsonl files. They feed analysis A1 only; the task stays 3-way.
+- **Decided after loading (session 1, 29 Nov 2026):**
+  - **Counts.** 3,063 instances, which reproduce the paper's Table 1. 2 duplicate pairs were dropped, leaving 2,139 / 316 / 606 instances. Test coarse labels: 386 ACCURATE / 170 NOT_ACCURATE / 50 IRRELEVANT.
+  - **ETIQUETTE → NOT_ACCURATE**, as in the paper, which keeps comparability with the published 0.52. ETIQUETTE is 73 of the 170 NOT_ACCURATE test citations, and these are often multi-cite style problems that are hard to judge from one article. So catch rate (M3) and macro-F1 are **also reported without ETIQUETTE** as a secondary view, and A1 shows it as its own row.
+  - **INDIRECT_NOT_REVIEW → ACCURATE**, counted under INDIRECT in Table 1.
+  - **Context.** The corpus gives the whole citing paragraph; the prompt builder trims it to ±1 sentence around the citing sentence, so experiments see the same input as the live tool (§1.2).
+  - **Abstracts.** 85 of the 100 articles mark an abstract; the other 15 are fetched for the abstract-only arm.
 - **Deduplicate** identical (sentence, article) pairs and report the count.
 - **Limitations:** biomedical only; highly-cited articles; English; text only; annotator agreement (take the figures from the paper).
 - **Abstracts for the E2 abstract-only arm:** first check whether the corpus marks the abstract section. If not, fetch the real abstracts of the 100 cited articles from PubMed/OpenAlex by their identifiers. With only 100 articles this takes minutes and gives true abstracts. Store them in `data/abstracts.json`. Abstracts are short (~10 sentences), so the **whole abstract is passed to the verifier; no retrieval or re-search is needed** in this arm.
