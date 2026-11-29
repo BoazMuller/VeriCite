@@ -1,0 +1,175 @@
+preparing e2-dev-haiku-oracle: 316 citations, evidence = oracle
+W1129 17:50:23.429000 58831 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11258.89it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 9173.41it/s]
+submitted batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: 3060 requests, worst $1.9754
+batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: in_progress (processing 3060, succeeded 0, errored 0, expired 0)
+batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: in_progress (processing 3060, succeeded 0, errored 0, expired 0)
+batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: in_progress (processing 3060, succeeded 0, errored 0, expired 0)
+batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: in_progress (processing 3060, succeeded 0, errored 0, expired 0)
+batch msgbatch_014K8WGRMH4LWZpuC6TzZh16: ended (processing 0, succeeded 3060, errored 0, expired 0)
+# e2-dev-haiku-oracle
+
+claude-haiku-5-5, medium effort, evidence = oracle, split = dev; n = 316 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.619 [0.54, 0.69] |
+| catch rate (NOT_ACCURATE recall) | 0.554 [0.46, 0.65] |
+| macro-F1 without ETIQUETTE | 0.648 [0.56, 0.73] |
+| catch rate without ETIQUETTE | 0.607 [0.48, 0.74] |
+| accuracy | 0.706 |
+| ECE (10 bins), vote share | 0.236 |
+| ECE (10 bins), verbal | 0.062 |
+| accuracy at 80% coverage (vote share) | 0.751 |
+
+Cost: $0.5964 actually billed in this run; nominal $1.2377 standard / $0.6189 batch; per 50-citation draft $0.196 standard / $0.098 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2352 | 2312 | 2913 |
+| output | 313 | 184 | 672 |
+| thinking | 155 | 0 | 506 |
+
+Samples: 3160/3160 valid, 100 from cache. Attempts this run: 3060 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.000.
+
+Oracle: 61 citations fell back to retrieved evidence (no gold). Gold-evidence-only subset (n = 255): macro-F1 0.470 [0.43, 0.51], macro-F1 over the labels present 0.705.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 155 | 35 | 1 |
+| NOT_ACCURATE | 33 | 56 | 12 |
+| IRRELEVANT | 2 | 10 | 12 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-oracle
+preparing e2-dev-haiku-retrieved: 316 citations, evidence = retrieved
+submitted batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: 2150 requests, worst $1.4433
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
+batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: ended (processing 0, succeeded 2150, errored 0, expired 0)
+# e2-dev-haiku-retrieved
+
+claude-haiku-5-5, medium effort, evidence = retrieved, split = dev; n = 316 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.599 [0.52, 0.67] |
+| catch rate (NOT_ACCURATE recall) | 0.475 [0.39, 0.57] |
+| macro-F1 without ETIQUETTE | 0.625 [0.54, 0.70] |
+| catch rate without ETIQUETTE | 0.492 [0.37, 0.60] |
+| accuracy | 0.696 |
+| ECE (10 bins), vote share | 0.237 |
+| ECE (10 bins), verbal | 0.061 |
+| accuracy at 80% coverage (vote share) | 0.753 |
+
+Cost: $0.4937 actually billed in this run; nominal $1.4622 standard / $0.7311 batch; per 50-citation draft $0.231 standard / $0.116 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2797 | 2750 | 3249 |
+| output | 366 | 344 | 771 |
+| thinking | 204 | 184 | 598 |
+
+Samples: 3160/3160 valid, 1010 from cache. Attempts this run: 2150 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.000.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 160 | 28 | 3 |
+| NOT_ACCURATE | 41 | 48 | 12 |
+| IRRELEVANT | 2 | 10 | 12 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-retrieved
+preparing e2-dev-haiku-fullpaper: 316 citations, evidence = full_paper
+submitted batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: 3160 requests, worst $4.9204
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
+batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: ended (processing 0, succeeded 3160, errored 0, expired 0)
+# e2-dev-haiku-fullpaper
+
+claude-haiku-5-5, medium effort, evidence = full_paper, split = dev; n = 316 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.593 [0.52, 0.66] |
+| catch rate (NOT_ACCURATE recall) | 0.436 [0.34, 0.55] |
+| macro-F1 without ETIQUETTE | 0.629 [0.56, 0.69] |
+| catch rate without ETIQUETTE | 0.475 [0.36, 0.60] |
+| accuracy | 0.677 |
+| ECE (10 bins), vote share | 0.287 |
+| ECE (10 bins), verbal | 0.114 |
+| accuracy at 80% coverage (vote share) | 0.721 |
+
+Cost: $0.4999 actually billed in this run; nominal $0.9998 standard / $0.4999 batch; per 50-citation draft $0.158 standard / $0.079 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 16860 | 17479 | 22848 |
+| output | 224 | 175 | 588 |
+| thinking | 52 | 0 | 410 |
+
+Samples: 3160/3160 valid, 0 from cache. Attempts this run: 3160 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.001.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 152 | 29 | 10 |
+| NOT_ACCURATE | 35 | 44 | 22 |
+| IRRELEVANT | 1 | 5 | 18 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-fullpaper
+preparing e2-dev-haiku-abstract: 316 citations, evidence = abstract_only
+submitted batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: 2930 requests, worst $1.9118
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
+batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: ended (processing 0, succeeded 2930, errored 0, expired 0)
+# e2-dev-haiku-abstract
+
+claude-haiku-5-5, medium effort, evidence = abstract_only, split = dev; n = 293 citations (23 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.532 [0.46, 0.60] |
+| catch rate (NOT_ACCURATE recall) | 0.528 [0.42, 0.63] |
+| macro-F1 without ETIQUETTE | 0.540 [0.46, 0.61] |
+| catch rate without ETIQUETTE | 0.561 [0.45, 0.69] |
+| accuracy | 0.584 |
+| ECE (10 bins), vote share | 0.342 |
+| ECE (10 bins), verbal | 0.154 |
+| accuracy at 80% coverage (vote share) | 0.614 |
+
+Cost: $0.6065 actually billed in this run; nominal $1.2130 standard / $0.6065 batch; per 50-citation draft $0.207 standard / $0.104 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2509 | 2474 | 3129 |
+| output | 326 | 190 | 673 |
+| thinking | 164 | 0 | 505 |
+
+Samples: 2930/2930 valid, 0 from cache. Attempts this run: 2930 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.000.
+
+Abstract sources: {'corpus': 211, 'pubmed': 82}; excluded (no abstract): 23.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 111 | 59 | 15 |
+| NOT_ACCURATE | 31 | 47 | 11 |
+| IRRELEVANT | 2 | 4 | 13 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-abstract

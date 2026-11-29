@@ -1,0 +1,117 @@
+preparing pilot-dev-haiku: 50 citations, evidence = retrieved
+W1129 17:27:06.508000 56027 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8322.20it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 9433.10it/s]
+submitted batch msgbatch_012R9HMJFKFFwi54UVHocZSs: 500 requests, worst $0.5913
+batch msgbatch_012R9HMJFKFFwi54UVHocZSs: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_012R9HMJFKFFwi54UVHocZSs: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_012R9HMJFKFFwi54UVHocZSs: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_012R9HMJFKFFwi54UVHocZSs: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_012R9HMJFKFFwi54UVHocZSs: ended (processing 0, succeeded 500, errored 0, expired 0)
+# pilot-dev-haiku
+
+claude-haiku-5-5, medium effort, evidence = retrieved, split = dev; n = 50 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.533 [0.39, 0.69] |
+| catch rate (NOT_ACCURATE recall) | 0.562 [0.31, 0.80] |
+| macro-F1 without ETIQUETTE | 0.594 [0.42, 0.78] |
+| catch rate without ETIQUETTE | 0.800 [0.50, 1.00] |
+| accuracy | 0.680 |
+| ECE (10 bins), vote share | 0.276 |
+| ECE (10 bins), verbal | 0.072 |
+| accuracy at 80% coverage (vote share) | 0.756 |
+
+Cost: $0.1219 actually billed in this run; nominal $0.2438 standard / $0.1219 batch; per 50-citation draft $0.244 standard / $0.122 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2817 | 2736 | 3519 |
+| output | 412 | 416 | 843 |
+| thinking | 249 | 250 | 684 |
+
+Samples: 500/500 valid, 0 from cache. Attempts this run: 500 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.000.
+
+Measured vs assumed (plan §15), per call:
+
+| | measured mean | assumed |
+|---|---|---|
+| input tokens | 2817 | 2000 (heuristic 2350) |
+| output tokens | 412 | 950 |
+| thinking tokens | 249 | 800 |
+| cost, standard | $0.00049 | $0.00068 |
+
+Measured characters per input token: 2.85; fit: 2.48 chars/token + -80 overhead tokens.
+
+| projected run | calls | standard | batch |
+|---|---|---|---|
+| E2 retrieved + oracle, test + dev | 18440 | $8.99 | $4.50 |
+| E2 abstract only, test | 6060 | $2.96 | $1.48 |
+| E2 full paper, test n=300 | 3000 | $4.72 | $2.36 |
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 24 | 4 | 2 |
+| NOT_ACCURATE | 5 | 9 | 2 |
+| IRRELEVANT | 0 | 3 | 1 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/pilot-dev-haiku
+preparing pilot-dev-sonnet: 50 citations, evidence = retrieved
+submitted batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: 500 requests, worst $11.8253
+batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: in_progress (processing 500, succeeded 0, errored 0, expired 0)
+batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: ended (processing 0, succeeded 500, errored 0, expired 0)
+# pilot-dev-sonnet
+
+claude-sonnet-5-5, medium effort, evidence = retrieved, split = dev; n = 50 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.567 [0.39, 0.74] |
+| catch rate (NOT_ACCURATE recall) | 0.688 [0.45, 0.90] |
+| macro-F1 without ETIQUETTE | 0.502 [0.31, 0.68] |
+| catch rate without ETIQUETTE | 0.500 [0.17, 0.80] |
+| accuracy | 0.680 |
+| ECE (10 bins), vote share | 0.300 |
+| ECE (10 bins), verbal | 0.093 |
+| accuracy at 80% coverage (vote share) | 0.717 |
+
+Cost: $1.7739 actually billed in this run; nominal $3.5479 standard / $1.7739 batch; per 50-citation draft $3.548 standard / $1.774 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2817 | 2736 | 3519 |
+| output | 146 | 146 | 175 |
+| thinking | 0 | 0 | 0 |
+
+Samples: 500/500 valid, 0 from cache. Attempts this run: 500 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.018.
+
+Measured vs assumed (plan §15), per call:
+
+| | measured mean | assumed |
+|---|---|---|
+| input tokens | 2817 | 2000 (heuristic 2350) |
+| output tokens | 146 | 950 |
+| thinking tokens | 0 | 800 |
+| cost, standard | $0.00710 | $0.01350 |
+
+Measured characters per input token: 2.85; fit: 2.48 chars/token + -80 overhead tokens.
+
+| projected run | calls | standard | batch |
+|---|---|---|---|
+| E3 Sonnet, test n=300 | 3000 | $21.28 | $10.64 |
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 22 | 7 | 1 |
+| NOT_ACCURATE | 5 | 11 | 0 |
+| IRRELEVANT | 0 | 3 | 1 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/pilot-dev-sonnet

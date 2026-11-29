@@ -1,0 +1,4 @@
+usage: run_experiment e4 [-h] [--config CONFIG] --source SOURCE
+                         [--calib CALIB] [--final] [--tag TAG]
+                         [--device DEVICE] [--results RESULTS]
+run_experiment e4: error: the following arguments are required: --source
