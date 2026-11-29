@@ -50,7 +50,24 @@ A running record of **what we found, what we decided and why**, with a pointer t
 - Prompt caching made the whole-paper arm cheap on this corpus (F3 caveat).
 - The test split is locked behind `--final`, and every test run is logged (`results/test_runs.jsonl`).
 
-## 4. Still to come
+## 4. Work log (what was done, how it was checked)
+
+| Step | What | Checked by me | Cost | Commit |
+|---|---|---|---|---|
+| Plan | Feedback worked into plan v4.6; references in BibTeX | read through | – | `3b9fe19` |
+| Harness | Spend guard, `vericite approve` (interactive only), agent hook, $90/month cap | tests; hook blocked a real attempt | – | `8eccd79` |
+| S1 | Schemas, corpus loader (3,063 = paper's Table 1), splits, metrics + bootstrap | 59 tests, counts vs paper, test split locked | – | `6cb40e2` |
+| S2 | Retrieval stack, **E1**, LaTeX extraction, thesis labelling sheet (54 rows) | 113 tests; cite count matched my grep | – | `aa67d79` |
+| S3 | LLM client (cache, guard, batch), verifier, NLI, experiment runner | design reviewed; 176 tests; params have no temperature | – | `040dc42` |
+| Style | PEP 8 (ruff E,W,F,I,N,UP,B + format), README rewrite | ruff clean | – | `b23c2b4` |
+| Prompts | Prompt v2, `docs/prompts.md` for the report | you reviewed the prompt | – | `9994d64` |
+| Pilot | 50 dev × 10 samples, Haiku + Sonnet | measured tokens; plan §15 updated | $1.90 | `a2c3cd4` |
+| Dev runs | **E2** (4 arms), **E3**, **E4** | summaries read; estimates matched spend | $11.54 | `048c9c7` |
+| S4 | **A1**, τ, NLI sanity check, paired comparisons, dev summary | 189 tests | – | `834bd09` |
+| S5 | Evidence-check agent + loop, E5 runner | 206 tests; prompt read | – | `8069fa3` |
+| E5 | **E5** on dev (loop on vs off) | results read; loop enabled by default | $0.49 | `11c92dd` |
+
+## 5. Still to come
 - Live pipeline (session 6) → smoke test on `data/demo/planted_errors` (score against its answer key).
 - Plain UI (session 7) → UI polish.
 - Freeze the configuration → **test runs** (E1–E5, A1 on test).
