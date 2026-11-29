@@ -549,30 +549,21 @@ Tune on dev only. Touch test only for final configurations, and log the number o
 
 ---
 
-## 13. Build order (dependencies, not a timeline; v4.6: the tool comes first)
-The working tool is built and smoke-tested end to end, with its UI, **before any experiment runs**. The tool and the experiments share the same core code (steps 4–7 of §2.2), so nothing is built twice. Settings the experiments will tune (embedder, τ, N, re-search on/off) start at provisional defaults: bge-base (Appendix A), τ = 0.7, N = 10, loop on. They are frozen again after dev tuning in phase B.
+## 13. Build order (dependencies, not a timeline)
+1. Schemas; Citation-Integrity loader (incl. fine-grained labels from `annotations.zip`); official splits; dataset statistics.
+2. Metrics and statistics modules with tests.
+3. Retrieval stack + 4 embedders → **E1**.
+4. `llm.py` (cache, cost, effort, structured outputs, Batch API) → verifier (with verbal confidence) → aggregation → abstracts for the 100 cited articles → **E0, E2** (incl. abstract-only); pilot on thinking tokens → **E3, E4**. NLI baseline (`verify/nli.py`, local) and recalibration (`eval/calibration.py`) → E4 sources (iii)–(iv). Analysis **A1** as soon as E2 predictions exist.
+5. Evidence-check agent + loop (LangGraph) → **E5**.
+6. Error sampling → manual coding.
+   *In parallel, any time (you, offline):* hand-label every thesis citation for A2 (§4.2) **before** seeing tool output.
+7. Live pipeline: LaTeX/bib → resolution (code + Haiku agent) → fetch chain (Unpaywall → PMC → arXiv → abstract) with coverage tags → full graph.
+8. **UI round 1 (simple, D23):** SQLite history store → plain Streamlit page: upload → progress → flagged list with expanders → history list.
+9. Thesis practical evaluation (**A2**): run, store in history, score against your hand labels.
+9b. **UI round 2 (polish):** styling, chips/badges, export, rename/delete/re-run, version comparison.
+10. Figures, README, final test runs.
 
-**Phase A: build the tool (no experiments)**
-1. Schemas; LaTeX/bib extraction; **thesis labelling sheet** export (no verdicts). From here you can hand-label the thesis for A2, in parallel with the build.
-2. Retrieval stack (segmentation, cleaning, index cache, BM25, dense with the provisional embedder, RRF, reranker), unit-tested on synthetic documents.
-3. `llm.py` (spend guard, cache, cost, effort, structured outputs; synchronous calls first) → verifier with verbal confidence → aggregation → evidence-check agent + LangGraph loop. All tested with a mocked client.
-4. Live pipeline: resolution (code + Haiku agent) → fetch chain (Unpaywall → PMC → arXiv → OA link → abstract) with coverage tags → full graph from `.tex`/`.bib` to verdicts. `planted_errors.tex/.bib` demo file.
-5. **UI round 1 (simple, D23):** SQLite history → plain Streamlit page.
-6. **Smoke test (paid, tiny, ~$0.50):** the planted-errors demo plus one open-access arXiv paper through the app. Check the 3 planted errors are caught, that the re-search trace and coverage tags appear, and the cost per citation. **Not the thesis**: it must stay unseen until you have labelled it (§4.2).
-7. **UI round 2 (polish):** styling, chips/badges, export, rename/delete/re-run, version comparison. → *Checkpoint: you use the tool yourself and sign it off.*
-
-**Phase B: experiments (on the same core code)**
-8. Citation-Integrity loader (incl. fine-grained labels), official splits, dataset statistics; metrics and statistics modules with tests.
-9. **E1** (free) → freeze the embedder.
-10. Experiment harness: Batch API path in `llm.py`, abstracts for the 100 cited articles, NLI baseline and recalibration, `run_experiment` → **pilot** → **E0, E2, E3, E4**, then **A1**.
-11. **E5** (re-search loop on/off, offline in batched rounds).
-12. Freeze the final configuration (tuned on dev) in `configs/base.yaml`; the app uses it from then on.
-
-**Phase C: evaluation and write-up**
-13. Thesis practical evaluation (**A2**): run with the frozen configuration and score it against your hand labels; error sampling → manual coding (§7).
-14. Figures, README, final test runs (`--final`).
-
-If time is short, drop in this order: UI round 2 extras (version comparison, export), E3, E5, recalibration (D21), the abstract-only arm of E2, bge-large. A working tool + E1 + E2 + E4 + A1 + A2 still meets every handout requirement and every point in the feedback.
+If time is short, drop in this order: UI round 2 polish beyond the basics, E3, E5, recalibration (D21), the abstract-only arm of E2, bge-large. E1 + E2 + E4 + A1 + A2 alone still meet every handout requirement and every point in the feedback.
 
 ---
 
@@ -610,7 +601,7 @@ Prices per million input / output tokens (checked against Anthropic's pricing re
 
 **Per 50-citation draft (live tool, Haiku, standard prices):** 500 verifier calls ≈ $0.34, plus about two evidence checks per citation ≈ $0.07, so **about $0.40**. The §1.4 target is set at ≤ $0.50. At N = 5 it is about $0.25.
 
-**Budget schedule.** The API key has a hard limit of $100 per month, reset on the 1st; the ledger caps each calendar month at $90 separately. The smoke test (~$0.50) and the pilot (~$1–3) can use the November allowance if they are ready by 30 Nov. Otherwise everything runs in December: smoke test → pilot → E2 → E3 → E5 → thesis run, about $50 with the Batch API. If the pilot shows much higher thinking-token use, run E3 at N = 5 or move it to January.
+**Budget schedule.** The API key has a hard limit of $100 per month, reset on the 1st. Nothing paid is needed before 1 Dec, because build steps 1–3 are free. All paid runs fall in December: pilot (~$1–3) → E2 → E3 → E5 → live and thesis runs, about $50 with the Batch API, under the $90 ledger cap. If the pilot shows much higher thinking-token use, run E3 at N = 5 or move it to January.
 
 Recommended budget: **$100**. The Sonnet run is the biggest item; running it at N = 5 roughly halves it, but Sonnet's E4 curve then stops at N = 5. Other costs: €0.
 

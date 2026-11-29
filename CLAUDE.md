@@ -22,4 +22,4 @@ Agentic RAG tool that checks whether citations in a LaTeX draft (`.tex` + `.bib`
 - `uv run vericite budget` shows spend and open approvals. Build sessions and prompts: `docs/agent_prompts.md`.
 
 ## Build order
-Follow plan §13: **phase A builds and smoke-tests the working tool with its UI before any experiment runs**; phase B runs the experiments on the same core code; phase C evaluates and writes up. Start with phase A step 1 (schemas, LaTeX extraction, thesis labelling sheet, retrieval). The UI is built in two rounds (D23): a plain working Streamlit UI first, polish only in round 2. Never run the pipeline on the thesis before the user has labelled it (plan §4.2).
+Follow plan §13. Start with step 1 (schemas, Citation-Integrity loader, splits). The UI is built in two rounds (D23): a plain working Streamlit UI first, polish only in round 2.
