@@ -93,7 +93,7 @@ class LLMRequest(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    task: str  # "verifier" (later "evidence_check", "resolve")
+    task: str  # "verifier", "evidence_check" (later "resolve")
     model: str
     effort: str = "medium"
     system: tuple[dict[str, Any], ...] = ()  # text blocks; a block may carry cache_control
@@ -563,6 +563,8 @@ class LLMClient:
         self.overhead = int(e.get("overhead_tokens", 300))
         self.assumed_output = int(e.get("assumed_output_tokens", 950))
         self.min_measured = int(e.get("min_measured", 30))
+        # task -> task whose measured output stands in until the task has its own measurements
+        self.output_proxy = dict(e.get("output_proxy", {}) or {})
         self.cache = cache or LLMCache(llm.get("cache_db", DEFAULT_CACHE_DB))
         self._guard = guard
         self._client = client
@@ -602,9 +604,17 @@ class LLMClient:
         return cost_usd(req.model, u, self.pricing, batch)
 
     def expected_output_tokens(self, model: str, task: str) -> tuple[float, str]:
+        """Mean output tokens of the cached samples of (model, task) once there are at least
+        ``min_measured``; else those of the proxy task (``llm.estimate.output_proxy``); else the
+        assumed value."""
         n, mean = self.cache.measured_output(model, task)
         if n >= self.min_measured:
             return mean, f"measured n={n}"
+        proxy = self.output_proxy.get(task)
+        if proxy:
+            n, mean = self.cache.measured_output(model, proxy)
+            if n >= self.min_measured:
+                return mean, f"{proxy} measured n={n} (proxy for {task})"
         return float(self.assumed_output), "assumed"
 
     def estimate(self, requests: Iterable[LLMRequest]) -> Estimate:

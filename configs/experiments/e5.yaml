@@ -1,2 +1,15 @@
-# E5: re-search loop off/on. Haiku, best retriever, full test. Plan §6.2.
-research_enabled: [false, true]
+# E5: does agentic re-search help? Loop off vs loop on. Plan §6.2, §2.7; D8.
+# Haiku, medium effort, the E1 retriever (bge-base hybrid + bge-reranker-base, top 5, +-1
+# neighbour), 10 verifier samples. Dev: all dev citations; --final: the full test split.
+# loop_off = the E2 retrieved arm (same prompts, served from the cache). loop_on: up to 2 extra
+# searches, one evidence-check call before each (same model and effort as the verifier),
+# evidence capped at 10 passages; check rounds run as successive Batch API batches.
+arms: [loop_off, loop_on]
+model: haiku
+research:
+  max_extra_rounds: 2
+  max_evidence_passages: 10
+  estimate:
+    assumed_trigger_rate: 0.5   # dry-run "expected" only; the worst case assumes every check asks for more
+bootstrap: {n_resamples: 1000, seed: 0}
+calibration_bins: 10

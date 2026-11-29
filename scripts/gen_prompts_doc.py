@@ -1,11 +1,20 @@
-"""Write docs/prompts.md from the live prompt code (exact text) plus two real pilot examples."""
+"""Write docs/prompts.md from the live prompt code (exact text) plus real dev examples: two
+verifier prompts (pilot subset) and an evidence-check round (and, once E5 has run, a real
+round-2 check with the agent's answers, read from the LLM cache)."""
 
 import argparse
 import json
+import sqlite3
 from pathlib import Path
 
 from vericite.eval import llm_runs
 from vericite.eval.evidence import EvidenceBuilder, load_abstracts
+from vericite.research.evidence_check import (
+    ResearchSettings,
+    ScopedSearcher,
+    check_request,
+    start,
+)
 from vericite.verify import prompts
 
 deps = llm_runs.Deps()
@@ -40,6 +49,43 @@ for inst in insts:
     if len(examples) == 2:
         break
 
+# Evidence check, round 1: the first pilot citation whose retrieved evidence missed the gold.
+settings = ResearchSettings.from_config(cfg)
+check_example = None
+for inst in insts:
+    ev = builder.build(inst, "retrieved")
+    if ev.flags.get("gold_in_evidence") is False:
+        order = ScopedSearcher(builder.retriever_for(inst)).order
+        state = start(inst, ev.query, ev.passages, order, settings)
+        check_example = (inst, check_request(state, cfg["models"]["haiku"], settings))
+        break
+
+
+def e5_round2_example(results_dir: Path, cache_db: str):
+    """(iid, round-2 user message, both check answers) from a finished E5 loop_on run."""
+    pred = results_dir / "e5-dev-haiku-loopon" / "predictions.jsonl"
+    db = Path(cache_db).expanduser()
+    if not pred.exists() or not db.exists():
+        return None
+    con = sqlite3.connect(db)
+    for line in pred.read_text().splitlines():
+        row = json.loads(line)
+        checks = row["research"]["checks"]
+        if len(checks) == 2 and checks[1]["prompt_hash"]:
+            got = con.execute(
+                "SELECT request_json FROM prompts WHERE prompt_hash=?", (checks[1]["prompt_hash"],)
+            ).fetchone()
+            if got:
+                user = json.loads(got[0])["messages"][0]["content"]
+                answers = [{k: c[k] for k in ("sufficient", "missing", "query")} for c in checks]
+                return row["iid"], row["gold_label"], user, answers
+    return None
+
+
+round2 = e5_round2_example(
+    Path("results"), cfg["llm"].get("cache_db", "~/.vericite/llm_cache.sqlite")
+)
+
 params = examples[0][1]
 schema = params["output_config"]["format"]["schema"]
 shown = {k: v for k, v in params.items() if k not in ("system", "messages", "output_config")}
@@ -48,7 +94,8 @@ out = []
 w = out.append
 w("# VeriCite prompts (for the research report)\n")
 w(
-    f"Generated from `src/vericite/verify/prompts.py` at prompt version **`{prompts.PROMPT_VERSION}`**. "
+    f"Generated from `src/vericite/verify/prompts.py` at prompt versions **`{prompts.PROMPT_VERSION}`** "
+    f"(verifier) and **`{prompts.EVIDENCE_CHECK_VERSION}`** (evidence-check agent). "
     "Do not edit by hand. To regenerate after a prompt change, run the generator script described "
     "at the end. Every run records its prompt version in `results/<run_id>/config.yaml`, so "
     "each reported number can be traced to the exact prompt text.\n"
@@ -137,11 +184,86 @@ w("## 5. Two real examples (Citation-Integrity dev split, pilot subset)\n")
 for inst, p in examples:
     w(f"### `{inst.iid}`: gold {inst.gold_label} ({inst.gold_fine_label})\n")
     w("```text\n" + p["messages"][0]["content"] + "\n```\n")
-w("## 6. Prompts still to come\n")
+w("## 6. Evidence-check agent (step 5, re-search loop; E5)\n")
+w("| Aspect | Choice | Why |\n|---|---|---|")
 w(
-    "- **Evidence-check agent** (step 5, re-search loop; E5): added when built (plan §2.5 sketch).\n"
-    "- **Reference-resolution agent** (step 2b): added when built.\n"
+    "| Role | Decides whether the evidence gathered so far is enough to judge the citation; if "
+    "not, says what is missing and writes one keyword query for the same paper. It does not "
+    "judge the citation | Separating *gather* from *judge* keeps the 10 verifier samples "
+    "identical, so the vote share still estimates uncertainty about one input (plan §2.2) |"
 )
+w(
+    "| Model and reasoning | Same model and effort (`medium`) as the verifier in that run; "
+    "adaptive thinking; one call per round (sample index 0), cached like every call | Plan "
+    "§2.3, D8 |"
+)
+w(
+    "| Loop | First retrieval with the citing sentence; a check before each extra search; at most "
+    f"{settings.max_extra_rounds} extra searches (so at most {settings.max_extra_rounds} checks "
+    "and 3 retrievals); after the last search the verifier runs without another check | "
+    "Bounded cost (plan §5 item 6); a third check could not change anything |"
+)
+w(
+    f"| Evidence | Merged and deduplicated by id, capped at {settings.max_passages} passages "
+    "(earlier passages kept first, then the new round's passages by rank), shown in document "
+    "order in the same `id [section]: text` format as the verifier | Plan §2.2 step 5, D8 |"
+)
+w(
+    "| Inputs | Statement, context trimmed to ±1 sentence (as for the verifier), the searches run "
+    "so far, the round number and the evidence | The earlier queries let the agent avoid "
+    "repeating a failed search |"
+)
+w(
+    "| Prompt-injection guard | Statement, context, queries and passages declared untrusted; "
+    "`<<< >>>` delimiters; structured output; the query only searches the same paper | Plan §8 |"
+)
+w(
+    "| Output | Structured outputs: `sufficient` (bool), `missing` (one sentence or null), "
+    "`query` (3-10 keywords or null). Insufficient without a query, or a failed call, stops "
+    "the loop | Parseable; every stop has a recorded reason |"
+)
+w("")
+w("### 6.1 System prompt (verbatim)\n")
+w("```text\n" + prompts.EVIDENCE_CHECK_SYSTEM + "\n```\n")
+w("### 6.2 User message template\n")
+w(
+    "```text\nStatement: <<<{statement}>>>\n\nContext: <<<{citing sentence ±1 sentence}>>>\n\n"
+    + prompts.CHECK_ROUND.replace("{r}", "{round}").replace("{n}", "{max rounds}")
+    + "\n\n"
+    + prompts.CHECK_SEARCHES
+    + "\n1. <<<{citing sentence query}>>>\n2. <<<{agent query of round 1}>>>\n\n"
+    + prompts.CHECK_EVIDENCE_HEADER
+    + "\n{pid} [{section}]: {passage text}\n...\n\n"
+    + prompts.CHECK_FOOTER
+    + "\n```\n"
+)
+chk_schema = (
+    check_example[1].params()["output_config"]["format"]["schema"] if check_example else None
+)
+if chk_schema:
+    w("Output schema:\n")
+    w("```json\n" + json.dumps(chk_schema, indent=2) + "\n```\n")
+w("### 6.3 A real round (Citation-Integrity dev split, pilot subset)\n")
+if check_example:
+    inst, req = check_example
+    w(
+        f"Round 1 for `{inst.iid}` (gold {inst.gold_label}, {inst.gold_fine_label}), a citation "
+        "whose first retrieval missed every gold evidence sentence:\n"
+    )
+    w("```text\n" + req.user + "\n```\n")
+if round2:
+    iid, gold, user, answers = round2
+    w(f"Round 2 from the E5 run (`results/e5-dev-haiku-loopon`), `{iid}` (gold {gold}):\n")
+    w("```text\n" + user + "\n```\n")
+    w("The agent's answers in rounds 1 and 2:\n")
+    w("```json\n" + json.dumps(answers, indent=2) + "\n```\n")
+else:
+    w(
+        "A real round-2 prompt with the agent's answers is added here once the E5 loop_on run "
+        "exists (the generator reads it from the LLM cache).\n"
+    )
+w("## 7. Prompts still to come\n")
+w("- **Reference-resolution agent** (step 2b): added when built.\n")
 w("## Regenerating this file\n")
 w(
     "The generator lives at `scripts/gen_prompts_doc.py`: `uv run python scripts/gen_prompts_doc.py`. "
