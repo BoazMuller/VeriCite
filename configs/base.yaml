@@ -3,7 +3,7 @@ llm:
   model: claude-haiku-5-5
   effort: medium        # fixed for every call (D4); never set temperature/top_p/top_k
   n_samples: 10
-  max_tokens: 4096      # thinking counts towards it; truncations are logged and retried
+  max_tokens: 2048      # thinking counts towards it; pilot max seen 1,279 (Haiku) / 198 (Sonnet) of 1,000 calls; truncations are logged and retried
   max_validation_retries: 2   # per sample; after that the sample is a failure
   max_api_retries: 5    # 429 / 5xx / 529 / connection errors, exponential back-off
   max_concurrency: 4    # threads on the standard (non-batch) path
