@@ -1,2 +1,11 @@
-# E4: sampling and calibration, from subsets of the 10-sample run. Plan §6.2.
+# E4: sampling and calibration from the stored 10-sample runs (no new LLM calls). Plan §6.2.
+# Sources: (i) verbal confidence of the first sample, (ii) vote share at N in n_samples_subsets
+# (first-n subsets), (iii) mean verbal confidence of the agreeing samples, (iv) NLI max softmax.
+# Each raw and recalibrated (isotonic for i-iii, temperature for iv; D21). Dev numbers use a
+# 5-fold cross-fit; test numbers use calibrators fitted on all of dev.
 n_samples_subsets: [1, 3, 5, 10]
+folds: 5
+seed: 0
+bins: 10
+coverage: 0.8
+bootstrap: {n_resamples: 1000, seed: 0}

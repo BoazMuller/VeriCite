@@ -8,14 +8,21 @@ Binning: ``bins="unique"`` makes one bin per distinct confidence value, which is
 vote shares with N = 10 (0.4, 0.5, ..., 1.0). An integer gives equal-width bins on [0, 1]
 (right-open, with 1.0 in the last bin), which suits continuous confidences.
 
-Recalibration (temperature scaling, isotonic regression; D21) is added with E4 (build step 4).
+Recalibration (D21), fitted on dev only:
+
+* ``fit_temperature`` / ``apply_temperature``: temperature scaling of classifier logits (the NLI
+  baseline), T chosen by minimising the negative log-likelihood over log T.
+* ``IsotonicCalibrator``: isotonic regression of correctness on confidence (vote share, verbal
+  confidence), clipped to [0, 1].
+* ``cross_fit``: k-fold out-of-fold predictions, so dev numbers after recalibration are
+  out-of-sample. Test numbers use a calibrator fitted on all of dev.
 """
 
 from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Literal
 
 import numpy as np
@@ -152,3 +159,95 @@ def calibration_report(
         "reliability": reliability_diagram(confidence, correct, bins),
         "histogram": confidence_histogram(confidence),
     }
+
+
+# --------------------------------------------------------------------------------------------
+# Recalibration (D21)
+# --------------------------------------------------------------------------------------------
+
+
+def _log_softmax(logits: np.ndarray) -> np.ndarray:
+    z = logits - logits.max(axis=1, keepdims=True)
+    return z - np.log(np.exp(z).sum(axis=1, keepdims=True))
+
+
+def temperature_nll(logits: Sequence[Sequence[float]], labels: Sequence[int], t: float) -> float:
+    """Mean negative log-likelihood of ``labels`` under softmax(logits / t)."""
+    lg = np.asarray(logits, dtype=float)
+    y = np.asarray(labels, dtype=int)
+    return float(-_log_softmax(lg / t)[np.arange(len(y)), y].mean())
+
+
+def fit_temperature(
+    logits: Sequence[Sequence[float]], labels: Sequence[int], bounds: tuple[float, float] = (-4, 4)
+) -> float:
+    """Temperature T > 0 minimising the NLL of the true class indices (search over log T)."""
+    from scipy.optimize import minimize_scalar
+
+    lg = np.asarray(logits, dtype=float)
+    y = np.asarray(labels, dtype=int)
+    if lg.ndim != 2 or lg.shape[0] != y.shape[0] or lg.shape[0] == 0:
+        raise ValueError("logits must be (n, k) with one label per row")
+    res = minimize_scalar(
+        lambda log_t: temperature_nll(lg, y, float(np.exp(log_t))), bounds=bounds, method="bounded"
+    )
+    return float(np.exp(res.x))
+
+
+def apply_temperature(logits: Sequence[Sequence[float]], t: float) -> np.ndarray:
+    """softmax(logits / t), shape (n, k)."""
+    return np.exp(_log_softmax(np.asarray(logits, dtype=float) / t))
+
+
+class IsotonicCalibrator:
+    """Monotone map from a confidence to P(correct), fitted with isotonic regression."""
+
+    def __init__(self):
+        self._iso = None
+
+    def fit(self, confidence: Sequence[float], correct: Sequence[float]) -> IsotonicCalibrator:
+        from sklearn.isotonic import IsotonicRegression
+
+        c, y = _arrays(confidence, correct)
+        self._iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(c, y)
+        return self
+
+    def predict(self, confidence: Sequence[float]) -> np.ndarray:
+        if self._iso is None:
+            raise RuntimeError("fit the calibrator first")
+        out = self._iso.predict(np.asarray(confidence, dtype=float))
+        return np.clip(out, 0.0, 1.0)
+
+
+Fitter = Callable[[np.ndarray, np.ndarray], Callable[[np.ndarray], np.ndarray]]
+
+
+def isotonic_fitter(x: np.ndarray, y: np.ndarray) -> Callable[[np.ndarray], np.ndarray]:
+    """Fitter for ``cross_fit``: confidence -> recalibrated confidence."""
+    return IsotonicCalibrator().fit(x, y).predict
+
+
+def temperature_fitter(x: np.ndarray, y: np.ndarray) -> Callable[[np.ndarray], np.ndarray]:
+    """Fitter for ``cross_fit``: logits (n, k) + true class index -> max softmax at fitted T."""
+    t = fit_temperature(x, y)
+    return lambda logits: apply_temperature(logits, t).max(axis=1)
+
+
+def cross_fit(
+    fitter: Fitter, x: Sequence, y: Sequence, *, folds: int = 5, seed: int = 0
+) -> np.ndarray:
+    """Out-of-fold predictions: for each of ``folds`` shuffled folds, fit on the other folds
+    and predict the held-out one. ``fitter(x_train, y_train)`` returns a predict function."""
+    from sklearn.model_selection import KFold
+
+    xa = np.asarray(x, dtype=float)
+    ya = np.asarray(y)
+    n = len(ya)
+    if len(xa) != n:
+        raise ValueError("x and y must have the same length")
+    if n < folds:
+        raise ValueError(f"need at least {folds} items for {folds}-fold cross-fitting")
+    out = np.empty(n, dtype=float)
+    for train, test in KFold(n_splits=folds, shuffle=True, random_state=seed).split(xa):
+        out[test] = fitter(xa[train], ya[train])(xa[test])
+    return out

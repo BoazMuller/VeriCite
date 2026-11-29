@@ -3,6 +3,14 @@
     uv run python -m vericite.eval.run_experiment e1             # E1 on dev
     uv run python -m vericite.eval.run_experiment e1 --limit 40  # quick smoke run (tagged)
     uv run python -m vericite.eval.run_experiment e1 --final     # E1 on test (logged)
+    uv run python -m vericite.eval.run_experiment e0             # majority class (free)
+    uv run python -m vericite.eval.run_experiment pilot          # dry run; --execute once approved
+    uv run python -m vericite.eval.run_experiment e2 --arm all   # dry run
+    uv run python -m vericite.eval.run_experiment e3 --model both
+    uv run python -m vericite.eval.run_experiment e4 --source results/e2-dev-haiku-retrieved
+
+The verifier experiments (pilot, E0, E2-E4) live in ``eval/llm_runs.py``; paid subcommands are
+dry runs unless ``--execute`` is given and the user has approved the run_id.
 
 Every run writes ``results/<run_id>/{config.yaml, predictions.jsonl, metrics.json}`` plus a
 ``summary.md`` table. run_id = ``<experiment>-<split>-<model>[-<tag>]``; E1 uses no LLM, so its
@@ -135,7 +143,7 @@ class MemoReranker:
             s = self.inner.score(query, todo)
             self.seconds += time.perf_counter() - t0
             self.pairs_scored += len(todo)
-            self._memo.update({(query, t): float(v) for t, v in zip(todo, s)})
+            self._memo.update({(query, t): float(v) for t, v in zip(todo, s, strict=True)})
         return np.array([self._memo[(query, t)] for t in texts])
 
 
@@ -208,7 +216,7 @@ def run_e1_retrieval(
 
         pid_set = set(index.pids)
         queries = [build_query(i.statement, i.context) for i in insts]
-        for inst, q in zip(insts, queries):
+        for inst, q in zip(insts, queries, strict=True):
             gold = inst.gold_evidence or []
             rows[inst.iid] = {
                 "iid": inst.iid,
@@ -224,7 +232,7 @@ def run_e1_retrieval(
         base = ScopedRetriever(index, None, memo, settings)
         bm25_ranked = [base.bm25(q) for q in queries]
         if "bm25" in methods:
-            for inst, r in zip(insts, bm25_ranked):
+            for inst, r in zip(insts, bm25_ranked, strict=True):
                 rows[inst.iid]["retrieved"]["bm25"] = [index.pids[i] for i in r]
 
         for e in embedders:
@@ -233,7 +241,7 @@ def run_e1_retrieval(
             t0 = time.perf_counter()
             qv = e.encode_queries(queries)
             timing["query_encode_seconds"][e.name] += time.perf_counter() - t0
-            for k, (inst, q) in enumerate(zip(insts, queries)):
+            for k, (inst, q) in enumerate(zip(insts, queries, strict=True)):
                 out = rows[inst.iid]["retrieved"]
                 dense = ret.dense(q, qv[k])
                 if "dense" in methods:
@@ -249,7 +257,7 @@ def run_e1_retrieval(
             if ni is not None and "dense" in methods:
                 ret_ni = ScopedRetriever(index, ni, None, settings)
                 qv_ni = ni.encode_queries(queries)
-                for k, (inst, q) in enumerate(zip(insts, queries)):
+                for k, (inst, q) in enumerate(zip(insts, queries, strict=True)):
                     rows[inst.iid]["retrieved"][f"dense:{s}:noinstr"] = [
                         index.pids[i] for i in ret_ni.dense(q, qv_ni[k])
                     ]
@@ -509,6 +517,10 @@ def main(argv: list[str] | None = None) -> int:
     e1.add_argument("--cache-root", default="~/.vericite/cache")
     e1.add_argument("--skip-cpu-timing", action="store_true")
     e1.set_defaults(fn=run_e1)
+
+    from vericite.eval import llm_runs  # imported here: llm_runs imports this module
+
+    llm_runs.add_subcommands(sub)
 
     args = parser.parse_args(argv)
     return args.fn(args)

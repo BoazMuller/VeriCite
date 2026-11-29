@@ -9,6 +9,11 @@
     and `../results/dataset_stats.json`, and prints the statistics.
   - Loader: `vericite.data.citation_integrity` (`load_instances("dev")`, `load_documents()`).
     The test split is locked unless you pass `allow_test=True` (only from a `--final` run).
+  - `uv run python data/scripts/get_abstracts.py` writes `abstracts.json` for the E2
+    abstract-only arm: the corpus Abstract section where it exists (85 articles, passage ids
+    kept), otherwise the PubMed abstract (NCBI idconv -> efetch) with an OpenAlex fallback. It
+    needs `UNPAYWALL_EMAIL` in the env file (sent as the contact address, never printed). Until it
+    has been run, the abstract arm excludes the citations of the 15 articles without one.
 - `demo/`: planted-error example (to be written). Thesis files stay local and are never committed.
 
 ## What the corpus files are, and which we use

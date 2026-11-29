@@ -1,0 +1,6 @@
+# Pilot (plan §2.3, §15): 50 dev citations, retrieved evidence, 10 samples, Haiku and Sonnet at
+# medium effort. Measures real input/output/thinking tokens before the big runs.
+n_instances: 50
+seed: 0                 # stratified by gold label, same draw as stratified_subset
+evidence: retrieved
+compare_models: [haiku, sonnet]   # keys of base.yaml `models`

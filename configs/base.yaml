@@ -3,6 +3,23 @@ llm:
   model: claude-haiku-5-5
   effort: medium        # fixed for every call (D4); never set temperature/top_p/top_k
   n_samples: 10
+  max_tokens: 4096      # thinking counts towards it; truncations are logged and retried
+  max_validation_retries: 2   # per sample; after that the sample is a failure
+  max_api_retries: 5    # 429 / 5xx / 529 / connection errors, exponential back-off
+  max_concurrency: 4    # threads on the standard (non-batch) path
+  cache_db: ~/.vericite/llm_cache.sqlite   # outside the repo, like the index cache
+  batch: {poll_seconds: 60, max_requests: 10000, max_mb: 200}
+  estimate:             # dry-run token heuristics until the pilot measures them (plan §15)
+    chars_per_token: 3.5
+    worst_chars_per_token: 2.5
+    overhead_tokens: 300
+    assumed_output_tokens: 950
+    min_measured: 30    # switch to the measured mean output once n >= this per (model, task)
+models: {haiku: claude-haiku-5-5, sonnet: claude-sonnet-5-5}
+nli:                    # E4 source (iv) and the D12 baseline; local, free
+  model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  max_length: 512
+  batch_size: 16
 retrieval:              # Appendix A
   embedder: BAAI/bge-base-en-v1.5   # chosen by E1 on dev (results/e1-dev-local): best dense model, bge-large no better and 3x slower
   bm25: {k1: 1.5, b: 0.75}
