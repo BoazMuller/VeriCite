@@ -5,7 +5,7 @@ An agentic RAG system that checks whether citations in a LaTeX draft are support
 Full design: [docs/VeriCite_project_plan.md](docs/VeriCite_project_plan.md). Assistant instructions: [CLAUDE.md](CLAUDE.md).
 
 ## Status
-Plan complete (v4.4) and repository scaffolded. Modules are placeholders; next is build step 1 (plan §13).
+Plan complete (v4.6) and repository scaffolded. Modules are placeholders; next is build step 1 (plan §13).
 
 ## Setup
 Requires [uv](https://docs.astral.sh/uv/) (it uses Python 3.12).

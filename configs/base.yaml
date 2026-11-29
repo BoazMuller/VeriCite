@@ -1,4 +1,4 @@
-# Defaults from the project plan (v4.4). Tune on dev only.
+# Defaults from the project plan (v4.6). Tune on dev only.
 llm:
   model: claude-haiku-5-5
   effort: medium        # fixed for every call (D4); never set temperature/top_p/top_k
