@@ -43,7 +43,10 @@ def is_bge(model_name: str) -> bool:
 
 
 def short_name(model_name: str) -> str:
-    """'BAAI/bge-small-en-v1.5' -> 'bge-small'; 'sentence-transformers/all-MiniLM-L6-v2' -> 'minilm'."""
+    """Short embedder name, e.g. 'BAAI/bge-small-en-v1.5' -> 'bge-small'.
+
+    'sentence-transformers/all-MiniLM-L6-v2' -> 'minilm'.
+    """
     base = model_name.split("/")[-1].lower()
     m = re.match(r"bge-(small|base|large)", base)
     if m:

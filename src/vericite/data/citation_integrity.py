@@ -159,7 +159,7 @@ def load_document(ann_dir: Path, split: str, ref_id: str) -> SourceDocument:
     sections = paragraph_sections(txt, [p["sentences"] for p in pars])
     passages = [
         Passage(pid=f"{p['par_id']}_{i}", text=s, section=sec)
-        for p, sec in zip(pars, sections)
+        for p, sec in zip(pars, sections, strict=True)
         for i, s in enumerate(p["sentences"])
     ]
     blocks = _blocks(txt)

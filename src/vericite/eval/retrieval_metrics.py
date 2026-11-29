@@ -24,7 +24,7 @@ def hits_at_k(
     if k is not None and k < 1:
         raise ValueError("k must be >= 1 or None")
     out = np.full(len(gold), np.nan)
-    for i, (r, g) in enumerate(zip(retrieved, gold)):
+    for i, (r, g) in enumerate(zip(retrieved, gold, strict=True)):
         if g:
             gs = set(g)
             out[i] = float(any(pid in gs for pid in list(r)[:k]))  # [:None] = all

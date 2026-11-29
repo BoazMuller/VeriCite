@@ -5,7 +5,7 @@
 Downloads, from github.com/ScienceNLP-Lab/Citation-Integrity at a pinned commit:
   Data/{train,dev,test}.jsonl                  -> <out>/            (citation-context task; unused)
   Data/multivers-format/{claims-*,corpus}.jsonl -> <out>/multivers-format/
-  Data/annotations.zip                          -> <out>/annotations.zip, unzipped to <out>/annotations/
+  Data/annotations.zip  -> <out>/annotations.zip, unzipped to <out>/annotations/
 and writes <out>/SOURCE.json (commit, URLs, sha256, line counts). data/raw/ is git-ignored.
 The default commit is the one checked on 29 Nov 2026, so reruns get identical files.
 """

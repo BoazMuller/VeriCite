@@ -32,17 +32,22 @@ def _budget(guard: SpendGuard, _: argparse.Namespace) -> int:
 
 def _approve(guard: SpendGuard, args: argparse.Namespace) -> int:
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        print("Refusing: `vericite approve` must be run by a person in an interactive terminal.",
-              file=sys.stderr)
+        print(
+            "Refusing: `vericite approve` must be run by a person in an interactive terminal.",
+            file=sys.stderr,
+        )
         return 2
     s = guard.status()
     remaining = s["monthly_cap"] - s["spent_this_month"]
-    print(f"Approve run {args.run_id!r} to spend up to ${args.max_usd:.2f} "
-          f"within {args.hours:g} h.")
+    print(
+        f"Approve run {args.run_id!r} to spend up to ${args.max_usd:.2f} within {args.hours:g} h."
+    )
     print(f"This month: ${s['spent_this_month']:.2f} spent, ${remaining:.2f} left under the cap.")
     if args.max_usd > remaining:
-        print("Warning: the approval is larger than what is left this month; "
-              "the monthly cap will stop the run early.")
+        print(
+            "Warning: the approval is larger than what is left this month; "
+            "the monthly cap will stop the run early."
+        )
     typed = input("Type the run id to confirm: ").strip()
     if typed != args.run_id:
         print("Not confirmed; nothing approved.")

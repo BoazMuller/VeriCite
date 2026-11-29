@@ -306,7 +306,7 @@ def render_command(
 ) -> str:
     """One citation command as text: corpus markers (``readable=False``) or author-year."""
     parts = []
-    for key, (pre, post) in zip(cmd.keys, cmd.notes):
+    for key, (pre, post) in zip(cmd.keys, cmd.notes, strict=True):
         if readable:
             ref = bib.lookup(key) if bib else None
             who = author_label(ref, key, bib.corporate_authors if bib else None)

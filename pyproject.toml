@@ -45,4 +45,14 @@ markers = ["slow: needs downloaded Hugging Face models (run with `pytest -m slow
 addopts = "-m 'not slow'"
 
 [tool.ruff]
-line-length = 100
+line-length = 100   # PEP 8 says 79; 100 is a common, deliberate project choice
+extend-exclude = ["docs", "notebooks"]
+
+[tool.ruff.lint]
+# PEP 8 style (E, W), pyflakes (F), import order (I), PEP 8 naming (N), modern syntax (UP),
+# likely bugs (B). Formatting is `ruff format` (Black-compatible, PEP 8).
+select = ["E", "W", "F", "I", "N", "UP", "B"]
+ignore = ["N818"]   # exception names SpendNotApproved / BudgetExceeded are part of the API
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]   # long literal LaTeX/test fixtures

@@ -33,7 +33,7 @@ def confusion_matrix(
     _check_lengths(y_true, y_pred)
     idx = {lab: i for i, lab in enumerate(labels)}
     m = np.zeros((len(labels), len(labels)), dtype=int)
-    for t, p in zip(y_true, y_pred):
+    for t, p in zip(y_true, y_pred, strict=True):
         if t not in idx:
             raise ValueError(f"unknown true label {t!r}")
         if p in idx:
@@ -48,7 +48,7 @@ def per_class_prf(
     _check_lengths(y_true, y_pred)
     out = {}
     for lab in labels:
-        tp = sum(t == lab and p == lab for t, p in zip(y_true, y_pred))
+        tp = sum(t == lab and p == lab for t, p in zip(y_true, y_pred, strict=True))
         n_pred = sum(p == lab for p in y_pred)
         n_true = sum(t == lab for t in y_true)
         prec = tp / n_pred if n_pred else 0.0
@@ -68,13 +68,17 @@ def macro_f1(
 
 def accuracy(y_true: Sequence[str], y_pred: Sequence[str | None]) -> float:
     _check_lengths(y_true, y_pred)
-    return float(np.mean([t == p for t, p in zip(y_true, y_pred)])) if y_true else float("nan")
+    return (
+        float(np.mean([t == p for t, p in zip(y_true, y_pred, strict=True)]))
+        if y_true
+        else float("nan")
+    )
 
 
 def catch_rate(y_true: Sequence[str], y_pred: Sequence[str | None]) -> float:
     """Recall of NOT_ACCURATE (M3). NaN if there are no NOT_ACCURATE citations."""
     _check_lengths(y_true, y_pred)
-    pos = [p for t, p in zip(y_true, y_pred) if t == NOT_ACCURATE]
+    pos = [p for t, p in zip(y_true, y_pred, strict=True) if t == NOT_ACCURATE]
     return float(np.mean([p == NOT_ACCURATE for p in pos])) if pos else float("nan")
 
 
@@ -115,7 +119,7 @@ def catch_rate_by_fine_label(
     n_total = len(fine_true)
     out = {}
     for fine in sorted(set(fine_true), key=lambda f: (fine_to_coarse[f], f)):
-        preds = [p for f, p in zip(fine_true, y_pred) if f == fine]
+        preds = [p for f, p in zip(fine_true, y_pred, strict=True) if f == fine]
         coarse = fine_to_coarse[fine]
         out[fine] = {
             "coarse": coarse,
@@ -132,7 +136,7 @@ def crosstab(a: Sequence[Hashable], b: Sequence[Hashable]) -> dict[Hashable, dic
     _check_lengths(a, b)
     out: dict[Hashable, dict[Hashable, int]] = {}
     for (x, y), n in sorted(
-        Counter(zip(a, b)).items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))
+        Counter(zip(a, b, strict=True)).items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))
     ):
         out.setdefault(x, {})[y] = n
     return out
@@ -161,7 +165,7 @@ def flag_review_metrics(
     bad = set(hand_labels) - set(HAND_LABELS)
     if bad:
         raise ValueError(f"unknown hand labels {bad}; use {HAND_LABELS}")
-    pairs = [(bool(f), h) for f, h in zip(flagged, hand_labels) if h != "cant_tell"]
+    pairs = [(bool(f), h) for f, h in zip(flagged, hand_labels, strict=True) if h != "cant_tell"]
     tp = sum(f and h == "problem" for f, h in pairs)
     fp = sum(f and h == "supported" for f, h in pairs)
     fn = sum((not f) and h == "problem" for f, h in pairs)

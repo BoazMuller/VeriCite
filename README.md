@@ -1,37 +1,91 @@
 # VeriCite
 
-An agentic RAG system that checks whether citations in a LaTeX draft are supported by the cited sources. MA439 (LSE) summative project.
+VeriCite is an agentic RAG tool that checks whether the citations in a LaTeX draft (`.tex` + `.bib`) are supported by the papers they cite. For each citing sentence it:
+1. finds the cited paper and fetches a legal open-access copy, falling back to the abstract;
+2. retrieves the relevant passages from that paper only;
+3. lets an evidence-check agent search the paper again if the evidence is thin;
+4. has Claude judge the citation as **Accurate / Not accurate / Irrelevant**, with evidence and a confidence score from 10 samples.
 
-Full design: [docs/VeriCite_project_plan.md](docs/VeriCite_project_plan.md). Assistant instructions: [CLAUDE.md](CLAUDE.md).
+Low-confidence citations are flagged for human review.
+
+MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs/VeriCite_project_plan.md). Assistant and agent rules: [CLAUDE.md](CLAUDE.md). Build sessions: [docs/agent_prompts.md](docs/agent_prompts.md).
 
 ## Status
-Plan complete (v4.6) and repository scaffolded. Modules are placeholders; next is build step 1 (plan §13).
+| Part | State |
+|---|---|
+| Data loader, official splits, fine-grained labels, metrics + bootstrap CIs | done (session 1) |
+| Retrieval stack (BM25, bge embedders, RRF, reranker); **E1 on dev** | done (session 2); embedder = bge-base |
+| LaTeX/BibTeX citation extraction; thesis labelling sheet | done (session 2) |
+| LLM layer (cache, cost, spend guard, structured outputs, Batch API), verifier, aggregation, NLI baseline, recalibration; E0 | done (session 3) |
+| Pilot → E2, E3, E4 | next (needs approval) |
+| Evidence-check agent + re-search loop (E5) | to do |
+| Live pipeline (reference resolution, Unpaywall fetch chain) | to do |
+| Streamlit app: round 1 (plain), round 2 (polish) | to do |
+| Thesis evaluation (A2), error analysis, figures | to do |
+
+## How the repository is organised
+The **tool** and the **experiments** share one core pipeline (plan §9), so what is evaluated is exactly what the app runs. The dependency goes one way only: experiment code imports the tool, never the reverse.
+
+| Path | Role |
+|---|---|
+| `src/vericite/latex/` | Tool, step 1: extract citing sentences and bib entries |
+| `src/vericite/resolve/` | Tool, step 2: match bib entries to papers (code, plus a Haiku agent fallback) |
+| `src/vericite/fetch/` | Tool, step 3: fetch open-access text, segment it, cache the index |
+| `src/vericite/retrieval/` | Tool, step 4: BM25 + dense + RRF + reranker, scoped to one paper |
+| `src/vericite/research/` | Tool, step 5: evidence-check agent (re-search loop) |
+| `src/vericite/verify/` | Tool, steps 6–7: prompts, LLM client (`llm.py`), spend guard (`budget.py`), verifier, aggregation, NLI baseline |
+| `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: pipeline graph, SQLite history, Streamlit app |
+| `src/vericite/data/` | Experiments: Citation-Integrity loader and splits |
+| `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` |
+| `src/vericite/analysis/` | Experiments: error analysis, practical evaluation |
+| `configs/` | `base.yaml` (tool defaults, pricing, budget) and `experiments/e1–e5.yaml` |
+| `data/` | Download scripts, `splits.json`, `abstracts.json`, demo files (raw corpus and thesis are git-ignored) |
+| `results/<run_id>/` | Per run: `config.yaml`, `predictions.jsonl`, `metrics.json`, `summary.md` |
+| `tests/` | Unit tests (offline; the API is always mocked) |
 
 ## Setup
-Requires [uv](https://docs.astral.sh/uv/) (it uses Python 3.12).
+Requires [uv](https://docs.astral.sh/uv/) (Python 3.12) on macOS or Linux. On Apple silicon the embedders use the GPU (MPS).
 ```
 uv sync
-cp -n .env.example .env   # then add ANTHROPIC_API_KEY and UNPAYWALL_EMAIL
-uv run pytest
+cp -n .env.example .env        # then fill in ANTHROPIC_API_KEY and UNPAYWALL_EMAIL
+uv run python data/scripts/get_citation_integrity.py    # corpus -> data/raw/ (git-ignored)
+uv run pytest                  # offline unit tests; `-m slow` also loads the real HF models
+```
+If `import vericite` fails on macOS (for example in an iCloud-synced folder), run `chflags -R nohidden .venv` once.
+
+## Spending: nothing paid runs without your approval
+Every Claude call goes through `src/vericite/verify/llm.py`, which asks the spend guard (`verify/budget.py`) first. Paid commands are dry runs by default: they print the run_id with the expected and worst-case cost, then stop.
+```
+uv run python -m vericite.eval.run_experiment pilot              # dry run: prints estimate + run_id
+uv run vericite approve pilot-dev-haiku --max-usd 0.60           # you, in your own terminal
+uv run python -m vericite.eval.run_experiment pilot --execute    # now it runs
+uv run vericite budget                                           # spend this month, open approvals
+```
+- Approvals expire after 24 h.
+- The ledger (`~/.vericite/spend.jsonl`) caps spend at $90 per calendar month.
+- Coding agents are blocked from approving runs or reading `.env` (`.claude/hooks/guard.sh`).
+
+## Experiment commands
+All runs use the dev split unless `--final` is given. Test-split runs are logged in `results/test_runs.jsonl`.
+```
+uv run python -m vericite.eval.run_experiment e0                    # majority class (free)
+uv run python -m vericite.eval.run_experiment e1                    # retrieval + embedders (free, local)
+uv run python -m vericite.eval.run_experiment e2 --arm all          # evidence source (paid)
+uv run python -m vericite.eval.run_experiment e3 --subset 100       # Haiku vs Sonnet (paid)
+uv run python -m vericite.eval.run_experiment e4                    # confidence sources (no API; NLI local)
+uv run python data/scripts/get_abstracts.py                         # abstracts for the abstract-only arm
+uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv   # labelling sheet
+```
+Common options: `--limit N` (smoke run), `--no-batch` (standard API instead of Batch), `--top-k K`.
+
+## Code style
+PEP 8, enforced with ruff (`E, W, F, I, N, UP, B` rules; line length 100) and formatted with `ruff format`:
+```
+uv run ruff check && uv run ruff format --check
 ```
 
-## Layout
-| Path | Contents |
-|---|---|
-| `src/vericite/` | Pipeline and evaluation code |
-| `app/` | Streamlit app |
-| `configs/` | Base and per-experiment settings |
-| `data/` | Data scripts and demo files |
-| `results/` | Per-run config, predictions and metrics |
-| `tests/` | Unit tests |
-
-Course PDFs in `docs/` are kept locally and are not committed.
-
-## Commands (free, no API calls)
-```
-uv run python data/scripts/get_citation_integrity.py          # corpus -> data/raw/ (git-ignored)
-uv run python -m vericite.eval.run_experiment e1              # E1 on dev -> results/e1-dev-local/
-uv run python -m vericite.eval.run_experiment e1 --final      # E1 on the locked test split (logged)
-uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv  # A2 labelling sheet
-uv run pytest -m slow                                         # tests that load the real HF models
-```
+## Data, privacy and licences
+- **Citation-Integrity** (Sarol et al., 2024, *Bioinformatics* 40(7), btae420) is downloaded at a pinned commit and not redistributed.
+- **Only open-access full texts are fetched**, and they are cached locally.
+- **The thesis files and the history database stay out of git.** Checking a draft sends its citing sentences and evidence passages to the Anthropic API, but never the whole draft.
+- Course PDFs in `docs/` are kept locally and not committed.

@@ -81,12 +81,17 @@ def cost_usd(model: str, usage: Usage, pricing: dict[str, Any], batch: bool = Fa
 
 
 def worst_case_usd(
-    model: str, input_tokens: int, max_output_tokens: int, pricing: dict[str, Any],
-    n_calls: int = 1, batch: bool = False,
+    model: str,
+    input_tokens: int,
+    max_output_tokens: int,
+    pricing: dict[str, Any],
+    n_calls: int = 1,
+    batch: bool = False,
 ) -> float:
     """Upper bound for `n_calls` identical requests: full input, output at max_tokens."""
-    one = cost_usd(model, Usage(input_tokens=input_tokens, output_tokens=max_output_tokens),
-                   pricing, batch)
+    one = cost_usd(
+        model, Usage(input_tokens=input_tokens, output_tokens=max_output_tokens), pricing, batch
+    )
     return one * n_calls
 
 
@@ -152,13 +157,24 @@ class SpendGuard:
         prefix = now.strftime("%Y-%m")
         return sum(e["cost_usd"] for e in self.entries() if e["ts"].startswith(prefix))
 
-    def record(self, run_id: str, model: str, usage: Usage, batch: bool = False,
-               meta: dict[str, Any] | None = None) -> float:
+    def record(
+        self,
+        run_id: str,
+        model: str,
+        usage: Usage,
+        batch: bool = False,
+        meta: dict[str, Any] | None = None,
+    ) -> float:
         cost = cost_usd(model, usage, self.pricing, batch)
         self.dir.mkdir(parents=True, exist_ok=True)
         entry = {
-            "ts": _now().isoformat(), "run_id": run_id, "model": model, "batch": batch,
-            **usage.__dict__, "cost_usd": round(cost, 8), **(meta or {}),
+            "ts": _now().isoformat(),
+            "run_id": run_id,
+            "model": model,
+            "batch": batch,
+            **usage.__dict__,
+            "cost_usd": round(cost, 8),
+            **(meta or {}),
         }
         with open(self.ledger_path, "a") as f:
             f.write(json.dumps(entry) + "\n")

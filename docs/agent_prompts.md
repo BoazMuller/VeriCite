@@ -21,8 +21,9 @@ How to have a separate Claude Code window build VeriCite, one session per block 
 You are building VeriCite. Read CLAUDE.md first and follow it exactly, including "Spending and secrets".
 Read the plan sections named below in docs/VeriCite_project_plan.md before writing code; do not deviate
 from decisions D1–D23 without asking me. Work on a new git branch named after this session. Write unit
-tests for everything testable (no test may call the Anthropic API; mock it). Run `uv run pytest` and
-`uv run ruff check` before finishing. Commit with a clear message, then report: what you built, test
+tests for everything testable (no test may call the Anthropic API; mock it). Code is PEP 8: run
+`uv run pytest`, `uv run ruff check` and `uv run ruff format` before finishing, and update the
+README status table and commands for what you built. Commit with a clear message, then report: what you built, test
 results, anything you were unsure about, and what the next session needs. Never run a paid command
 with --execute unless I have said the run_id is approved.
 ```
