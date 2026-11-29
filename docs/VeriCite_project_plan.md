@@ -318,7 +318,7 @@ vericite/
 - **Abstracts for the E2 abstract-only arm:** first check whether the corpus marks the abstract section. If not, fetch the real abstracts of the 100 cited articles from PubMed/OpenAlex by their identifiers. With only 100 articles this takes minutes and gives true abstracts. Store them in `data/abstracts.json`. Abstracts are short (~10 sentences), so the **whole abstract is passed to the verifier; no retrieval or re-search is needed** in this arm.
 
 ### 4.2 Demo material
-- **Your own thesis (`.tex` + `.bib`): the real-world demo and a small case study.**
+- **Your own thesis (`.tex` + `.bib`): the real-world demo and a small case study.** Update 29 Nov 2026: the paper has been accepted and is forthcoming in the *Journal of Behavioral Finance*, so it is a peer-reviewed, real research paper (54 citation instances, 33 cited works). Frame the A2 result accordingly: any genuine catch is a citation problem that survived peer review, and false alarms show the cost of the tool on a carefully checked paper.
   - It is out of domain (mathematical finance vs the biomedical evaluation data), so treat it as a **qualitative case study**, not a metric.
   - Expectations to state honestly: more cited papers will be journal-paywalled (finance and economics journals), so expect more "abstract only" coverage; arXiv q-fin and repository copies help via Unpaywall. Citations of mathematical results ("the existence of a unique solution follows from [X]") depend on equations, which survive in arXiv LaTeX sources but are weaker in plain text, so expect more "needs review" there. This is a useful finding for the limitations section.
   - **Practical evaluation protocol (A2, v4.6, answering the feedback):**
