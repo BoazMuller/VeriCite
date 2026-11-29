@@ -68,7 +68,7 @@ Session 2 — branch s2-retrieval-e1. Plan: §2.2 (steps 1 and 4), §5 items 2�
    empty columns: my_label, problem_type, minutes) — no verdicts. Run it on data/thesis/ and write
    data/thesis/labels_template.csv (git-ignored). Do not print thesis text in your report beyond counts.
 ```
-After session 2: **you** fill in `data/thesis/labels_template.csv` (plan §4.2 A2, about 2–3 h), before you ever see tool output for the thesis.
+After session 2: **you** fill in `data/thesis/labels_template.csv` (plan §4.2 A2, about 2–3 h) at any point before session 9. Do it before you ever see tool output on the thesis. Until then nobody runs the pipeline on the thesis: smoke tests use the planted-errors demo or another open-access paper. The thesis is run once, with the frozen final tool (session 9), and that stored run is also the one shown in the presentation demo.
 
 ## Session 3: LLM layer, verifier, NLI, dry runs (plan first, xhigh) — plan §2.3, §2.5, §2.7, §6.2, §15
 ```
