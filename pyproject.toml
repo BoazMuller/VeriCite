@@ -41,6 +41,8 @@ packages = ["src/vericite"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]  # robust to macOS hiding .venv .pth files (iCloud-synced Documents)
+markers = ["slow: needs downloaded Hugging Face models (run with `pytest -m slow`)"]
+addopts = "-m 'not slow'"
 
 [tool.ruff]
 line-length = 100

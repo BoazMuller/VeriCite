@@ -26,3 +26,12 @@ uv run pytest
 | `tests/` | Unit tests |
 
 Course PDFs in `docs/` are kept locally and are not committed.
+
+## Commands (free, no API calls)
+```
+uv run python data/scripts/get_citation_integrity.py          # corpus -> data/raw/ (git-ignored)
+uv run python -m vericite.eval.run_experiment e1              # E1 on dev -> results/e1-dev-local/
+uv run python -m vericite.eval.run_experiment e1 --final      # E1 on the locked test split (logged)
+uv run python -m vericite.latex.extract main.tex refs.bib --labels-csv labels.csv  # A2 labelling sheet
+uv run pytest -m slow                                         # tests that load the real HF models
+```
