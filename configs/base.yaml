@@ -37,7 +37,7 @@ resolution_agent:
   model: claude-haiku-5-5
   max_tool_calls: 6
 abstention:
-  tau: null             # tuned on dev (D10)
+  tau: 0.9              # tuned on dev (D10; results/tau-dev-haiku): vote share >= 0.9, coverage 0.83, accuracy 0.74
 budget:                 # spend guard (src/vericite/verify/budget.py); approvals via `vericite approve`
   monthly_cap_usd: 90   # Console hard limit is $100/month; keep a margin for anything outside the ledger
   ledger_dir: ~/.vericite
