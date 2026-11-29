@@ -27,3 +27,6 @@ docs/*.pdf
 # large or regenerable
 data/raw/
 .cache/
+
+# Claude Code personal overrides
+.claude/settings.local.json

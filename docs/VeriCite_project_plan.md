@@ -260,6 +260,7 @@ vericite/
 - **Every run writes** its config, per-instance predictions (all samples + search trace) and metrics.
 - **Lock the test split** behind a `--final` flag and log every run.
 - **Secrets** live in `.env` only.
+- **Spend guard (added 29 Nov 2026).** All paid calls go through `verify/llm.py`, which asks `verify/budget.py` for permission first. A run needs an approval that the user grants in their own terminal (`uv run vericite approve <run_id> --max-usd X`). Paid scripts are dry-run by default and print the estimate. The ledger (`~/.vericite/spend.jsonl`) doubles as the cost log and caps spend at $90 per calendar month. A Claude Code hook (`.claude/hooks/guard.sh`) stops agents from approving runs or reading secrets. Build sessions and prompts: `docs/agent_prompts.md`.
 
 ---
 
@@ -599,6 +600,8 @@ Prices per million input / output tokens (checked against Anthropic's pricing re
 | **Total** | **~$83** | **~$50** |
 
 **Per 50-citation draft (live tool, Haiku, standard prices):** 500 verifier calls ≈ $0.34, plus about two evidence checks per citation ≈ $0.07, so **about $0.40**. The §1.4 target is set at ≤ $0.50. At N = 5 it is about $0.25.
+
+**Budget schedule.** The API key has a hard limit of $100 per month, reset on the 1st. Nothing paid is needed before 1 Dec, because build steps 1–3 are free. All paid runs fall in December: pilot (~$1–3) → E2 → E3 → E5 → live and thesis runs, about $50 with the Batch API, under the $90 ledger cap. If the pilot shows much higher thinking-token use, run E3 at N = 5 or move it to January.
 
 Recommended budget: **$100**. The Sonnet run is the biggest item; running it at N = 5 roughly halves it, but Sonnet's E4 curve then stops at N = 5. Other costs: €0.
 

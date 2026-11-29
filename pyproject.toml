@@ -25,6 +25,9 @@ dependencies = [
     "streamlit",
 ]
 
+[project.scripts]
+vericite = "vericite.cli:main"
+
 [dependency-groups]
 dev = ["ipykernel", "pytest", "ruff"]
 
@@ -37,6 +40,7 @@ packages = ["src/vericite"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]  # robust to macOS hiding .venv .pth files (iCloud-synced Documents)
 
 [tool.ruff]
 line-length = 100
