@@ -590,7 +590,14 @@ If time is short, drop in this order: UI round 2 polish beyond the basics, E3, E
 ## 15. Cost estimate
 Prices per million input / output tokens (checked against Anthropic's pricing reference cached 3 Nov 2026). Sonnet 5.5: $2 / $10 (cache read $0.10). Haiku 5.5: $0.10 / $0.50 for prompts up to 100k tokens ($0.50 / $2.50 beyond). The Batch API is half price. **Thinking tokens are billed as output.**
 
-**Assumptions (rough; replace with pilot measurements):** per verifier call ~2k input and ~950 output tokens (~800 thinking + ~150 answer), i.e. ~$0.0007 on Haiku and ~$0.0135 on Sonnet. Official splits: 606 test and 317 dev citation instances (before deduplication). 10 samples per claim.
+**Measured in the pilot (29 Nov 2026; 50 dev citations × 10 samples per model, batch; `results/pilot-dev-*`):**
+- **Haiku:** 2,817 input + 412 output tokens per call, of which 249 are thinking; $0.00049 per call at standard price. Pilot billed $0.12.
+- **Sonnet:** 2,817 input + 146 output tokens per call, with **0 thinking tokens**: adaptive thinking at medium effort chose not to think on this task. $0.0071 per call at standard price. Pilot billed $1.77.
+- **Reliability:** 0 truncations, 0 refusals, 0 validation retries; invalid evidence ids 0% (Haiku) and 1.8% (Sonnet).
+- **Projections (batch):** E2 retrieved + oracle on test + dev ≈ $4.50; E2 abstract-only on test ≈ $1.50; E3 Sonnet on test n = 300 ≈ $10.60. The whole experiment programme now looks like about **$25–35**, far below the original estimate below.
+- **First calibration signal:** the vote share is unanimous (1.0) for 82% (Haiku) and 92% (Sonnet) of citations, giving ECE ≈ 0.28–0.30, against ≈ 0.07–0.09 for the mean verbal confidence. This is an early answer to the feedback's question (E4), but n = 50 and the CIs are wide.
+
+**Original assumptions (before the pilot):** per verifier call ~2k input and ~950 output tokens (~800 thinking + ~150 answer), i.e. ~$0.0007 on Haiku and ~$0.0135 on Sonnet. Official splits: 606 test and 317 dev citation instances (before deduplication). 10 samples per claim.
 
 | Run | Standard | Batch |
 |---|---|---|

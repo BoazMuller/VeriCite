@@ -1,0 +1,137 @@
+llm:
+  model: claude-haiku-5-5
+  effort: medium
+  n_samples: 10
+  max_tokens: 4096
+  max_validation_retries: 2
+  max_api_retries: 5
+  max_concurrency: 4
+  cache_db: ~/.vericite/llm_cache.sqlite
+  batch:
+    poll_seconds: 60
+    max_requests: 10000
+    max_mb: 200
+  estimate:
+    chars_per_token: 3.5
+    worst_chars_per_token: 2.5
+    overhead_tokens: 300
+    assumed_output_tokens: 950
+    min_measured: 30
+models:
+  haiku: claude-haiku-5-5
+  sonnet: claude-sonnet-5-5
+nli:
+  model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  max_length: 512
+  batch_size: 16
+retrieval:
+  embedder: BAAI/bge-base-en-v1.5
+  bm25:
+    k1: 1.5
+    b: 0.75
+  candidates_per_retriever: 20
+  rrf_k: 60
+  reranker: BAAI/bge-reranker-base
+  top_k: 5
+  neighbour_window: 1
+  bge_query_instruction: 'Represent this sentence for searching relevant passages: '
+research:
+  enabled: false
+  max_extra_rounds: 2
+  max_evidence_passages: 10
+resolution_agent:
+  model: claude-haiku-5-5
+  max_tool_calls: 6
+abstention:
+  tau: null
+budget:
+  monthly_cap_usd: 90
+  ledger_dir: ~/.vericite
+pricing:
+  batch_discount: 0.5
+  cache_write_5m_multiplier: 1.25
+  cache_write_1h_multiplier: 2.0
+  models:
+    claude-haiku-5-5:
+      input: 0.1
+      output: 0.5
+      cache_read: 0.01
+      long_context_threshold: 100000
+      long_context_input: 0.5
+      long_context_output: 2.5
+    claude-sonnet-5-5:
+      input: 2.0
+      output: 10.0
+      cache_read: 0.1
+n_instances: 50
+seed: 0
+evidence: retrieved
+compare_models:
+- haiku
+- sonnet
+run:
+  run_id: pilot-dev-sonnet
+  experiment: pilot
+  split: dev
+  final: false
+  model: claude-sonnet-5-5
+  model_key: sonnet
+  arm: retrieved
+  batch: true
+  limit: null
+  top_k: null
+  prompt_version: verifier-v2
+  git_sha: 9994d648de28176fff07ad2414504f00052887dc
+  python: 3.12.16
+  date: '2026-11-29T17:34:38'
+  instance_ids:
+  - 006_PMC3179858/PMC3142215_1
+  - 006_PMC3179858/PMC3142215_9
+  - 006_PMC3179858/PMC3178557_2
+  - 006_PMC3179858/PMC3234228_2
+  - 024_PMC7588823/PMC8505703_5
+  - 024_PMC7588823/PMC9218094_2
+  - 024_PMC7588823/PMC9307159_1
+  - 026_PMC7462354/PMC7882903_1
+  - 026_PMC7462354/PMC8158530_1
+  - 026_PMC7462354/PMC9172088_1
+  - 026_PMC7462354/PMC9361246_1
+  - 026_PMC7462354/PMC9413698_1
+  - 027_PMC7775777/PMC8527857_1
+  - 027_PMC7775777/PMC8716382_2
+  - 031_PMC7536538/PMC8058655_1
+  - 031_PMC7536538/PMC8080735_9
+  - 031_PMC7536538/PMC8080735_15
+  - 031_PMC7536538/PMC8080735_18
+  - 031_PMC7536538/PMC8552669_1
+  - 031_PMC7536538/PMC8585115_2
+  - 031_PMC7536538/PMC8809206_1
+  - 031_PMC7536538/PMC8809206_3
+  - 031_PMC7536538/PMC9243815_2
+  - 031_PMC7536538/PMC9243815_4
+  - 031_PMC7536538/PMC9369221_1
+  - 038_PMC7124956/PMC7841831_1
+  - 038_PMC7124956/PMC8451997_1
+  - 038_PMC7124956/PMC8451997_2
+  - 038_PMC7124956/PMC9028425_2
+  - 039_PMC7239666/PMC8432816_1
+  - 039_PMC7239666/PMC8432816_2
+  - 039_PMC7239666/PMC8602885_1
+  - 039_PMC7239666/PMC8655474_1
+  - 039_PMC7239666/PMC9361138_1
+  - 040_PMC7144857/PMC7475013_1
+  - 040_PMC7144857/PMC7547282_1
+  - 040_PMC7144857/PMC8001492_2
+  - 040_PMC7144857/PMC8001492_3
+  - 040_PMC7144857/PMC8004956_2
+  - 040_PMC7144857/PMC8004956_3
+  - 040_PMC7144857/PMC8004956_5
+  - 040_PMC7144857/PMC8004956_8
+  - 040_PMC7144857/PMC8004956_10
+  - 040_PMC7144857/PMC8011693_1
+  - 040_PMC7144857/PMC8047314_6
+  - 040_PMC7144857/PMC8070705_1
+  - 040_PMC7144857/PMC8072559_1
+  - 041_PMC7194244/PMC7849983_3
+  - 041_PMC7194244/PMC8685238_1
+  - 041_PMC7194244/PMC9368904_1
