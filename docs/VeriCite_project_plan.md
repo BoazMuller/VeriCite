@@ -322,7 +322,7 @@ vericite/
   - It is out of domain (mathematical finance vs the biomedical evaluation data), so treat it as a **qualitative case study**, not a metric.
   - Expectations to state honestly: more cited papers will be journal-paywalled (finance and economics journals), so expect more "abstract only" coverage; arXiv q-fin and repository copies help via Unpaywall. Citations of mathematical results ("the existence of a unique solution follows from [X]") depend on equations, which survive in arXiv LaTeX sources but are weaker in plain text, so expect more "needs review" there. This is a useful finding for the limitations section.
   - **Practical evaluation protocol (A2, v4.6, answering the feedback):**
-    1. **Label first.** Before running the tool, hand-label *every* citation instance in the thesis as *supported* / *problem* (with type: number, exaggeration, out of context, wrong paper, other) / *can't tell*. You know your own sources. Time yourself on 10 citations to get the minutes per manual check (*t*).
+    1. **Label first.** Before running the tool, hand-label *every* citation instance in the thesis as *supported* / *problem* (with type: number, exaggeration, out_of_context, contradiction, wrong_paper, other) / *cant_tell*. You know your own sources. Time yourself on 10 citations to get the minutes per manual check (*t*).
     2. **Run** the tool once (Haiku, default settings, frozen after dev tuning) and store it in history.
     3. **Score** a 2×2 table of flagged (Not accurate or needs review) vs hand label. Report:
        - correct flags (TP) and **false alarms** (FP), with flag precision TP / (TP + FP)

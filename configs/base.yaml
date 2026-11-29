@@ -4,7 +4,7 @@ llm:
   effort: medium        # fixed for every call (D4); never set temperature/top_p/top_k
   n_samples: 10
 retrieval:              # Appendix A
-  embedder: null        # chosen by E1
+  embedder: BAAI/bge-base-en-v1.5   # chosen by E1 on dev (results/e1-dev-local): best dense model, bge-large no better and 3x slower
   bm25: {k1: 1.5, b: 0.75}
   candidates_per_retriever: 20
   rrf_k: 60
