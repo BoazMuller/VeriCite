@@ -1,1 +1,41 @@
-"""Streamlit app: history sidebar, new check, result view (plan §9). Build step 8."""
+"""VeriCite Streamlit app, round 1 (plan §9, D19, D20, D23).
+
+    uv run streamlit run app/Home.py
+
+Sidebar: "New check" and the local history. Main area: a new check (upload, free dry run with
+the cost estimate, then the paid check once the run_id is approved in the user's own
+terminal) or a stored check's results (opened from SQLite with no API call).
+"""
+
+import sys
+from pathlib import Path
+
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # for `components`
+
+import components  # noqa: E402
+
+from vericite import graph  # noqa: E402
+from vericite.app_service import AppService  # noqa: E402
+from vericite.verify.budget import load_config  # noqa: E402
+
+
+@st.cache_resource(show_spinner="Loading the retrieval models...")
+def live_deps() -> graph.LiveDeps:
+    """Models, HTTP client and LLM client, built once and only when a check runs."""
+    return graph.LiveDeps.from_config(load_config())
+
+
+st.set_page_config(page_title="VeriCite", layout="wide")
+st.session_state.setdefault("view", "new")
+st.session_state.setdefault("check_id", None)
+svc = AppService(load_config(), deps_factory=live_deps)
+
+with st.sidebar:
+    components.sidebar(svc)
+
+if st.session_state["view"] == "check" and st.session_state["check_id"] is not None:
+    components.result(svc, st.session_state["check_id"])
+else:
+    components.new_check(svc)

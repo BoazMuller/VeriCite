@@ -1,0 +1,499 @@
+"""App-facing service for the Streamlit UI (plan §9, D19, D20): no Streamlit in here.
+
+The app (``app/Home.py``) only lays out widgets; everything it does goes through this module,
+which is unit-tested without Streamlit:
+
+* uploads -> a :class:`Draft` in a temporary folder (``.tex`` + ``.bib``, or a zipped Overleaf
+  project with a chosen main ``.tex`` and ``.bib``); the folder is deleted after the check and
+  the files are never stored (D20);
+* :meth:`AppService.dry_run`: the free steps of ``graph.py`` (extraction, resolution, fetching,
+  retrieval) plus the cost estimate;
+* :meth:`AppService.approval`: whether the run_id is approved for the worst case. The app
+  shows the approve command for the user's own terminal; it never approves anything itself;
+* :meth:`AppService.execute`: the paid steps through the spend guard, then saved to history;
+* view helpers that turn stored rows into what the result view shows.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+import tempfile
+import zipfile
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from io import BytesIO
+from pathlib import Path, PurePosixPath
+from typing import Any, Literal
+
+from vericite import graph
+from vericite.store.history import HistoryStore, save_run
+from vericite.verify import aggregate
+from vericite.verify.budget import SpendGuard, load_config
+
+STATUS_LABELS = {
+    "NOT_ACCURATE": "Not accurate",
+    aggregate.NEEDS_REVIEW: "Needs review",
+    "IRRELEVANT": "Irrelevant",
+    "ACCURATE": "Accurate",
+}
+LABEL_TEXT = {"NOT_ACCURATE": "Not accurate", "IRRELEVANT": "Irrelevant", "ACCURATE": "Accurate"}
+COVERAGE_LABELS = {
+    "full_text": "Full text",
+    "abstract_only": "Abstract only",
+    "unverifiable": "Unverifiable",
+    "pending": "Pending (needs the resolution agent)",
+}
+ROUTE_LABELS = {
+    "doi": "DOI",
+    "search": "title search",
+    "agent": "resolution agent",
+    "needs_agent": "needs the resolution agent",
+    "unresolved": "unresolved",
+    "missing_bib": "missing from the .bib",
+}
+STAGE_LABELS = {
+    "parsing": "Parsing the draft",
+    "resolving": "Resolving references",
+    "resolving_agent": "Resolving references (agent)",
+    "fetching": "Fetching papers",
+    "retrieving": "Retrieving evidence",
+    "estimating": "Estimating the cost",
+    "verifying": "Checking evidence and verifying",
+}
+FLAGGED = ("NOT_ACCURATE", aggregate.NEEDS_REVIEW)
+PRIVACY_NOTE = (
+    "Privacy: only the citing sentences (with one sentence of context on each side) and the "
+    "evidence passages from the cited papers are sent to the Anthropic API, never the whole "
+    "draft. Reference titles, authors and DOIs are looked up on scholarly APIs (OpenAlex, "
+    "Crossref, Semantic Scholar, Unpaywall). History is stored locally (SQLite on this "
+    "computer); uploaded files are not kept."
+)
+MAX_ZIP_MEMBER_BYTES = 20 * 1024 * 1024
+
+
+# --------------------------------------------------------------------------------------------
+# Uploads
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Draft:
+    """An uploaded draft written to a temporary folder (deleted by :meth:`cleanup`)."""
+
+    workdir: Path
+    tex: Path
+    bib: Path
+    filename: str  # the main .tex name as uploaded
+    digest: str  # sha256 of the uploaded bytes
+
+    def cleanup(self) -> None:
+        shutil.rmtree(self.workdir, ignore_errors=True)
+
+
+def _digest(*parts: bytes) -> str:
+    h = hashlib.sha256()
+    for p in parts:
+        h.update(hashlib.sha256(p).digest())
+    return h.hexdigest()
+
+
+def _safe_name(name: str, default: str) -> str:
+    base = PurePosixPath(name.replace("\\", "/")).name
+    return re.sub(r"[^A-Za-z0-9._ -]+", "_", base) or default
+
+
+def draft_from_files(
+    tex_name: str, tex_bytes: bytes, bib_name: str, bib_bytes: bytes, root: Path | None = None
+) -> Draft:
+    workdir = Path(tempfile.mkdtemp(prefix="vericite-", dir=root))
+    tex = workdir / _safe_name(tex_name, "draft.tex")
+    bib = workdir / _safe_name(bib_name, "refs.bib")
+    if bib == tex:
+        bib = workdir / "refs.bib"
+    tex.write_bytes(tex_bytes)
+    bib.write_bytes(bib_bytes)
+    return Draft(workdir, tex, bib, tex.name, _digest(tex_bytes, bib_bytes))
+
+
+def _member_ok(info: zipfile.ZipInfo) -> bool:
+    p = PurePosixPath(info.filename)
+    return (
+        not info.is_dir()
+        and not p.is_absolute()
+        and ".." not in p.parts
+        and not any(part.startswith("__MACOSX") or part.startswith(".") for part in p.parts)
+        and p.suffix.lower() in (".tex", ".bib")
+        and info.file_size <= MAX_ZIP_MEMBER_BYTES
+    )
+
+
+def zip_members(data: bytes) -> tuple[list[str], list[str]]:
+    """The ``.tex`` and ``.bib`` files in a zipped project (sorted; unsafe paths skipped)."""
+    with zipfile.ZipFile(BytesIO(data)) as zf:
+        names = [i.filename for i in zf.infolist() if _member_ok(i)]
+    tex = sorted(n for n in names if n.lower().endswith(".tex"))
+    bib = sorted(n for n in names if n.lower().endswith(".bib"))
+    return tex, bib
+
+
+def guess_main_tex(data: bytes, tex_names: list[str]) -> str | None:
+    """The file with ``\\documentclass`` (``main.tex`` first, then the shallowest)."""
+    with zipfile.ZipFile(BytesIO(data)) as zf:
+        mains = [n for n in tex_names if b"\\documentclass" in zf.read(n)[:200_000]]
+    pool = mains or tex_names
+    if not pool:
+        return None
+    return sorted(
+        pool, key=lambda n: (PurePosixPath(n).name.lower() != "main.tex", n.count("/"), n)
+    )[0]
+
+
+def draft_from_zip(data: bytes, main_tex: str, bib_name: str, root: Path | None = None) -> Draft:
+    """Extract the project's ``.tex``/``.bib`` files (so ``\\input`` works) to a temp folder."""
+    workdir = Path(tempfile.mkdtemp(prefix="vericite-", dir=root))
+    with zipfile.ZipFile(BytesIO(data)) as zf:
+        members = {i.filename: i for i in zf.infolist() if _member_ok(i)}
+        for name in (main_tex, bib_name):
+            if name not in members:
+                shutil.rmtree(workdir, ignore_errors=True)
+                raise ValueError(f"{name!r} is not a .tex/.bib file in the zip")
+        for name, info in members.items():
+            dest = workdir.joinpath(*PurePosixPath(name).parts)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(zf.read(info))
+    tex = workdir.joinpath(*PurePosixPath(main_tex).parts)
+    bib = workdir.joinpath(*PurePosixPath(bib_name).parts)
+    return Draft(workdir, tex, bib, PurePosixPath(main_tex).name, _digest(data, main_tex.encode()))
+
+
+# --------------------------------------------------------------------------------------------
+# Approval
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Approval:
+    state: Literal["not_needed", "approved", "missing", "expired", "too_small"]
+    run_id: str
+    worst_usd: float  # the dry run's worst case for the paid steps
+    approved_usd: float = 0.0
+    spent_usd: float = 0.0  # already spent on this run_id
+    max_usd: float = 0.0  # what to approve (covers what was spent plus the worst case)
+
+    @property
+    def ok(self) -> bool:
+        return self.state in ("not_needed", "approved")
+
+    @property
+    def command(self) -> str:
+        return f"uv run vericite approve {self.run_id} --max-usd {self.max_usd:.2f}"
+
+    @property
+    def message(self) -> str:
+        return {
+            "not_needed": "Nothing to pay: every paid step is already cached.",
+            "approved": (
+                f"Approved: up to ${self.approved_usd:.2f} for {self.run_id} "
+                f"(spent so far ${self.spent_usd:.4f})."
+            ),
+            "missing": f"Run {self.run_id} is not approved yet.",
+            "expired": f"The approval for {self.run_id} has expired.",
+            "too_small": (
+                f"The approval for {self.run_id} (${self.approved_usd:.2f}, of which "
+                f"${self.spent_usd:.4f} spent) does not cover the worst case "
+                f"${self.worst_usd:.4f}."
+            ),
+        }[self.state]
+
+
+def approval_status(guard: SpendGuard, run_id: str, estimate: Mapping[str, Any]) -> Approval:
+    """Read-only check of ``run_id``'s approval against the dry run's worst case."""
+    worst = float(estimate.get("worst", 0.0))
+    spent = guard.spent_on_run(run_id)
+    max_usd = graph.approve_amount(spent + worst)
+    base = {"run_id": run_id, "worst_usd": worst, "spent_usd": spent, "max_usd": max_usd}
+    if int(estimate.get("n_to_call_worst", 0)) == 0:
+        return Approval("not_needed", **base)
+    appr = guard.approvals().get(run_id)
+    if appr is None:
+        return Approval("missing", **base)
+    approved = float(appr["max_usd"])
+    if datetime.fromisoformat(appr["expires"]) < datetime.now().astimezone():
+        return Approval("expired", approved_usd=approved, **base)
+    if spent + worst > approved + 1e-9:
+        return Approval("too_small", approved_usd=approved, **base)
+    return Approval("approved", approved_usd=approved, **base)
+
+
+# --------------------------------------------------------------------------------------------
+# The service
+# --------------------------------------------------------------------------------------------
+
+
+def progress_text(e: graph.ProgressEvent) -> str:
+    label = STAGE_LABELS.get(e.stage, e.stage)
+    return f"{label} {e.done}/{e.total}" if e.total > 1 else label
+
+
+class AppService:
+    """What the app can do. ``deps_factory`` builds :class:`graph.LiveDeps` lazily (the app
+    caches it; tests pass fakes), so opening history never loads models or calls anything."""
+
+    def __init__(
+        self,
+        cfg: Mapping[str, Any] | None = None,
+        *,
+        store: HistoryStore | None = None,
+        guard: SpendGuard | None = None,
+        deps_factory: Callable[[], graph.LiveDeps] | None = None,
+    ):
+        self.cfg = dict(cfg) if cfg is not None else load_config()
+        self.store = store or HistoryStore.from_config(self.cfg)
+        self._guard = guard
+        self._deps_factory = deps_factory or (lambda: graph.LiveDeps.from_config(self.cfg))
+
+    @property
+    def guard(self) -> SpendGuard:
+        if self._guard is None:
+            self._guard = SpendGuard.from_config(self.cfg)
+        return self._guard
+
+    @property
+    def models(self) -> dict[str, str]:
+        return dict(self.cfg.get("models", {}) or {})
+
+    def model_name(self, model_key: str) -> str:
+        return self.models.get(model_key, model_key)
+
+    def run_id(self, draft: Draft, model_key: str) -> str:
+        """``live-<tex name>-<model>-<6 hex of the upload>``: a changed draft gets a new run_id
+        (and needs a new approval); the same draft keeps it (and its cache)."""
+        base = graph.default_run_id(draft.filename, self.cfg, self.model_name(model_key))
+        return f"{base}-{draft.digest[:6]}"
+
+    def _run(self, draft: Draft, model_key: str, execute: bool, progress) -> graph.LiveRun:
+        return graph.run_pipeline(
+            draft.tex,
+            draft.bib,
+            self.run_id(draft, model_key),
+            cfg=self.cfg,
+            deps=self._deps_factory(),
+            execute=execute,
+            model=self.model_name(model_key),
+            progress=progress or (lambda e: None),
+        )
+
+    def dry_run(
+        self, draft: Draft, model_key: str = "haiku", progress: graph.Progress | None = None
+    ) -> graph.LiveRun:
+        """Free steps only (no paid call) and the cost estimate."""
+        return self._run(draft, model_key, False, progress)
+
+    def approval(self, run: graph.LiveRun) -> Approval:
+        return approval_status(self.guard, run.run_id, run.estimate or {})
+
+    def execute(
+        self,
+        draft: Draft,
+        model_key: str = "haiku",
+        *,
+        title: str | None = None,
+        progress: graph.Progress | None = None,
+    ) -> tuple[graph.LiveRun, int]:
+        """Paid steps through the spend guard (raises ``SpendNotApproved`` /
+        ``BudgetExceeded``), then save to history. Returns the run and the check id."""
+        run = self._run(draft, model_key, True, progress)
+        check_id = save_run(
+            self.store, run, title=title or Path(draft.filename).stem, filename=draft.filename
+        )
+        return run, check_id
+
+
+# --------------------------------------------------------------------------------------------
+# View helpers (pure)
+# --------------------------------------------------------------------------------------------
+
+
+def format_date(iso: str) -> str:
+    try:
+        d = datetime.fromisoformat(iso)
+    except ValueError:
+        return iso
+    return f"{d.day} {d:%b %Y, %H:%M}"
+
+
+def history_label(check: Mapping[str, Any]) -> str:
+    return f"{check['title']} · {format_date(check['created_at'])} · {check['n_flagged']} flagged"
+
+
+def model_label(model: str | None) -> str:
+    if not model:
+        return "?"
+    for name in ("haiku", "sonnet"):
+        if name in model:
+            return name.capitalize()
+    return model
+
+
+def summary_view(check: Mapping[str, Any]) -> dict[str, Any]:
+    s = check.get("summary", {}) or {}
+    st = s.get("statuses", {}) or {}
+    cov = s.get("coverage", {}) or {}
+    return {
+        "flagged": st.get("NOT_ACCURATE", 0),
+        "needs_review": st.get(aggregate.NEEDS_REVIEW, 0),
+        "accurate": st.get("ACCURATE", 0),
+        "irrelevant": st.get("IRRELEVANT", 0),
+        "coverage": {c: cov.get(c, 0) for c in ("full_text", "abstract_only", "unverifiable")},
+        "coverage_text": (
+            f"{cov.get('full_text', 0)} full text · {cov.get('abstract_only', 0)} abstract only · "
+            f"{cov.get('unverifiable', 0)} unverifiable"
+        ),
+        "cost_usd": float(check.get("cost_usd", 0.0)),
+        "n_citations": check.get("n_citations", 0),
+        "tau": (check.get("settings", {}) or {}).get("tau"),
+    }
+
+
+def split_rows(
+    rows: list[Mapping[str, Any]],
+) -> tuple[list[Mapping[str, Any]], list[Mapping[str, Any]]]:
+    """(flagged: Not accurate then Needs review; the rest: Irrelevant then Accurate), each in
+    draft order."""
+    order = {s: i for i, s in enumerate(aggregate.STATUSES)}
+
+    def rank(r: Mapping[str, Any]) -> int:
+        return order.get(r.get("status") or aggregate.NEEDS_REVIEW, len(order))
+
+    ranked = sorted(rows, key=rank)  # stable: draft order within a status
+    flagged = [r for r in ranked if (r.get("status") or aggregate.NEEDS_REVIEW) in FLAGGED]
+    rest = [r for r in ranked if (r.get("status") or aggregate.NEEDS_REVIEW) not in FLAGGED]
+    return flagged, rest
+
+
+def _no_evidence_reason(row: Mapping[str, Any]) -> str:
+    route = row.get("route") or "missing_bib"
+    if route == "missing_bib":
+        return "The cite key is not in the .bib file, so the paper could not be checked."
+    if route in ("unresolved", "needs_agent"):
+        return "The reference could not be matched to a paper, so it could not be checked."
+    return "No open-access copy or abstract was found, so the citation could not be checked."
+
+
+def citation_view(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Everything one citation's expander shows."""
+    v = row.get("verdict") or {}
+    status = row.get("status") or aggregate.NEEDS_REVIEW
+    label = v.get("label")
+    samples = v.get("samples") or []
+    agreeing = [s for s in samples if s.get("label") == label]
+    used = {pid for s in agreeing for pid in s.get("evidence_pids", [])}
+    rationale = " ".join((agreeing[0].get("rationale") or "").split()) if agreeing else ""
+    error_types = [
+        s.get("error_type") for s in agreeing if s.get("error_type") not in (None, "none")
+    ]
+    conf = float(v.get("confidence") or 0.0)
+    coverage = row.get("coverage") or v.get("coverage") or "unverifiable"
+    doc = row.get("document") or {}
+    res = row.get("resolution") or {}
+    bib = row.get("bib") or {}
+    trace = v.get("trace") or {}
+    return {
+        "status": status,
+        "status_label": STATUS_LABELS.get(status, status),
+        "label": label,
+        "label_text": LABEL_TEXT.get(label, "no verdict") if label else "no verdict",
+        "votes": f"{len(agreeing)}/{len(samples)}" if samples else "–",
+        "vote_share": conf,
+        "verbal_confidence": float(v.get("verbal_confidence") or 0.0) if samples else None,
+        "coverage": coverage,
+        "coverage_label": COVERAGE_LABELS.get(coverage, coverage),
+        "statement": row.get("statement", ""),
+        "cite_key": row.get("cite_key") or "?",
+        "rationale": rationale or (_no_evidence_reason(row) if not samples else ""),
+        "error_type": max(set(error_types), key=error_types.count) if error_types else None,
+        "evidence": [
+            {
+                "pid": p.get("pid"),
+                "section": p.get("section") or "main text",
+                "text": p.get("text", ""),
+                "used": p.get("pid") in used,
+            }
+            for p in v.get("evidence") or []
+        ],
+        "source_url": doc.get("oa_url"),
+        "source_origin": doc.get("origin"),
+        "source_title": doc.get("title"),
+        "bib": {
+            "title": bib.get("title"),
+            "authors": ", ".join(bib.get("authors") or []),
+            "year": bib.get("year"),
+            "doi": bib.get("doi"),
+        },
+        "resolved": {
+            "title": res.get("title") or doc.get("title"),
+            "year": res.get("year"),
+            "doi": res.get("doi"),
+            "status": res.get("status"),
+            "reason": res.get("reason"),
+        },
+        "route": row.get("route") or "missing_bib",
+        "route_label": ROUTE_LABELS.get(row.get("route") or "missing_bib", row.get("route")),
+        "trace": [
+            {"round": i, "query": q, "pids": list(pids)}
+            for i, (q, pids) in enumerate(trace.get("rounds") or [], 1)
+        ],
+        "research": row.get("research") or {},
+    }
+
+
+def dry_run_view(run: graph.LiveRun) -> dict[str, Any]:
+    """Counts, per-work rows and the estimate table of a dry run."""
+    s = run.summary()
+    works = []
+    per_key: dict[str, int] = {}
+    for inst in run.instances:
+        key = run.key_of(inst) or inst.cite_key or "?"
+        per_key[key] = per_key.get(key, 0) + 1
+    for key, n in per_key.items():
+        res = run.resolutions.get(key)
+        doc = run.documents.get(run.doc_for_key.get(key, ""))
+        route = run.routes.get(key, "missing_bib")
+        cov = doc.coverage if doc else ("pending" if route == "needs_agent" else "unverifiable")
+        works.append(
+            {
+                "cite key": key,
+                "citations": n,
+                "resolution": ROUTE_LABELS.get(route, route),
+                "coverage": COVERAGE_LABELS.get(cov, cov),
+                "source": doc.origin if doc else "–",
+                "resolved title": (res.title if res and res.title else "–"),
+            }
+        )
+    est = run.estimate or {}
+    stages = [
+        {
+            "paid step": name,
+            "calls (expected / worst)": f"{st['calls_expected']} / {st['calls_worst']}",
+            "expected": f"${st['expected']:.4f}",
+            "worst case": f"${st['worst']:.4f}",
+        }
+        for name, st in (est.get("stages") or {}).items()
+    ]
+    return {
+        "run_id": run.run_id,
+        "model": run.model,
+        "citations": s["instances"],
+        "citing_sentences": s["citing_sentences"],
+        "cited_works": s["cited_works"],
+        "routes": s["routes"],
+        "coverage": s["coverage"],
+        "research_enabled": s["research_enabled"],
+        "works": works,
+        "stages": stages,
+        "expected": float(est.get("expected", 0.0)),
+        "worst": float(est.get("worst", 0.0)),
+    }

@@ -21,7 +21,8 @@ MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs
 | Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ = 0.9 set in `configs/base.yaml` |
 | Evidence-check agent + re-search loop (LangGraph: `research/`, `graph.py`); E5 runner (`e5`) | built (session 5); E5 on dev awaits approval of `e5-dev-haiku-loopon` |
 | Live pipeline: reference resolution (code + Haiku agent fallback), fetch chain (Unpaywall → PMC XML → arXiv → OA link → abstract) with coverage tags, full LangGraph pipeline + CLI (`python -m vericite.graph`); demo with planted errors ([data/demo/README.md](data/demo/README.md)) | built (session 6); free dry runs on the demo and thesis next, then approval of `live-planted_errors-haiku` |
-| Streamlit app: round 1 (plain), round 2 (polish) | to do |
+| Streamlit app round 1 (plain, D23): upload (.tex + .bib or Overleaf .zip) → free dry run with estimate → approval check → paid check with progress → results; local SQLite history (`store/history.py`) | built (session 7) |
+| Streamlit app round 2 (polish) | to do |
 | Test runs (`--final`), thesis evaluation (A2), manual error coding, figures | to do |
 
 ## How the repository is organised
@@ -35,7 +36,7 @@ The **tool** and the **experiments** share one core pipeline (plan §9), so what
 | `src/vericite/retrieval/` | Tool, step 4: BM25 + dense + RRF + reranker, scoped to one paper |
 | `src/vericite/research/` | Tool, step 5: evidence-check agent (re-search loop) |
 | `src/vericite/verify/` | Tool, steps 6–7: prompts, LLM client (`llm.py`), spend guard (`budget.py`), verifier, aggregation, NLI baseline |
-| `src/vericite/graph.py`, `src/vericite/store/`, `app/` | Tool: the live pipeline graph and its CLI, SQLite history, Streamlit app |
+| `src/vericite/graph.py`, `src/vericite/store/`, `src/vericite/app_service.py`, `app/` | Tool: the live pipeline graph and its CLI, SQLite history, the app-facing service (no Streamlit; tested), the Streamlit app (layout only) |
 | `src/vericite/data/` | Experiments: Citation-Integrity loader and splits |
 | `src/vericite/eval/` | Experiments: metrics, calibration, bootstrap, `run_experiment` (verifier runs in `llm_runs.py`, E5 in `research_runs.py`) |
 | `src/vericite/analysis/` | Experiments: A1 error types, abstention τ, paired run comparisons; later error sampling and A2 |
@@ -98,6 +99,24 @@ uv run python -m vericite.graph data/demo/planted_errors.tex data/demo/planted_e
 - Output is counts only by default; `--details` adds a per-key table (still no draft text). `--out results.jsonl` writes per-citation records (statements, resolutions, verdicts), only when asked.
 - Unpaywall needs `UNPAYWALL_EMAIL` in `.env` (sent only as Unpaywall's `email` parameter); without it the chain starts at PMC. HTTP responses and fetched open-access texts are cached under `~/.vericite/cache/` (local, never redistributed), so a re-run repeats no request.
 
+## The app (Streamlit, round 1)
+```
+uv run streamlit run app/Home.py      # opens http://localhost:8501
+```
+1. **New check**: upload a `.tex` and a `.bib`, or a zipped Overleaf project (pick the main `.tex` and the `.bib`; `\input` files are followed). Give a title and pick the model (Haiku default, or Sonnet).
+2. **Dry run (free)** runs extraction, resolution, fetching and retrieval and shows the citations, resolution routes, coverage split and the cost estimate with the run_id (`live-<tex name>-<model>-<6 hex of the upload>`, so a changed draft needs a new approval).
+3. If the run_id is not approved, the app shows the command to run **in your own terminal** (`uv run vericite approve <run_id> --max-usd <worst>`) and a **Check again** button. The app never approves anything.
+4. **Check citations** runs the paid steps with live progress and saves the result to the history. Results: summary metrics, flagged citations first (Not accurate, then Needs review) with evidence, bib entry vs resolved paper and search trace, then **Show all citations**.
+- The sidebar lists past checks (newest first); opening one reads SQLite only (no API call). Delete a check from its page, or everything via **Delete all history**.
+- History lives in `~/.vericite/history.db` (`history.db` in `configs/base.yaml`; `VERICITE_HISTORY_DB` overrides). Uploaded files are written to a temporary folder for the run and deleted afterwards; only the citing sentences and the results are stored.
+
+Saving a command-line check into the history (it then opens in the app):
+```
+uv run python -m vericite.graph data/demo/planted_errors.tex data/demo/planted_errors.bib --run-id live-planted_errors-haiku --execute --save-history --title "Planted errors (demo)"
+uv run python -m vericite.store.history import results.jsonl --title "Planted errors (demo)" --run-id live-planted_errors-haiku   # or import a --out file afterwards
+uv run python -m vericite.store.history list          # also: delete <id>, delete-all --yes
+```
+
 E5 runs the evidence-check rounds as successive Batch API batches: round 1 for every citation, local re-retrieval with the agent's queries, round 2, then one verifier batch. A run therefore waits for up to three batches in turn. Every check and verifier sample is cached, so an interrupted run resumes without paying twice, and citations whose evidence did not change reuse the loop_off (E2 retrieved) samples.
 
 ## Code style
@@ -109,5 +128,5 @@ uv run ruff check && uv run ruff format --check
 ## Data, privacy and licences
 - **Citation-Integrity** (Sarol et al., 2024, *Bioinformatics* 40(7), btae420) is downloaded at a pinned commit and not redistributed.
 - **Only open-access full texts are fetched**, and they are cached locally.
-- **The thesis files and the history database stay out of git.** Checking a draft sends its citing sentences and evidence passages to the Anthropic API, but never the whole draft.
+- **The thesis files and the history database stay out of git.** The history (`~/.vericite/history.db`) keeps the citing sentences and results only, never the uploaded files; deleting a check also compacts the database file. Checking a draft sends its citing sentences and evidence passages to the Anthropic API, but never the whole draft.
 - Course PDFs in `docs/` are kept locally and not committed.

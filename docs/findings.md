@@ -43,6 +43,11 @@ A running record of **what we found, what we decided and why**, with a pointer t
 | 29 Nov | Passages without a section heading labelled "main text" (prompt v2) | Short-format papers have no headings; "no section" was misleading | `docs/prompts.md` |
 | 29 Nov | τ = 0.9 (vote share) | Dev risk–coverage curve (F12) | `configs/base.yaml` |
 | 29 Nov | Re-search loop on by default | E5 (F8) | `configs/base.yaml` |
+| 29 Nov | App run_id = `live-<tex name>-<model>-<6 hex of the upload>` | The spend guard counts spend per run_id across its life; a hash tag gives an edited draft a fresh approval while the same draft keeps its run_id and cache (nothing to pay on a re-check) | `app_service.py` |
+| 29 Nov | The app only *reads* approvals; it shows the approve command and a "Check again" button | CLAUDE.md: approvals are granted by the user in their own terminal; the UI must not be a way round it | `app_service.py`, D20 |
+| 29 Nov | History keeps the citing sentence, not its ±1-sentence context; uploads go to a temp folder that is deleted; delete runs VACUUM | Privacy by default (D20, §8): the least draft text needed to read a verdict, and deleted text really leaves the file | `store/history.py` |
+| 29 Nov | Shown rationale = the first sample agreeing with the majority label; "used" evidence = pids cited by the agreeing samples | One line per card (§9.1) that matches the shown verdict | `app_service.citation_view` |
+| 29 Nov | Command-line checks go into history with `graph.py --execute --save-history` (or `store.history import` of an `--out` file) | The demo and thesis runs are launched from the terminal but should open in the app | `graph.py`, `store/history.py` |
 | open | N = 10 votes vs N = 1–3 with verbal confidence (would change D9; up to 10× cheaper verifier) | F6; decide after the test runs, which provide N = 1/3/5 for free | plan §6.2 E4 |
 | open | Run E3 (Sonnet) on the full test set (~$21 batch) instead of n = 300 | Cost is far below budget; tighter CIs | plan §6.2 |
 
@@ -51,6 +56,7 @@ A running record of **what we found, what we decided and why**, with a pointer t
 - Self-consistency samples are drawn once (10 per citation), and N = 1/3/5 are subsets, so E4 needs no extra calls.
 - Prompt caching made the whole-paper arm cheap on this corpus (F3 caveat).
 - The test split is locked behind `--final`, and every test run is logged (`results/test_runs.jsonl`).
+- The app is a thin layout over a tested service module (`app_service.py`): upload handling, dry run, read-only approval check, execute + save, and the view helpers have unit tests without Streamlit, plus two `streamlit.testing` smoke tests (empty state; open and delete a stored check, with model loading forbidden).
 
 ## 4. Work log (what was done, how it was checked)
 
@@ -69,10 +75,11 @@ A running record of **what we found, what we decided and why**, with a pointer t
 | S5 | Evidence-check agent + loop, E5 runner | 206 tests; prompt read | – | `8069fa3` |
 | E5 | **E5** on dev (loop on vs off) | results read; loop enabled by default | $0.49 | `11c92dd` |
 | S6 | Live pipeline: resolution (code + agent), fetch chain, full graph, demo file with answer key | 259 tests; 2 test fixes for loop-on default; real dry runs on demo + thesis | – | `02fd720` |
+| S7 | UI round 1: SQLite history, app service, plain Streamlit app (upload/zip → dry run → approval → check → results; history open/delete), `--save-history` / import | 275 tests (+16) incl. AppTest smoke tests; app launches headless | – | (this commit) |
 
 ## 5. Still to come
 - Live pipeline (session 6) → smoke test on `data/demo/planted_errors` (score against its answer key).
-- Plain UI (session 7) → UI polish.
+- Plain UI built (session 7): try it on the demo once `live-planted_errors-haiku` has run (`--save-history`), then the thesis → UI polish (round 2). Round 2 adds: verdict chips and coverage badges, the §9.1 layout, rename in history, Re-run and version comparison, CSV/Markdown export, a designed empty state and privacy notice, a collapsed settings panel (N, τ, re-search on/off), and the optional "keep a copy of my draft" setting (off by default).
 - Freeze the configuration → **test runs** (E1–E5, A1 on test).
 - Thesis evaluation **A2** (after your labels): flags, false alarms, misses, review time saved. That run is also the presentation demo.
 - Figures notebook; report (2,000 words); slides (15 min); individual note.
