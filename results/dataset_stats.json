@@ -1,0 +1,191 @@
+{
+  "source": "Citation-Integrity (Sarol et al., 2024), official splits",
+  "fine_to_coarse": {
+    "ACCURATE": "ACCURATE",
+    "INDIRECT": "ACCURATE",
+    "INDIRECT_NOT_REVIEW": "ACCURATE",
+    "CONTRADICT": "NOT_ACCURATE",
+    "NOT_SUBSTANTIATE": "NOT_ACCURATE",
+    "OVERSIMPLIFY": "NOT_ACCURATE",
+    "MISQUOTE": "NOT_ACCURATE",
+    "ETIQUETTE": "NOT_ACCURATE",
+    "IRRELEVANT": "IRRELEVANT"
+  },
+  "splits": {
+    "train": {
+      "instances_raw": 2141,
+      "duplicates_dropped": 2,
+      "instances": 2139,
+      "articles": 70,
+      "coarse_labels": {
+        "ACCURATE": 1366,
+        "NOT_ACCURATE": 630,
+        "IRRELEVANT": 143
+      },
+      "fine_labels": {
+        "ACCURATE": 1306,
+        "INDIRECT": 35,
+        "INDIRECT_NOT_REVIEW": 25,
+        "CONTRADICT": 58,
+        "NOT_SUBSTANTIATE": 189,
+        "OVERSIMPLIFY": 56,
+        "MISQUOTE": 23,
+        "ETIQUETTE": 304,
+        "IRRELEVANT": 143
+      },
+      "articles_with_marked_abstract": 60,
+      "instances_with_gold_evidence": 1697,
+      "gold_evidence_in_abstract_any": 752,
+      "gold_evidence_in_abstract_all": 504,
+      "mean_gold_evidence_sentences": 2.43,
+      "mean_sentences_per_article": 320.0
+    },
+    "dev": {
+      "instances_raw": 316,
+      "duplicates_dropped": 0,
+      "instances": 316,
+      "articles": 10,
+      "coarse_labels": {
+        "ACCURATE": 191,
+        "NOT_ACCURATE": 101,
+        "IRRELEVANT": 24
+      },
+      "fine_labels": {
+        "ACCURATE": 185,
+        "INDIRECT": 6,
+        "INDIRECT_NOT_REVIEW": 0,
+        "CONTRADICT": 22,
+        "NOT_SUBSTANTIATE": 25,
+        "OVERSIMPLIFY": 8,
+        "MISQUOTE": 6,
+        "ETIQUETTE": 40,
+        "IRRELEVANT": 24
+      },
+      "articles_with_marked_abstract": 7,
+      "instances_with_gold_evidence": 255,
+      "gold_evidence_in_abstract_any": 89,
+      "gold_evidence_in_abstract_all": 68,
+      "mean_gold_evidence_sentences": 2.34,
+      "mean_sentences_per_article": 206.3
+    },
+    "test": {
+      "instances_raw": 606,
+      "duplicates_dropped": 0,
+      "instances": 606,
+      "articles": 20,
+      "coarse_labels": {
+        "ACCURATE": 386,
+        "NOT_ACCURATE": 170,
+        "IRRELEVANT": 50
+      },
+      "fine_labels": {
+        "ACCURATE": 370,
+        "INDIRECT": 7,
+        "INDIRECT_NOT_REVIEW": 9,
+        "CONTRADICT": 12,
+        "NOT_SUBSTANTIATE": 29,
+        "OVERSIMPLIFY": 47,
+        "MISQUOTE": 9,
+        "ETIQUETTE": 73,
+        "IRRELEVANT": 50
+      },
+      "articles_with_marked_abstract": 18,
+      "instances_with_gold_evidence": 487,
+      "gold_evidence_in_abstract_any": 238,
+      "gold_evidence_in_abstract_all": 155,
+      "mean_gold_evidence_sentences": 2.49,
+      "mean_sentences_per_article": 245.1
+    }
+  },
+  "totals": {
+    "instances_raw": 3063,
+    "instances": 3061,
+    "articles": 100
+  },
+  "paper_table1": {
+    "paper": {
+      "ACCURATE": 1863,
+      "CONTRADICT": 92,
+      "NOT_SUBSTANTIATE": 243,
+      "IRRELEVANT": 217,
+      "MISQUOTE": 38,
+      "OVERSIMPLIFY": 111,
+      "INDIRECT": 82,
+      "ETIQUETTE": 417,
+      "TOTAL": 3063
+    },
+    "reproduced": {
+      "ACCURATE": 1863,
+      "CONTRADICT": 92,
+      "NOT_SUBSTANTIATE": 243,
+      "IRRELEVANT": 217,
+      "MISQUOTE": 38,
+      "OVERSIMPLIFY": 111,
+      "INDIRECT": 82,
+      "ETIQUETTE": 417,
+      "TOTAL": 3063
+    },
+    "matches": true
+  },
+  "label_check": {
+    "train": {
+      "n_checked": 2141,
+      "n_coarse_mismatches": 300,
+      "coarse_mismatches": {
+        "ETIQUETTE -> IRRELEVANT": 300
+      },
+      "n_fine_mismatches": 0,
+      "fine_mismatches": {}
+    },
+    "dev": {
+      "n_checked": 316,
+      "n_coarse_mismatches": 37,
+      "coarse_mismatches": {
+        "ETIQUETTE -> IRRELEVANT": 37
+      },
+      "n_fine_mismatches": 0,
+      "fine_mismatches": {}
+    },
+    "test": {
+      "n_checked": 606,
+      "n_coarse_mismatches": 70,
+      "coarse_mismatches": {
+        "ETIQUETTE -> IRRELEVANT": 70
+      },
+      "n_fine_mismatches": 0,
+      "fine_mismatches": {}
+    }
+  },
+  "ambiguous_joins": {
+    "train": 2,
+    "dev": 0,
+    "test": 0
+  },
+  "missing_evidence_pids": 0,
+  "duplicates": {
+    "train": [
+      {
+        "dropped": "019_PMC7581548/PMC8926328_1",
+        "kept": "019_PMC7581548/PMC8288147_1",
+        "same_label": true,
+        "same_fine_label": true,
+        "labels": [
+          "ACCURATE",
+          "ACCURATE"
+        ]
+      },
+      {
+        "dropped": "019_PMC7581548/PMC8926328_2",
+        "kept": "019_PMC7581548/PMC8288147_2",
+        "same_label": true,
+        "same_fine_label": true,
+        "labels": [
+          "ACCURATE",
+          "ACCURATE"
+        ]
+      }
+    ],
+    "dev": [],
+    "test": []
+  }
+}
