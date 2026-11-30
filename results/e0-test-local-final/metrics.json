@@ -1,0 +1,79 @@
+{
+ "run_id": "e0-test-local-final",
+ "split": "test",
+ "n_instances": 606,
+ "majority_class": {
+  "label": "ACCURATE",
+  "train_counts": {
+   "ACCURATE": 1366,
+   "NOT_ACCURATE": 630,
+   "IRRELEVANT": 143
+  },
+  "classification": {
+   "n": 606,
+   "macro_f1": 0.2594086021505377,
+   "accuracy": 0.636963696369637,
+   "catch_rate": 0.0,
+   "per_class": {
+    "ACCURATE": {
+     "precision": 0.636963696369637,
+     "recall": 1.0,
+     "f1": 0.778225806451613,
+     "support": 386
+    },
+    "NOT_ACCURATE": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 170
+    },
+    "IRRELEVANT": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 50
+    }
+   },
+   "labels": [
+    "ACCURATE",
+    "NOT_ACCURATE",
+    "IRRELEVANT"
+   ],
+   "confusion_matrix": [
+    [
+     386,
+     0,
+     0
+    ],
+    [
+     170,
+     0,
+     0
+    ],
+    [
+     50,
+     0,
+     0
+    ]
+   ]
+  },
+  "macro_f1": {
+   "estimate": 0.2594086021505377,
+   "ci": [
+    0.24930050481310237,
+    0.2686371100164204
+   ],
+   "cluster_ci": [
+    0.2459882684574887,
+    0.2722947558851578
+   ]
+  },
+  "micro_f1": 0.636963696369637,
+  "macro_f1_no_etiquette": 0.2800145085237577
+ },
+ "published": {
+  "system": "BM25 + MonoT5 + fine-tuned MultiVerS (Sarol et al., 2024)",
+  "macro_f1": 0.52,
+  "micro_f1": 0.59
+ }
+}

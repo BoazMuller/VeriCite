@@ -140,8 +140,8 @@ def compare_summary(m: dict) -> str:
         (
             "Paired bootstrap of A - B on the citations both runs share "
             f"({m['bootstrap']['n_resamples']} resamples; CI over citations, cluster-by-article "
-            "CI in brackets after it). Dev only: differences whose CI includes 0 are not "
-            "distinguishable from noise at n = 316."
+            "CI in brackets after it). Differences whose CI includes 0 are not distinguishable "
+            "from noise at this sample size."
         ),
         "",
         "| comparison | n | metric | A | B | A - B [95% CI] | cluster CI |",

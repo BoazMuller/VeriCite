@@ -354,3 +354,17 @@ def test_default_run_id():
         graph.default_run_id("data/demo/Planted Errors.tex", cfg, "claude-haiku-5-5")
         == "live-planted_errors-haiku"
     )
+
+
+def test_live_retrieval_method_comes_from_the_live_config(env):
+    """The final tool retrieves with live.retrieval_method (dense, F17); the default stays the
+    experiments' frozen hybrid_rerank."""
+    from vericite.research.evidence_check import ScopedSearcher
+
+    assert graph.live_retrieval_method({}) == "hybrid_rerank"
+    assert graph.live_retrieval_method(env["cfg"]) == env["cfg"]["live"]["retrieval_method"]
+    for method in ("dense", "hybrid_rerank"):
+        cfg = {**env["cfg"], "live": {**env["cfg"]["live"], "retrieval_method": method}}
+        live, _ = run(env, cfg=cfg)
+        scoped = [s for s in live.searchers.values() if isinstance(s, ScopedSearcher)]
+        assert scoped and all(s.method == method for s in scoped)

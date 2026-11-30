@@ -1,0 +1,105 @@
+preparing e3-test-sonnet-final: 606 citations, evidence = retrieved
+W1130 09:59:56.203000 97576 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11401.30it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2096.52it/s]
+submitted batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: 600 requests, worst $8.0368
+submitted batch msgbatch_01VUQ6oYvyXNmNh6rswNM8u9: 600 requests, worst $8.0301
+submitted batch msgbatch_014SjDUE25yW1X7wZ88PF8mz: 600 requests, worst $8.0641
+submitted batch msgbatch_012sRsoMNWhDMPMesJAAbqCH: 600 requests, worst $8.0280
+waiting for batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5 before the next chunk (spend guard)
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: 600 requests, worst $8.0502
+waiting for batch msgbatch_01VUQ6oYvyXNmNh6rswNM8u9 before the next chunk (spend guard)
+batch msgbatch_01VUQ6oYvyXNmNh6rswNM8u9: ended (processing 0, succeeded 600, errored 0, expired 0)
+waiting for batch msgbatch_014SjDUE25yW1X7wZ88PF8mz before the next chunk (spend guard)
+batch msgbatch_014SjDUE25yW1X7wZ88PF8mz: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_01DjZf7ABuFZWcWtmMeL3cnw: 600 requests, worst $8.0205
+waiting for batch msgbatch_012sRsoMNWhDMPMesJAAbqCH before the next chunk (spend guard)
+batch msgbatch_012sRsoMNWhDMPMesJAAbqCH: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_01Xffj8sF13cWPuvqSX9umCR: 600 requests, worst $8.0580
+waiting for batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu before the next chunk (spend guard)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: 600 requests, worst $7.9508
+waiting for batch msgbatch_01DjZf7ABuFZWcWtmMeL3cnw before the next chunk (spend guard)
+batch msgbatch_01DjZf7ABuFZWcWtmMeL3cnw: ended (processing 0, succeeded 600, errored 0, expired 0)
+waiting for batch msgbatch_01Xffj8sF13cWPuvqSX9umCR before the next chunk (spend guard)
+batch msgbatch_01Xffj8sF13cWPuvqSX9umCR: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_01GZDY6z7iBaVuALKryRj3hL: 600 requests, worst $8.0316
+waiting for batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR before the next chunk (spend guard)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: ended (processing 0, succeeded 600, errored 0, expired 0)
+submitted batch msgbatch_019DV8LBDcXfgHKb2X3wqFgh: 600 requests, worst $8.0358
+submitted batch msgbatch_01Kg9nN9bZ47iFh5GkkAj7Cv: 60 requests, worst $0.8103
+batch msgbatch_015NRA3yHxyEM4Ssbmeh9xX5: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01VUQ6oYvyXNmNh6rswNM8u9: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_014SjDUE25yW1X7wZ88PF8mz: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_012sRsoMNWhDMPMesJAAbqCH: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01RqgFUSsmSi8EnhFTbR65Cu: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01DjZf7ABuFZWcWtmMeL3cnw: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01Xffj8sF13cWPuvqSX9umCR: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01P4zNPiPiTC86n2PfuGwtRR: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01GZDY6z7iBaVuALKryRj3hL: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_019DV8LBDcXfgHKb2X3wqFgh: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_019DV8LBDcXfgHKb2X3wqFgh: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_019DV8LBDcXfgHKb2X3wqFgh: in_progress (processing 600, succeeded 0, errored 0, expired 0)
+batch msgbatch_019DV8LBDcXfgHKb2X3wqFgh: ended (processing 0, succeeded 600, errored 0, expired 0)
+batch msgbatch_01Kg9nN9bZ47iFh5GkkAj7Cv: ended (processing 0, succeeded 60, errored 0, expired 0)
+python(2661) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+# e3-test-sonnet-final
+
+claude-sonnet-5-5, medium effort, evidence = retrieved, split = test; n = 606 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.653 [0.60, 0.70] |
+| catch rate (NOT_ACCURATE recall) | 0.612 [0.54, 0.69] |
+| macro-F1 without ETIQUETTE | 0.616 [0.56, 0.67] |
+| catch rate without ETIQUETTE | 0.536 [0.44, 0.63] |
+| accuracy | 0.718 |
+| ECE (10 bins), vote share | 0.272 |
+| ECE (10 bins), verbal | 0.064 |
+| accuracy at 80% coverage (vote share) | 0.729 |
+
+Cost: $21.3935 actually billed in this run; nominal $42.7871 standard / $21.3935 batch; per 50-citation draft $3.530 standard / $1.765 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2792 | 2736 | 3253 |
+| output | 148 | 147 | 178 |
+| thinking | 0 | 0 | 0 |
+
+Samples: 6060/6060 valid, 0 from cache. Attempts this run: 6060 billed; validation-retry rate 0.000, truncation rate 0.000, refusal rate 0.000, API retries 0; invalid evidence-id rate 0.002.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 305 | 72 | 9 |
+| NOT_ACCURATE | 62 | 104 | 4 |
+| IRRELEVANT | 3 | 21 | 26 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e3-test-sonnet-final

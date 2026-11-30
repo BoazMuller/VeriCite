@@ -1,0 +1,74 @@
+E1 e1-test-local-final: loading Citation-Integrity (test)
+W1130 09:53:50.381000 96706 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10429.31it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7958.76it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8337.16it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 8264.41it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7951.92it/s]
+[1/20] 001_PMC2811155: 476 sentences, 30 citations
+[2/20] 002_PMC2848616: 190 sentences, 32 citations
+[3/20] 003_PMC2958248: 363 sentences, 27 citations
+[4/20] 004_PMC3090745: 101 sentences, 17 citations
+[5/20] 005_PMC3096954: 335 sentences, 23 citations
+[6/20] 007_PMC3442244: 271 sentences, 18 citations
+[7/20] 009_PMC3607626: 133 sentences, 21 citations
+[8/20] 010_PMC3650111: 342 sentences, 12 citations
+[9/20] 022_PMC7328313: 172 sentences, 34 citations
+[10/20] 023_PMC7604159: 269 sentences, 26 citations
+[11/20] 025_PMC7173821: 63 sentences, 31 citations
+[12/20] 028_PMC7488216: 163 sentences, 37 citations
+[13/20] 029_PMC7906955: 266 sentences, 43 citations
+[14/20] 030_PMC7165103: 37 sentences, 30 citations
+[15/20] 032_PMC7675243: 183 sentences, 55 citations
+[16/20] 033_PMC7267384: 94 sentences, 35 citations
+[17/20] 034_PMC8136807: 216 sentences, 43 citations
+[18/20] 035_PMC6954302: 433 sentences, 27 citations
+[19/20] 036_PMC7225046: 103 sentences, 25 citations
+[20/20] 037_PMC7808278: 147 sentences, 40 citations
+CPU indexing timing on 3 papers
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7117.19it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8212.96it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7631.24it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 9232.63it/s]
+# e1-test-local-final
+
+n = 606 citations (487 with gold evidence; 2 whose gold is only in filtered lines) over 20 articles. Recall@k with 95% bootstrap CI over citations; cluster (article) CI in metrics.json.
+
+| variant | R@1 | R@3 | R@5 | R@10 |
+|---|---|---|---|---|
+| bm25 | 0.193 [0.16, 0.23] | 0.351 [0.31, 0.39] | 0.454 [0.41, 0.50] | 0.581 [0.54, 0.62] |
+| dense:minilm | 0.181 [0.15, 0.21] | 0.341 [0.30, 0.38] | 0.448 [0.41, 0.49] | 0.626 [0.58, 0.67] |
+| hybrid:minilm | 0.205 [0.17, 0.24] | 0.366 [0.32, 0.41] | 0.468 [0.43, 0.51] | 0.657 [0.62, 0.70] |
+| hybrid_rerank:minilm | 0.166 [0.13, 0.20] | 0.347 [0.31, 0.39] | 0.470 [0.43, 0.51] | 0.647 [0.60, 0.69] |
+| dense:bge-small | 0.195 [0.16, 0.23] | 0.407 [0.36, 0.45] | 0.511 [0.46, 0.55] | 0.647 [0.61, 0.69] |
+| hybrid:bge-small | 0.220 [0.18, 0.26] | 0.392 [0.35, 0.43] | 0.520 [0.48, 0.56] | 0.698 [0.66, 0.74] |
+| hybrid_rerank:bge-small | 0.164 [0.13, 0.20] | 0.351 [0.31, 0.39] | 0.489 [0.45, 0.53] | 0.649 [0.61, 0.69] |
+| dense:bge-small:noinstr | 0.205 [0.17, 0.24] | 0.388 [0.35, 0.43] | 0.485 [0.44, 0.53] | 0.626 [0.58, 0.67] |
+| dense:bge-base | 0.226 [0.19, 0.26] | 0.448 [0.40, 0.49] | 0.544 [0.50, 0.59] | 0.710 [0.67, 0.75] |
+| hybrid:bge-base | 0.220 [0.18, 0.25] | 0.417 [0.37, 0.46] | 0.520 [0.48, 0.56] | 0.694 [0.65, 0.73] |
+| hybrid_rerank:bge-base | 0.170 [0.14, 0.20] | 0.357 [0.32, 0.40] | 0.491 [0.45, 0.53] | 0.667 [0.62, 0.71] |
+| dense:bge-base:noinstr | 0.207 [0.17, 0.24] | 0.411 [0.37, 0.45] | 0.522 [0.48, 0.56] | 0.686 [0.64, 0.73] |
+| dense:bge-large | 0.234 [0.20, 0.27] | 0.400 [0.36, 0.44] | 0.503 [0.46, 0.54] | 0.665 [0.62, 0.71] |
+| hybrid:bge-large | 0.214 [0.18, 0.25] | 0.421 [0.38, 0.46] | 0.528 [0.48, 0.57] | 0.690 [0.65, 0.73] |
+| hybrid_rerank:bge-large | 0.170 [0.14, 0.20] | 0.363 [0.32, 0.40] | 0.480 [0.44, 0.52] | 0.667 [0.62, 0.71] |
+| dense:bge-large:noinstr | 0.214 [0.18, 0.25] | 0.384 [0.34, 0.43] | 0.497 [0.45, 0.54] | 0.649 [0.61, 0.69] |
+
+Indexing time per paper (mps):
+
+| index | mean s/paper | median s/paper | ms/sentence |
+|---|---|---|---|
+| bm25 | 0.004 | 0.004 | 0.02 |
+| minilm | 0.514 | 0.458 | 2.36 |
+| bge-small | 0.851 | 0.808 | 3.91 |
+| bge-base | 2.566 | 2.445 | 11.78 |
+| bge-large | 8.264 | 9.006 | 37.93 |
+
+CPU indexing time (subset):
+
+- minilm: 1.41 s/paper (3 papers)
+- bge-small: 2.62 s/paper (3 papers)
+- bge-base: 6.67 s/paper (3 papers)
+- bge-large: 21.94 s/paper (3 papers)
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e1-test-local-final

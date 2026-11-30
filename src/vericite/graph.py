@@ -348,9 +348,20 @@ class LiveDeps:
                 rcfg.get("embedder", "BAAI/bge-base-en-v1.5"),
                 query_instruction=rcfg.get("bge_query_instruction", BGE_QUERY_INSTRUCTION),
             ),
-            reranker=CrossEncoderReranker(rcfg.get("reranker", "BAAI/bge-reranker-base")),
+            reranker=(
+                CrossEncoderReranker(rcfg.get("reranker", "BAAI/bge-reranker-base"))
+                if live_retrieval_method(cfg) == "hybrid_rerank"
+                else None  # not loaded when the live tool does not rerank
+            ),
             client=LLMClient(dict(cfg)),
         )
+
+
+def live_retrieval_method(cfg: Mapping[str, Any]) -> str:
+    """Retrieval method of the live tool (``live.retrieval_method``). The experiments always use
+    the frozen ``hybrid_rerank``; the final tool uses dense bge-base, chosen by E1 on the train
+    split (docs/findings.md F17)."""
+    return str((cfg.get("live", {}) or {}).get("retrieval_method", "hybrid_rerank"))
 
 
 @dataclass
@@ -574,7 +585,9 @@ def build_pipeline_graph(deps: LiveDeps, progress: Progress = _no_progress):
                     )
                     if index.passages:
                         retriever = ScopedRetriever(index, deps.embedder, deps.reranker, rsettings)
-                        run.searchers[doc.doc_id] = ScopedSearcher(retriever)
+                        run.searchers[doc.doc_id] = ScopedSearcher(
+                            retriever, live_retrieval_method(run.cfg)
+                        )
                 elif doc.coverage == "abstract_only":
                     passages = retrievable_passages(doc)
                     if passages:

@@ -70,6 +70,7 @@ fetch:                  # step 3 (fetch/sources.py, fetch/http.py)
     pmc.ncbi.nlm.nih.gov: 0.34
     arxiv.org: 1.0
 live:                   # the live pipeline (graph.py)
+  retrieval_method: dense   # final tool: dense bge-base, no reranker (E1 on train, F17; decided 30 Nov 2026). The experiments keep the frozen hybrid_rerank
   citation_concurrency: 4   # citations verified at a time (each runs its samples in parallel too)
 history:                # local SQLite history of checks (store/history.py; plan §9.2, D20)
   db: ~/.vericite/history.db   # outside the repo; VERICITE_HISTORY_DB overrides; drafts never stored

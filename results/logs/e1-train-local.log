@@ -1,0 +1,113 @@
+E1 e1-train-local: loading Citation-Integrity (train)
+W1130 10:32:52.723000 1564 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7300.85it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6998.42it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7270.49it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 10076.02it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7390.81it/s]
+[1/70] 0100_PMC2963536: 222 sentences, 20 citations
+[2/70] 011_PMC7164482: 244 sentences, 51 citations
+[3/70] 012_PMC7164881: 415 sentences, 46 citations
+[4/70] 013_PMC7199903: 103 sentences, 68 citations
+[5/70] 014_PMC7227586: 334 sentences, 64 citations
+[6/70] 015_PMC7262788: 189 sentences, 57 citations
+[7/70] 016_PMC7299280: 209 sentences, 39 citations
+[8/70] 017_PMC7418704: 624 sentences, 46 citations
+[9/70] 018_PMC7578095: 369 sentences, 67 citations
+[10/70] 019_PMC7581548: 309 sentences, 64 citations
+[11/70] 020_PMC7787219: 204 sentences, 27 citations
+[12/70] 021_PMC8078878: 210 sentences, 74 citations
+[13/70] 042_PMC3285768: 527 sentences, 31 citations
+[14/70] 043_PMC3162077: 192 sentences, 28 citations
+[15/70] 044_PMC4477963: 270 sentences, 23 citations
+[16/70] 045_PMC3507610: 352 sentences, 33 citations
+[17/70] 046_PMC3081621: 167 sentences, 35 citations
+[18/70] 047_PMC3867319: 147 sentences, 29 citations
+[19/70] 048_PMC4035120: 288 sentences, 25 citations
+[20/70] 049_PMC4039389: 284 sentences, 29 citations
+[21/70] 050_PMC3114824: 206 sentences, 31 citations
+[22/70] 051_PMC2933006: 233 sentences, 29 citations
+[23/70] 052_PMC4017650: 382 sentences, 35 citations
+[24/70] 053_PMC3387339: 209 sentences, 30 citations
+[25/70] 054_PMC2912507: 283 sentences, 31 citations
+[26/70] 055_PMC4003245: 256 sentences, 17 citations
+[27/70] 056_PMC4154594: 337 sentences, 25 citations
+[28/70] 057_PMC3283993: 262 sentences, 23 citations
+[29/70] 058_PMC3484248: 167 sentences, 23 citations
+[30/70] 059_PMC3959199: 288 sentences, 23 citations
+[31/70] 060_PMC5388903: 1253 sentences, 21 citations
+[32/70] 061_PMC2935898: 205 sentences, 22 citations
+[33/70] 062_PMC3163615: 294 sentences, 24 citations
+[34/70] 063_PMC4105133: 480 sentences, 26 citations
+[35/70] 064_PMC2952063: 182 sentences, 21 citations
+[36/70] 065_PMC2982944: 318 sentences, 24 citations
+[37/70] 066_PMC3643595: 310 sentences, 19 citations
+[38/70] 067_PMC2947358: 277 sentences, 28 citations
+[39/70] 068_PMC3688513: 425 sentences, 26 citations
+[40/70] 069_PMC3114340: 237 sentences, 26 citations
+[41/70] 070_PMC3373730: 220 sentences, 24 citations
+[42/70] 071_PMC4865637: 298 sentences, 28 citations
+[43/70] 072_PMC4017780: 187 sentences, 23 citations
+[44/70] 073_PMC3486012: 156 sentences, 34 citations
+[45/70] 074_PMC3321067: 155 sentences, 28 citations
+[46/70] 075_PMC3169707: 236 sentences, 25 citations
+[47/70] 076_PMC3139665: 255 sentences, 23 citations
+[48/70] 077_PMC2803744: 235 sentences, 25 citations
+[49/70] 078_PMC3258656: 455 sentences, 25 citations
+[50/70] 079_PMC4113484: 340 sentences, 26 citations
+[51/70] 080_PMC3506950: 383 sentences, 24 citations
+[52/70] 081_PMC3010068: 378 sentences, 31 citations
+[53/70] 082_PMC3120182: 133 sentences, 24 citations
+[54/70] 083_PMC3816614: 426 sentences, 26 citations
+[55/70] 084_PMC2908548: 188 sentences, 29 citations
+[56/70] 085_PMC3322721: 136 sentences, 29 citations
+[57/70] 086_PMC3759721: 348 sentences, 26 citations
+[58/70] 087_PMC4107735: 245 sentences, 26 citations
+[59/70] 088_PMC2867287: 328 sentences, 33 citations
+[60/70] 089_PMC3812809: 182 sentences, 22 citations
+[61/70] 090_PMC3714503: 165 sentences, 27 citations
+[62/70] 091_PMC3043109: 213 sentences, 25 citations
+[63/70] 092_PMC3104486: 166 sentences, 24 citations
+[64/70] 093_PMC3357299: 194 sentences, 23 citations
+[65/70] 094_PMC3149556: 270 sentences, 28 citations
+[66/70] 095_PMC2886089: 355 sentences, 25 citations
+[67/70] 096_PMC4137411: 166 sentences, 21 citations
+[68/70] 097_PMC4662610: 348 sentences, 24 citations
+[69/70] 098_PMC2941545: 356 sentences, 27 citations
+[70/70] 099_PMC3736576: 278 sentences, 24 citations
+python(8037) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+# e1-train-local
+
+n = 2139 citations (1697 with gold evidence; 22 whose gold is only in filtered lines) over 70 articles. Recall@k with 95% bootstrap CI over citations; cluster (article) CI in metrics.json.
+
+| variant | R@1 | R@3 | R@5 | R@10 |
+|---|---|---|---|---|
+| bm25 | 0.207 [0.19, 0.23] | 0.338 [0.31, 0.36] | 0.412 [0.39, 0.43] | 0.545 [0.52, 0.57] |
+| dense:minilm | 0.170 [0.15, 0.19] | 0.318 [0.30, 0.34] | 0.418 [0.40, 0.44] | 0.568 [0.55, 0.59] |
+| hybrid:minilm | 0.193 [0.17, 0.21] | 0.359 [0.34, 0.38] | 0.454 [0.43, 0.48] | 0.596 [0.57, 0.62] |
+| hybrid_rerank:minilm | 0.159 [0.14, 0.18] | 0.338 [0.31, 0.36] | 0.453 [0.43, 0.47] | 0.613 [0.59, 0.64] |
+| dense:bge-small | 0.209 [0.19, 0.23] | 0.385 [0.36, 0.41] | 0.488 [0.46, 0.51] | 0.623 [0.60, 0.65] |
+| hybrid:bge-small | 0.214 [0.19, 0.24] | 0.374 [0.35, 0.40] | 0.481 [0.46, 0.50] | 0.645 [0.62, 0.67] |
+| hybrid_rerank:bge-small | 0.162 [0.14, 0.18] | 0.357 [0.33, 0.38] | 0.473 [0.45, 0.50] | 0.637 [0.61, 0.66] |
+| dense:bge-small:noinstr | 0.217 [0.20, 0.24] | 0.381 [0.36, 0.40] | 0.484 [0.46, 0.51] | 0.625 [0.60, 0.65] |
+| dense:bge-base | 0.222 [0.20, 0.24] | 0.392 [0.37, 0.42] | 0.509 [0.49, 0.53] | 0.668 [0.65, 0.69] |
+| hybrid:bge-base | 0.227 [0.21, 0.25] | 0.403 [0.38, 0.43] | 0.505 [0.48, 0.53] | 0.648 [0.62, 0.67] |
+| hybrid_rerank:bge-base | 0.159 [0.14, 0.18] | 0.354 [0.33, 0.38] | 0.480 [0.46, 0.50] | 0.660 [0.64, 0.68] |
+| dense:bge-base:noinstr | 0.208 [0.19, 0.23] | 0.375 [0.35, 0.40] | 0.497 [0.47, 0.52] | 0.641 [0.62, 0.66] |
+| dense:bge-large | 0.221 [0.20, 0.24] | 0.402 [0.38, 0.43] | 0.497 [0.47, 0.52] | 0.636 [0.61, 0.66] |
+| hybrid:bge-large | 0.223 [0.20, 0.24] | 0.396 [0.37, 0.42] | 0.499 [0.47, 0.52] | 0.659 [0.64, 0.68] |
+| hybrid_rerank:bge-large | 0.164 [0.15, 0.18] | 0.361 [0.34, 0.38] | 0.473 [0.45, 0.50] | 0.649 [0.63, 0.67] |
+| dense:bge-large:noinstr | 0.218 [0.20, 0.24] | 0.407 [0.39, 0.43] | 0.500 [0.48, 0.52] | 0.641 [0.62, 0.66] |
+
+Indexing time per paper (mps):
+
+| index | mean s/paper | median s/paper | ms/sentence |
+|---|---|---|---|
+| bm25 | 0.009 | 0.006 | 0.03 |
+| minilm | 1.427 | 0.760 | 4.98 |
+| bge-small | 1.358 | 1.181 | 4.74 |
+| bge-base | 4.031 | 3.506 | 14.07 |
+| bge-large | 15.330 | 11.739 | 53.50 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e1-train-local

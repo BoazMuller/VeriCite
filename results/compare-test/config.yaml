@@ -1,0 +1,21 @@
+run:
+  run_id: compare-test
+  experiment: compare
+  pairs:
+  - - e2-test-haiku-oracle-final
+    - e2-test-haiku-retrieved-final
+    - retrieval loss (oracle - retrieved)
+  - - e2-test-haiku-fullpaper-final
+    - e2-test-haiku-retrieved-final
+    - full paper - retrieved
+  - - e2-test-haiku-retrieved-final
+    - e2-test-haiku-abstract-final
+    - paywall cost (retrieved - abstract)
+  - - e3-test-sonnet-final
+    - e3-test-haiku-final
+    - Sonnet - Haiku (retrieved)
+  - - e5-test-haiku-loopon-final
+    - e5-test-haiku-loopoff-final
+    - re-search gain (loop on - loop off)
+  git_sha: 18959fb5c095b712d6af8f1d70a23192be4ffa23
+  date: '2026-11-30T12:07:40'

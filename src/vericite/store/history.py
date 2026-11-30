@@ -318,6 +318,9 @@ def run_settings(run: LiveRun) -> dict[str, Any]:
         "tau": run.tau,
         "research_enabled": bool(research.get("enabled", False)),
         "max_extra_rounds": int(research.get("max_extra_rounds", 0)),
+        "retrieval_method": str(
+            (cfg.get("live", {}) or {}).get("retrieval_method", "hybrid_rerank")
+        ),
     }
 
 

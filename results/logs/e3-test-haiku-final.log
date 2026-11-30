@@ -1,0 +1,51 @@
+preparing e3-test-haiku-final: 606 citations, evidence = retrieved
+W1130 11:03:48.688000 4697 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8931.31it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7965.37it/s]
+submitted batch msgbatch_01Axf4cgVKHMm9oUApAVFLiZ: 10 requests, worst $0.0067
+batch msgbatch_01Axf4cgVKHMm9oUApAVFLiZ: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01Axf4cgVKHMm9oUApAVFLiZ: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01Axf4cgVKHMm9oUApAVFLiZ: ended (processing 0, succeeded 10, errored 0, expired 0)
+submitted batch msgbatch_01A4DVgSD5VKPa7vU1os8Ezs: 10 requests, worst $0.0067
+batch msgbatch_01A4DVgSD5VKPa7vU1os8Ezs: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01A4DVgSD5VKPa7vU1os8Ezs: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01A4DVgSD5VKPa7vU1os8Ezs: ended (processing 0, succeeded 10, errored 0, expired 0)
+submitted batch msgbatch_01BjcX8V6sdbdz2jM3jC6cqC: 10 requests, worst $0.0067
+batch msgbatch_01BjcX8V6sdbdz2jM3jC6cqC: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01BjcX8V6sdbdz2jM3jC6cqC: in_progress (processing 10, succeeded 0, errored 0, expired 0)
+batch msgbatch_01BjcX8V6sdbdz2jM3jC6cqC: ended (processing 0, succeeded 10, errored 0, expired 0)
+# e3-test-haiku-final
+
+claude-haiku-5-5, medium effort, evidence = retrieved, split = test; n = 606 citations (0 excluded), 10 samples each. 95% bootstrap CIs over citations (cluster-by-article CIs in metrics.json).
+
+| metric | estimate [95% CI] |
+|---|---|
+| macro-F1 | 0.617 [0.57, 0.67] |
+| catch rate (NOT_ACCURATE recall) | 0.471 [0.39, 0.54] |
+| macro-F1 without ETIQUETTE | 0.610 [0.56, 0.66] |
+| catch rate without ETIQUETTE | 0.443 [0.35, 0.55] |
+| accuracy | 0.667 |
+| ECE (10 bins), vote share | 0.264 |
+| ECE (10 bins), verbal | 0.069 |
+| accuracy at 80% coverage (vote share) | 0.726 |
+
+Cost: $0.0043 actually billed in this run; nominal $2.8369 standard / $1.4185 batch; per 50-citation draft $0.234 standard / $0.117 batch.
+
+| tokens per call | mean | median | p95 |
+|---|---|---|---|
+| input | 2792 | 2736 | 3253 |
+| output | 378 | 368 | 764 |
+| thinking | 213 | 206 | 590 |
+
+Samples: 6050/6060 valid, 6050 from cache. Attempts this run: 30 billed; validation-retry rate 1.000, truncation rate 0.000, refusal rate 1.000, API retries 0; invalid evidence-id rate 0.000.
+
+Confusion matrix (rows gold, columns predicted):
+
+| | ACCURATE | NOT_ACCURATE | IRRELEVANT |
+|---|---|---|---|
+| ACCURATE | 288 | 84 | 14 |
+| NOT_ACCURATE | 74 | 80 | 16 |
+| IRRELEVANT | 1 | 12 | 36 |
+
+wrote /Users/boazmuller/Documents/VeriCite/results/e3-test-haiku-final
