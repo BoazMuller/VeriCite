@@ -115,5 +115,5 @@ Test spend on 30 Nov: $26.43 (E2 $4.08, E3 Sonnet $21.39, E3 Haiku $0.004, E5 $0
 - Plain UI built (session 7): try it on the demo once `live-planted_errors-haiku` has run (`--save-history`), then the thesis. UI round 2 (look and layout) done; still open from the round-2 list: rename in history, re-run and version comparison, CSV/Markdown export, the optional "keep a copy of my draft" setting (off by default).
 - ~~Freeze the configuration → test runs~~ done 30 Nov (F16–F23).
 - ~~Final tool confidence~~ decided: option A (10 samples, verbal-mean confidence, τ = 0.628 from dev).
-- Thesis evaluation **A2** (after your labels): flags, false alarms, misses, review time saved. That run is also the presentation demo.
+- Thesis evaluation **A2**: run done and sealed (30 Nov); score after your labels: flags, false alarms, misses, review time saved. That run is also the presentation demo.
 - Figures notebook; report (2,000 words); slides (15 min); individual note.
