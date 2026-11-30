@@ -1,0 +1,20 @@
+# VeriCite app theme (UI round 2): dark, close to T3 Code.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#3b82f6"
+backgroundColor = "#141414"
+secondaryBackgroundColor = "#1f1f1f"
+textColor = "#e8e8e8"
+borderColor = "#2a2a2a"
+font = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif"
+codeFont = "ui-monospace, SFMono-Regular, Menlo, monospace"
+baseRadius = "10px"
+showSidebarBorder = true
+headingFontWeights = 600
+
+[theme.sidebar]
+backgroundColor = "#181818"
+secondaryBackgroundColor = "#222222"

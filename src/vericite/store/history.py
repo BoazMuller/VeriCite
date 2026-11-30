@@ -10,7 +10,8 @@ The database lives at ``history.db`` in ``configs/base.yaml`` (default
 Two tables:
 
 * ``checks``: id, title, created_at, filename, run_id, model, settings (JSON), summary (JSON
-  counts), n_citations, n_flagged, n_needs_review, cost_usd.
+  counts), n_citations, n_flagged, n_needs_review, cost_usd, settled (0/1; settled checks move
+  to the sidebar's collapsed "Settled" list).
 * ``verdicts``: check_id, pos, iid, statement, cite_key, status, coverage, verdict (JSON, incl.
   the evidence passages and samples), trace (JSON), resolution (JSON), details (JSON: bib
   entry, route, fetched document, agent summary, re-search summary).
@@ -58,7 +59,8 @@ CREATE TABLE IF NOT EXISTS checks (
     n_citations INTEGER NOT NULL,
     n_flagged INTEGER NOT NULL,
     n_needs_review INTEGER NOT NULL,
-    cost_usd REAL NOT NULL
+    cost_usd REAL NOT NULL,
+    settled INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS verdicts (
     check_id INTEGER NOT NULL REFERENCES checks(id) ON DELETE CASCADE,
@@ -126,6 +128,9 @@ class HistoryStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as con:
             con.executescript(SCHEMA)
+            cols = {r["name"] for r in con.execute("PRAGMA table_info(checks)")}
+            if "settled" not in cols:  # databases from before UI round 2
+                con.execute("ALTER TABLE checks ADD COLUMN settled INTEGER NOT NULL DEFAULT 0")
 
     @classmethod
     def from_config(cls, cfg: Mapping[str, Any] | None = None) -> HistoryStore:
@@ -188,6 +193,18 @@ class HistoryStore:
         finally:
             con.close()
         return check_id
+
+    def set_settled(self, check_id: int, settled: bool = True) -> bool:
+        """Mark a check as settled (moves it to the sidebar's "Settled" list) or unsettle it."""
+        con = self._connect()
+        try:
+            with con:
+                n = con.execute(
+                    "UPDATE checks SET settled = ? WHERE id = ?", (int(settled), check_id)
+                ).rowcount
+        finally:
+            con.close()
+        return n > 0
 
     def delete_check(self, check_id: int) -> bool:
         con = self._connect()
@@ -280,6 +297,7 @@ def _check_dict(r: sqlite3.Row) -> dict[str, Any]:
     d = dict(r)
     d["settings"] = _loads(d["settings"]) or {}
     d["summary"] = _loads(d["summary"]) or {}
+    d["settled"] = bool(d.get("settled", 0))
     return d
 
 

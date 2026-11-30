@@ -183,7 +183,7 @@ def test_citation_view_marks_used_evidence_and_majority_rationale():
         "verdict": {
             "label": "NOT_ACCURATE",
             "confidence": 0.7,
-            "verbal_confidence": 80.0,
+            "verbal_confidence": 0.8,  # aggregate.verbal_mean is on a 0-1 scale
             "samples": [s("NOT_ACCURATE", ["p2"], "Source  says\n13%.")] * 7
             + [s("ACCURATE", ["p1"], "ok")] * 3,
             "evidence": [{"pid": "p1", "text": "a", "section": None}, {"pid": "p2", "text": "b"}],
@@ -200,12 +200,63 @@ def test_citation_view_marks_used_evidence_and_majority_rationale():
     ]
     assert [t["query"] for t in v["trace"]] == ["q1", "q2"]
     assert v["coverage_label"] == "Abstract only"
+    assert v["verbal_confidence"] == pytest.approx(80.0)  # shown on the prompt's 0-100 scale
 
 
 def test_history_label_and_dates():
     c = {"title": "Thesis", "created_at": "2026-11-16T09:05:00", "n_flagged": 6}
-    assert app_service.history_label(c) == "Thesis · 16 Nov 2026, 09:05 · 6 flagged"
+    assert app_service.history_label(c) == "Thesis\n\n6 flagged"
+    assert app_service.flags_text({"n_flagged": 0, "n_needs_review": 2}) == "2 to review"
+    assert app_service.flags_text({"n_flagged": 1, "n_needs_review": 2}) == (
+        "1 flagged, 2 to review"
+    )
+    assert app_service.flags_text({"n_flagged": 0, "n_needs_review": 0}) == "No flags"
+    assert app_service.format_day("2026-11-16T09:05:00") == "16 November 2026"
     assert app_service.model_label("claude-sonnet-5-5") == "Sonnet"
+
+
+def test_time_ago_uses_whole_units():
+    from datetime import datetime
+
+    now = datetime(2026, 11, 30, 12, 0, 0)
+    ago = app_service.time_ago
+    assert ago("2026-11-30T11:59:30", now) == "now"
+    assert ago("2026-11-30T11:55:00", now) == "5m"
+    assert ago("2026-11-30T09:01:00", now) == "2h"
+    assert ago("2026-11-27T13:00:00", now) == "2d"
+    assert ago("not a date", now) == ""
+
+
+def test_filter_checks_and_statement_parts():
+    checks = [
+        {"title": "Thesis v3", "filename": "main.tex"},
+        {"title": "Planted errors", "filename": "planted_errors.tex"},
+    ]
+    assert app_service.filter_checks(checks, "") == checks
+    assert app_service.filter_checks(checks, "THESIS") == checks[:1]
+    assert app_service.filter_checks(checks, "planted tex") == checks[1:]
+    assert app_service.filter_checks(checks, "nothing") == []
+    assert app_service.statement_parts("A (<|cit|>; <|other_cit|>).") == [
+        ("text", "A ("),
+        ("cit", ""),
+        ("text", "; "),
+        ("other_cit", ""),
+        ("text", ")."),
+    ]
+    assert app_service.error_type_label("not_addressed") == "Not addressed"
+    assert app_service.error_type_label("none") is None
+
+
+def test_research_toggle_changes_run_id_and_config(svc):
+    service, draft, _ = svc
+    service.cfg["research"] = {**service.cfg.get("research", {}), "enabled": True}
+    on = service.run_id(draft, "haiku", True)
+    assert service.run_id(draft, "haiku", None) == on
+    assert service.run_id(draft, "haiku", False) == f"{on}-noloop"
+    assert service._cfg_for(None) is service.cfg
+    assert service._cfg_for(not service.research_default)["research"]["enabled"] is (
+        not service.research_default
+    )
 
 
 def test_graph_cli_save_history(tmp_path, monkeypatch, capsys):

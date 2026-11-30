@@ -1,10 +1,11 @@
-"""VeriCite Streamlit app, round 1 (plan §9, D19, D20, D23).
+"""VeriCite Streamlit app, round 2 (plan §9, D19, D20, D23).
 
     uv run streamlit run app/Home.py
 
-Sidebar: "New check" and the local history. Main area: a new check (upload, free dry run with
-the cost estimate, then the paid check once the run_id is approved in the user's own
-terminal) or a stored check's results (opened from SQLite with no API call).
+Sidebar (T3 Code-like): search and new-check icons, the open checks (settle one to move it to
+the collapsed "Settled" list), delete-all and the privacy note. Main area: a new check (upload,
+a free quote with the cost estimate, then the paid check once the run_id is approved in the
+user's own terminal) or a stored check's results (opened from SQLite with no API call).
 """
 
 import sys
@@ -15,6 +16,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # for `components`
 
 import components  # noqa: E402
+import style  # noqa: E402
 
 from vericite import graph  # noqa: E402
 from vericite.app_service import AppService  # noqa: E402
@@ -27,7 +29,8 @@ def live_deps() -> graph.LiveDeps:
     return graph.LiveDeps.from_config(load_config())
 
 
-st.set_page_config(page_title="VeriCite", layout="wide")
+st.set_page_config(page_title="VeriCite", page_icon=":material/fact_check:", layout="wide")
+st.html(style.CSS)
 st.session_state.setdefault("view", "new")
 st.session_state.setdefault("check_id", None)
 svc = AppService(load_config(), deps_factory=live_deps)

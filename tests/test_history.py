@@ -152,3 +152,23 @@ def test_import_jsonl_and_cli(tmp_path, store, capsys):
     assert len(store.list_checks()) == 1
     assert history.main(["--db", db, "delete-all", "--yes"]) == 0
     assert store.list_checks() == []
+
+
+def test_settled_flag_and_migration_of_old_databases(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)  # a round-1 database without the settled column
+    con.executescript(
+        "CREATE TABLE checks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, filename TEXT, run_id TEXT, model TEXT, settings TEXT NOT "
+        "NULL, summary TEXT NOT NULL, n_citations INTEGER NOT NULL, n_flagged INTEGER NOT NULL, "
+        "n_needs_review INTEGER NOT NULL, cost_usd REAL NOT NULL);"
+    )
+    con.close()
+    store = HistoryStore(path)
+    cid = store.save_check(title="T", rows=ROWS, settings=SETTINGS)
+    assert store.get_check(cid)["settled"] is False
+    assert store.set_settled(cid) and store.get_check(cid)["settled"] is True
+    assert store.set_settled(cid, False) and store.list_checks()[0]["settled"] is False
+    assert not store.set_settled(999)

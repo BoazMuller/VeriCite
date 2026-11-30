@@ -21,7 +21,7 @@ MA439 (LSE) summative project. Full design: [docs/VeriCite_project_plan.md](docs
 | Dev analysis: A1 error types, abstention τ, paired comparisons, NLI sanity check; [results/dev_summary.md](results/dev_summary.md) | done (session 4); τ = 0.9 set in `configs/base.yaml` |
 | Evidence-check agent + re-search loop (LangGraph: `research/`, `graph.py`); E5 runner (`e5`) | built (session 5); E5 on dev awaits approval of `e5-dev-haiku-loopon` |
 | Live pipeline: reference resolution (code + Haiku agent fallback), fetch chain (Unpaywall → PMC XML → arXiv → OA link → abstract) with coverage tags, full LangGraph pipeline + CLI (`python -m vericite.graph`); demo with planted errors ([data/demo/README.md](data/demo/README.md)) | built (session 6); free dry runs on the demo and thesis next, then approval of `live-planted_errors-haiku` |
-| Streamlit app round 1 (plain, D23): upload (.tex + .bib or Overleaf .zip) → free dry run with estimate → approval check → paid check with progress → results; local SQLite history (`store/history.py`) | built (session 7) |
+| Streamlit app (D23): round 1 plain (upload .tex + .bib or Overleaf .zip → free quote → approval check → paid check → results; SQLite history), round 2 polish (T3 Code-like dark theme, settle/search in the sidebar, tiles, flag cards, visual quote) | round 1 built (session 7), round 2 built |
 | Streamlit app round 2 (polish) | to do |
 | Test runs (`--final`), thesis evaluation (A2), manual error coding, figures | to do |
 
@@ -99,15 +99,16 @@ uv run python -m vericite.graph data/demo/planted_errors.tex data/demo/planted_e
 - Output is counts only by default; `--details` adds a per-key table (still no draft text). `--out results.jsonl` writes per-citation records (statements, resolutions, verdicts), only when asked.
 - Unpaywall needs `UNPAYWALL_EMAIL` in `.env` (sent only as Unpaywall's `email` parameter); without it the chain starts at PMC. HTTP responses and fetched open-access texts are cached under `~/.vericite/cache/` (local, never redistributed), so a re-run repeats no request.
 
-## The app (Streamlit, round 1)
+## The app (Streamlit)
 ```
 uv run streamlit run app/Home.py      # opens http://localhost:8501
 ```
-1. **New check**: upload a `.tex` and a `.bib`, or a zipped Overleaf project (pick the main `.tex` and the `.bib`; `\input` files are followed). Give a title and pick the model (Haiku default, or Sonnet).
-2. **Dry run (free)** runs extraction, resolution, fetching and retrieval and shows the citations, resolution routes, coverage split and the cost estimate with the run_id (`live-<tex name>-<model>-<6 hex of the upload>`, so a changed draft needs a new approval).
-3. If the run_id is not approved, the app shows the command to run **in your own terminal** (`uv run vericite approve <run_id> --max-usd <worst>`) and a **Check again** button. The app never approves anything.
-4. **Check citations** runs the paid steps with live progress and saves the result to the history. Results: summary metrics, flagged citations first (Not accurate, then Needs review) with evidence, bib entry vs resolved paper and search trace, then **Show all citations**.
-- The sidebar lists past checks (newest first); opening one reads SQLite only (no API call). Delete a check from its page, or everything via **Delete all history**.
+Round 2 look (D23): a dark theme close to T3 Code (`.streamlit/config.toml`), CSS and HTML builders in `app/style.py`, layout in `app/components.py`.
+1. **New check** (pencil icon in the sidebar): upload a `.tex` and a `.bib`, or a zipped Overleaf project (pick the main `.tex` and the `.bib`; `\input` files are followed). Give a title, pick the model (Haiku default, or Sonnet) and switch the re-search loop on or off (on by default, as in `configs/base.yaml`; off adds `-noloop` to the run_id).
+2. **Quote (Free)** runs the free steps (extraction, resolution, fetching, retrieval) and shows tiles (citations, cited works, model, re-search loop), what the tool can read (full text / abstract only / pending lookup / nothing found), the cost range (expected vs maximum, plus this month's spend against the cap) and the paid steps as cards. **Show details** has the run_id (`live-<tex name>-<model>-<6 hex of the upload>`, so a changed draft needs a new approval), how the works were matched and the per-work table.
+3. If the run_id is not approved, the app shows the command to run **in your own terminal** and a **Check again** button. The app never approves anything.
+4. **Check citations** runs the paid steps with a progress bar and saves the result to the history. Results: the date, tiles (flagged, needs review, irrelevant, accurate, cost), then one card per flagged citation: the verdict and error type, your text with the citation highlighted, the finding, and agreement (votes), verbal confidence, source coverage and how the reference was matched. Evidence, the .bib entry vs the matched paper and the search trace open on click. **Show all** lists the other citations.
+- Sidebar: open checks with how long ago they ran (`5m`, `3h`, `2d`) and their flags; hover a row to **Settle** it, which moves it to the collapsed **Settled** list at the bottom (unsettle from there or from the check's page). The search icon filters by title or file name. **Delete all history** and the **Privacy** note sit at the bottom; a single check is deleted from the `⋯` menu on its page. Opening a check reads SQLite only (no API call).
 - History lives in `~/.vericite/history.db` (`history.db` in `configs/base.yaml`; `VERICITE_HISTORY_DB` overrides). Uploaded files are written to a temporary folder for the run and deleted afterwards; only the citing sentences and the results are stored.
 
 Saving a command-line check into the history (it then opens in the app):

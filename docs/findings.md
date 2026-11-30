@@ -76,11 +76,12 @@ A running record of **what we found, what we decided and why**, with a pointer t
 | S5 | Evidence-check agent + loop, E5 runner | 206 tests; prompt read | – | `8069fa3` |
 | E5 | **E5** on dev (loop on vs off) | results read; loop enabled by default | $0.49 | `11c92dd` |
 | S6 | Live pipeline: resolution (code + agent), fetch chain, full graph, demo file with answer key | 259 tests; 2 test fixes for loop-on default; real dry runs on demo + thesis | – | `02fd720` |
-| S7 | UI round 1: SQLite history, app service, plain Streamlit app (upload/zip → dry run → approval → check → results; history open/delete), `--save-history` / import | 275 tests (+16) incl. AppTest smoke tests; app launches headless | – | (this commit) |
+| S7 | UI round 1: SQLite history, app service, plain Streamlit app (upload/zip → dry run → approval → check → results; history open/delete), `--save-history` / import | 275 tests (+16) incl. AppTest smoke tests; app launches headless | – | `26504f7` |
+| UI 2 | UI round 2 per your notes: T3 Code-like dark theme; sidebar with search/new-check icons, time-ago rows, hover **Settle** → collapsed **Settled** list, delete-all and privacy at the bottom; result tiles + flag cards (your text, finding, agreement dots, confidence bar, source, match); **Quote (Free)** with coverage bar, cost range + month budget, paid-step cards, re-search toggle; details on click. Fixed: verbal confidence was shown on a 0–1 scale (now 0–100) | 281 tests; headless-browser screenshots of sidebar, results and a real free quote on the demo | – | (this commit) |
 
 ## 5. Still to come
 - Live pipeline (session 6) → smoke test on `data/demo/planted_errors` (score against its answer key).
-- Plain UI built (session 7): try it on the demo once `live-planted_errors-haiku` has run (`--save-history`), then the thesis → UI polish (round 2). Round 2 adds: verdict chips and coverage badges, the §9.1 layout, rename in history, Re-run and version comparison, CSV/Markdown export, a designed empty state and privacy notice, a collapsed settings panel (N, τ, re-search on/off), and the optional "keep a copy of my draft" setting (off by default).
+- Plain UI built (session 7): try it on the demo once `live-planted_errors-haiku` has run (`--save-history`), then the thesis. UI round 2 (look and layout) done; still open from the round-2 list: rename in history, re-run and version comparison, CSV/Markdown export, the optional "keep a copy of my draft" setting (off by default).
 - Freeze the configuration → **test runs** (E1–E5, A1 on test).
 - Thesis evaluation **A2** (after your labels): flags, false alarms, misses, review time saved. That run is also the presentation demo.
 - Figures notebook; report (2,000 words); slides (15 min); individual note.

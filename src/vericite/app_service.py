@@ -65,11 +65,9 @@ STAGE_LABELS = {
 }
 FLAGGED = ("NOT_ACCURATE", aggregate.NEEDS_REVIEW)
 PRIVACY_NOTE = (
-    "Privacy: only the citing sentences (with one sentence of context on each side) and the "
-    "evidence passages from the cited papers are sent to the Anthropic API, never the whole "
-    "draft. Reference titles, authors and DOIs are looked up on scholarly APIs (OpenAlex, "
-    "Crossref, Semantic Scholar, Unpaywall). History is stored locally (SQLite on this "
-    "computer); uploaded files are not kept."
+    "Only the citing sentences (with one sentence of context) and evidence passages from the "
+    "cited papers go to the Anthropic API, never the whole draft. References are looked up on "
+    "scholarly APIs. History stays on this computer; uploaded files are deleted after the check."
 )
 MAX_ZIP_MEMBER_BYTES = 20 * 1024 * 1024
 
@@ -268,18 +266,32 @@ class AppService:
     def model_name(self, model_key: str) -> str:
         return self.models.get(model_key, model_key)
 
-    def run_id(self, draft: Draft, model_key: str) -> str:
-        """``live-<tex name>-<model>-<6 hex of the upload>``: a changed draft gets a new run_id
-        (and needs a new approval); the same draft keeps it (and its cache)."""
-        base = graph.default_run_id(draft.filename, self.cfg, self.model_name(model_key))
-        return f"{base}-{draft.digest[:6]}"
+    @property
+    def research_default(self) -> bool:
+        return bool((self.cfg.get("research", {}) or {}).get("enabled", False))
 
-    def _run(self, draft: Draft, model_key: str, execute: bool, progress) -> graph.LiveRun:
+    def _cfg_for(self, research: bool | None) -> dict[str, Any]:
+        if research is None or research == self.research_default:
+            return self.cfg
+        research_cfg = {**(self.cfg.get("research", {}) or {}), "enabled": research}
+        return {**self.cfg, "research": research_cfg}
+
+    def run_id(self, draft: Draft, model_key: str, research: bool | None = None) -> str:
+        """``live-<tex name>-<model>-<6 hex of the upload>[-noloop]``: a changed draft gets a new
+        run_id (and needs a new approval); the same draft keeps it (and its cache). Turning off
+        the re-search loop that the config switches on adds ``-noloop``."""
+        base = graph.default_run_id(draft.filename, self.cfg, self.model_name(model_key))
+        noloop = self.research_default and research is False
+        return f"{base}-{draft.digest[:6]}" + ("-noloop" if noloop else "")
+
+    def _run(
+        self, draft: Draft, model_key: str, execute: bool, progress, research: bool | None = None
+    ) -> graph.LiveRun:
         return graph.run_pipeline(
             draft.tex,
             draft.bib,
-            self.run_id(draft, model_key),
-            cfg=self.cfg,
+            self.run_id(draft, model_key, research),
+            cfg=self._cfg_for(research),
             deps=self._deps_factory(),
             execute=execute,
             model=self.model_name(model_key),
@@ -287,10 +299,16 @@ class AppService:
         )
 
     def dry_run(
-        self, draft: Draft, model_key: str = "haiku", progress: graph.Progress | None = None
+        self,
+        draft: Draft,
+        model_key: str = "haiku",
+        progress: graph.Progress | None = None,
+        *,
+        research: bool | None = None,
     ) -> graph.LiveRun:
-        """Free steps only (no paid call) and the cost estimate."""
-        return self._run(draft, model_key, False, progress)
+        """Free steps only (no paid call) and the cost estimate (the app calls this a quote).
+        ``research`` overrides the re-search loop setting of the config."""
+        return self._run(draft, model_key, False, progress, research)
 
     def approval(self, run: graph.LiveRun) -> Approval:
         return approval_status(self.guard, run.run_id, run.estimate or {})
@@ -302,10 +320,11 @@ class AppService:
         *,
         title: str | None = None,
         progress: graph.Progress | None = None,
+        research: bool | None = None,
     ) -> tuple[graph.LiveRun, int]:
         """Paid steps through the spend guard (raises ``SpendNotApproved`` /
         ``BudgetExceeded``), then save to history. Returns the run and the check id."""
-        run = self._run(draft, model_key, True, progress)
+        run = self._run(draft, model_key, True, progress, research)
         check_id = save_run(
             self.store, run, title=title or Path(draft.filename).stem, filename=draft.filename
         )
@@ -325,8 +344,82 @@ def format_date(iso: str) -> str:
     return f"{d.day} {d:%b %Y, %H:%M}"
 
 
+def format_day(iso: str) -> str:
+    """``29 November 2026``: the date shown under a check's title."""
+    try:
+        d = datetime.fromisoformat(iso)
+    except ValueError:
+        return iso
+    return f"{d.day} {d:%B %Y}"
+
+
+def time_ago(iso: str, now: datetime | None = None) -> str:
+    """Whole units since ``iso``, like the T3 sidebar: ``now``, ``5m``, ``3h``, ``2d``."""
+    try:
+        then = datetime.fromisoformat(iso)
+    except ValueError:
+        return ""
+    now = now or datetime.now(then.tzinfo)
+    seconds = max(0, int((now - then).total_seconds()))
+    if seconds < 60:
+        return "now"
+    if seconds < 3600:
+        return f"{seconds // 60}m"
+    if seconds < 86400:
+        return f"{seconds // 3600}h"
+    return f"{seconds // 86400}d"
+
+
+def flags_text(check: Mapping[str, Any]) -> str:
+    """The line under a check's title in the sidebar."""
+    flagged, review = int(check.get("n_flagged", 0)), int(check.get("n_needs_review", 0))
+    if not flagged and not review:
+        return "No flags"
+    parts = [f"{flagged} flagged"] if flagged else []
+    if review:
+        parts.append(f"{review} to review")
+    return ", ".join(parts)
+
+
 def history_label(check: Mapping[str, Any]) -> str:
-    return f"{check['title']} · {format_date(check['created_at'])} · {check['n_flagged']} flagged"
+    """Sidebar button label: title on the first line, flags on the second."""
+    return f"{check['title']}\n\n{flags_text(check)}"
+
+
+def filter_checks(checks: list[Mapping[str, Any]], query: str) -> list[Mapping[str, Any]]:
+    """Checks whose title or file name contains every word of ``query`` (case-insensitive)."""
+    words = query.lower().split()
+    if not words:
+        return list(checks)
+    return [
+        c
+        for c in checks
+        if all(w in f"{c.get('title', '')} {c.get('filename') or ''}".lower() for w in words)
+    ]
+
+
+def error_type_label(error_type: str | None) -> str | None:
+    if not error_type or error_type == "none":
+        return None
+    return error_type.replace("_", " ").capitalize()
+
+
+_MARKER = re.compile(r"<\|(cit|multi_cit|other_cit)\|>")
+
+
+def statement_parts(statement: str) -> list[tuple[str, str]]:
+    """Split a statement at its citation markers: ``[("text", ...), ("cit", ""), ...]``, where
+    the kind is ``text``, ``cit`` (the checked citation), ``multi_cit`` or ``other_cit``."""
+    parts: list[tuple[str, str]] = []
+    pos = 0
+    for m in _MARKER.finditer(statement or ""):
+        if m.start() > pos:
+            parts.append(("text", statement[pos : m.start()]))
+        parts.append((m.group(1), ""))
+        pos = m.end()
+    if pos < len(statement or ""):
+        parts.append(("text", statement[pos:]))
+    return parts
 
 
 def model_label(model: str | None) -> str:
@@ -408,7 +501,9 @@ def citation_view(row: Mapping[str, Any]) -> dict[str, Any]:
         "label_text": LABEL_TEXT.get(label, "no verdict") if label else "no verdict",
         "votes": f"{len(agreeing)}/{len(samples)}" if samples else "–",
         "vote_share": conf,
-        "verbal_confidence": float(v.get("verbal_confidence") or 0.0) if samples else None,
+        "verbal_confidence": (  # stored as a 0-1 mean; shown on the prompt's 0-100 scale
+            100 * float(v.get("verbal_confidence") or 0.0) if samples else None
+        ),
         "coverage": coverage,
         "coverage_label": COVERAGE_LABELS.get(coverage, coverage),
         "statement": row.get("statement", ""),
