@@ -197,7 +197,7 @@ def _draft_row(book: DraftBook, d: DraftEntry) -> None:
         )
         html(f'<div class="vc-ago">{ui.esc(time_ago(d.created_at))}</div>')
         st.button(
-            ":material/close: Discard draft",
+            ":material/close: Discard",
             key=f"discard-{d.id}",
             type="tertiary",
             on_click=discard_draft,
@@ -347,7 +347,7 @@ def new_check(svc: AppService, book: DraftBook) -> None:
             )
             if entry is not None:
                 st.button(
-                    ":material/close: Discard draft",
+                    ":material/close: Discard",
                     key="discard-current",
                     type="tertiary",
                     on_click=discard_draft,

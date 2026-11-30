@@ -100,7 +100,7 @@ def test_drafts_show_in_the_sidebar_reopen_and_discard(db):
     assert not at.exception
     row = at.button(key="opendraft-d1")
     assert row.label == "My draft\n\nDraft"
-    assert at.button(key="discard-d1").label.endswith("Discard draft")
+    assert at.button(key="discard-d1").label.endswith("Discard")
 
     at = row.click().run()  # reopen: stored files as chips, settings restored
     assert at.title[0].value == "New verification"
