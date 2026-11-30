@@ -9,6 +9,7 @@ from streamlit.testing.v1 import AppTest
 from test_history import ROWS, SETTINGS
 
 from vericite import graph
+from vericite.app_service import Upload, new_draft, shared_drafts
 from vericite.store.history import HistoryStore
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "Home.py")
@@ -27,19 +28,22 @@ def db(tmp_path, monkeypatch):
         raise AssertionError("opening the app must not build the live dependencies")
 
     monkeypatch.setattr(graph.LiveDeps, "from_config", classmethod(no_models))
+    for d in shared_drafts().list():
+        shared_drafts().discard(d.id)
     return HistoryStore(path)
 
 
 def test_empty_state(db):
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
-    assert "No checks yet." in html_text(at)
-    assert at.title[0].value == "New check"
+    assert "No verifications yet." in html_text(at)
+    assert "vc-logo" in html_text(at)
+    assert at.title[0].value == "New verification"
     assert at.button(key="dry-run").label == "Quote (Free)"
     assert at.button(key="dry-run").disabled  # nothing uploaded yet
     assert [s.label for s in at.selectbox] == ["Model"]
     assert at.selectbox[0].value == "haiku"
-    assert at.toggle(key="research").label == "Re-search loop"
+    assert at.toggle[0].label == "Re-search loop"
 
 
 def test_open_settle_and_delete_a_stored_check(db):
@@ -72,7 +76,7 @@ def test_open_settle_and_delete_a_stored_check(db):
     at = at.button(key=f"delete-{cid}").click().run()
     assert not at.exception
     assert db.list_checks() == []
-    assert at.title[0].value == "New check"
+    assert at.title[0].value == "New verification"
 
 
 def test_search_filters_the_sidebar(db):
@@ -83,3 +87,26 @@ def test_search_filters_the_sidebar(db):
     at = at.text_input(key="search").input("thesis").run()
     labels = [b.label for b in at.button if b.key and b.key.startswith("open-")]
     assert len(labels) == 1 and labels[0].startswith("Thesis v3")
+
+
+def test_drafts_show_in_the_sidebar_reopen_and_discard(db):
+    book = shared_drafts()
+    upload = Upload(
+        "files", "paper.tex", "refs.bib", (b"Text \\cite{a}.", b"@article{a, title={A}}")
+    )
+    book.save(new_draft("d1", upload=upload, title="My draft"))
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert not at.exception
+    row = at.button(key="opendraft-d1")
+    assert row.label == "My draft\n\nDraft"
+    assert at.button(key="discard-d1").label.endswith("Discard draft")
+
+    at = row.click().run()  # reopen: stored files as chips, settings restored
+    assert at.title[0].value == "New verification"
+    assert "paper.tex" in html_text(at) and "refs.bib" in html_text(at)
+    assert at.text_input(key="title-d1").value == "My draft"
+    assert not at.button(key="dry-run").disabled
+
+    at = at.button(key="discard-current").click().run()
+    assert book.list() == []
+    assert "opendraft-d1" not in [b.key for b in at.button]

@@ -2,10 +2,12 @@
 
     uv run streamlit run app/Home.py
 
-Sidebar (T3 Code-like): search and new-check icons, the open checks (settle one to move it to
-the collapsed "Settled" list), delete-all and the privacy note. Main area: a new check (upload,
-a free quote with the cost estimate, then the paid check once the run_id is approved in the
-user's own terminal) or a stored check's results (opened from SQLite with no API call).
+Sidebar (T3 Code-like): the logo, search and new-verification icons, drafts (unfinished
+verifications and unconfirmed quotes, kept in memory while the app runs), the open checks
+(settle one to move it to the collapsed "Settled" list), delete-all and the privacy note.
+Main area: a new verification (upload, a free quote with the cost estimate, then the paid
+check once the run_id is approved in the user's own terminal) or a stored check's results
+(opened from SQLite with no API call).
 """
 
 import sys
@@ -19,7 +21,7 @@ import components  # noqa: E402
 import style  # noqa: E402
 
 from vericite import graph  # noqa: E402
-from vericite.app_service import AppService  # noqa: E402
+from vericite.app_service import AppService, DraftBook, shared_drafts  # noqa: E402
 from vericite.verify.budget import load_config  # noqa: E402
 
 
@@ -33,12 +35,15 @@ st.set_page_config(page_title="VeriCite", page_icon=":material/fact_check:", lay
 st.html(style.CSS)
 st.session_state.setdefault("view", "new")
 st.session_state.setdefault("check_id", None)
+st.session_state.setdefault("draft_id", DraftBook.new_id())
 svc = AppService(load_config(), deps_factory=live_deps)
+book = shared_drafts()  # unfinished verifications of this app process
 
-with st.sidebar:
-    components.sidebar(svc)
-
+# Main area first, so a draft created or renamed in this run already shows in the sidebar.
 if st.session_state["view"] == "check" and st.session_state["check_id"] is not None:
     components.result(svc, st.session_state["check_id"])
 else:
-    components.new_check(svc)
+    components.new_check(svc, book)
+
+with st.sidebar:
+    components.sidebar(svc, book)

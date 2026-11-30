@@ -7,7 +7,9 @@ instead of long lines of text. Everything that reaches HTML is escaped here.
 
 from __future__ import annotations
 
+import base64
 import html
+from pathlib import Path
 
 COLORS = {
     "red": "#f87171",
@@ -34,7 +36,16 @@ h1 { font-size: 1.75rem !important; font-weight: 600 !important; letter-spacing:
 
 /* ---------- sidebar ---------- */
 section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4rem; }
-.vc-brand { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; padding-left: 4px; }
+/*LOGO_FONT*/
+.vc-logo { font-family: "VeriCite LM", "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, serif; font-size: 1.6rem; line-height: 1; padding-left: 4px; letter-spacing: 0.01em; }
+.vc-logo .c { display: inline-block; transform: translateY(0.14em); margin: 0 -0.02em 0 -0.05em; }
+.vc-divider { border-top: 1px solid var(--vc-line); margin: 0.45rem 0.4rem; }
+[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button { background: rgba(251, 191, 36, 0.055) !important; border-color: rgba(251, 191, 36, 0.10) !important; }
+[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button:hover { background: rgba(251, 191, 36, 0.10) !important; }
+[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button [data-testid="stIconMaterial"] { color: var(--vc-amber); align-self: flex-start; margin-top: 0.1rem; }
+.vc-files { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vc-file { border: 1px solid var(--vc-line); background: var(--vc-faint); border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.88rem; }
+.vc-file i { font-style: normal; color: var(--vc-muted); font-size: 0.78rem; margin-left: 0.35rem; }
 .st-key-sb-top { gap: 0.25rem; }
 .st-key-sb-top button { color: var(--vc-muted); }
 .st-key-sb-top button p { font-size: 1.15rem; }
@@ -64,18 +75,18 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
   position: absolute; top: 0.55rem; right: 0.8rem; width: auto !important; pointer-events: none;
 }
 .vc-ago { font-size: 0.75rem; color: var(--vc-muted); }
-[class*="st-key-row-"] [class*="st-key-settle-"] {
+[class*="st-key-row-"] :is([class*="st-key-settle-"], [class*="st-key-discard-"]) {
   position: absolute; right: 0.35rem; bottom: 0.3rem; width: auto !important;
   opacity: 0; transition: opacity 0.12s; z-index: 2;
 }
-[class*="st-key-row-"]:hover [class*="st-key-settle-"] { opacity: 1; }
+[class*="st-key-row-"]:hover :is([class*="st-key-settle-"], [class*="st-key-discard-"]) { opacity: 1; }
 [class*="st-key-row-"]:hover [data-testid="stElementContainer"]:has(.vc-ago) { opacity: 0; }
-[class*="st-key-row-"] [class*="st-key-settle-"] button {
+[class*="st-key-row-"] :is([class*="st-key-settle-"], [class*="st-key-discard-"]) button {
   padding: 0.1rem 0.45rem !important; border-radius: 6px !important;
   background: rgba(30, 30, 30, 0.9) !important;
 }
-[class*="st-key-row-"] [class*="st-key-settle-"] button p { font-size: 0.75rem; color: var(--vc-muted); }
-[class*="st-key-row-"] [class*="st-key-settle-"] button:hover p { color: inherit; }
+[class*="st-key-row-"] :is([class*="st-key-settle-"], [class*="st-key-discard-"]) button p { font-size: 0.75rem; color: var(--vc-muted); }
+[class*="st-key-row-"] :is([class*="st-key-settle-"], [class*="st-key-discard-"]) button:hover p { color: inherit; }
 
 [data-testid="stSidebarUserContent"] { padding-bottom: 1rem !important; }
 [data-testid="stSidebarUserContent"] > div { min-height: calc(100vh - 4.4rem); display: flex; flex-direction: column; }
@@ -165,6 +176,19 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
 .vc-note { color: var(--vc-muted); font-size: 0.85rem; }
 </style>
 """
+
+
+# The logo font: Latin Modern Roman (GUST Font License), subset to the letters of "VeriCite".
+_FONT = base64.b64encode(
+    (Path(__file__).parent / "assets" / "latin-modern-logo.woff2").read_bytes()
+).decode()
+CSS = CSS.replace(
+    "/*LOGO_FONT*/",
+    "@font-face { font-family: 'VeriCite LM'; "
+    f"src: url(data:font/woff2;base64,{_FONT}) format('woff2'); }}",
+)
+# TeX-style logo: the C dropped below the baseline and kerned in, like the E in TeX.
+LOGO = '<div class="vc-logo">Veri<span class="c">C</span>ite</div>'
 
 
 def esc(text: object) -> str:

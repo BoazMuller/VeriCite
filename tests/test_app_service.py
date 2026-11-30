@@ -280,3 +280,30 @@ def test_expired_check_uses_timezone_aware_now(tmp_path):
     guard = SpendGuard(tmp_path, 50.0, {})
     guard.grant("r", 1.0, hours=timedelta(minutes=30).total_seconds() / 3600)
     assert approval_status(guard, "r", {"worst": 0.1, "n_to_call_worst": 1}).state == "approved"
+
+
+def test_upload_and_drafts(tmp_path):
+    from vericite.app_service import DraftBook, Upload, new_draft
+
+    up = Upload("files", "paper.tex", "refs.bib", (b"tex", b"bib"))
+    assert up.filename == "paper.tex" and up.files_label == [("paper.tex", 3), ("refs.bib", 3)]
+    draft = up.make(root=tmp_path)
+    assert draft.tex.read_bytes() == b"tex" and draft.bib.read_bytes() == b"bib"
+    draft.cleanup()
+    assert not draft.workdir.exists()
+
+    book = DraftBook()
+    d = book.save(new_draft("a", upload=up, model_key="haiku", research=True))
+    assert d.display_title == "paper" and d.status_text == "Draft" and not d.has_quote
+
+    class FakeRun:
+        estimate = {"worst": 0.297}
+
+    d.run, d.quote_signature = FakeRun(), d.signature()
+    assert d.has_quote and d.status_text == "Quote ready, max $0.30"
+    d.model_key = "sonnet"  # settings changed after the quote
+    assert not d.has_quote and d.status_text == "Draft"
+    book.save(new_draft("b", title="Newer"))
+    assert [x.id for x in book.list()][0] in {"a", "b"} and len(book.list()) == 2
+    assert book.discard("a") and not book.discard("a") and book.get("a") is None
+    assert new_draft("c").display_title == "Untitled verification"

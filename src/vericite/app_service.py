@@ -20,6 +20,8 @@ import hashlib
 import re
 import shutil
 import tempfile
+import threading
+import uuid
 import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -165,6 +167,126 @@ def draft_from_zip(data: bytes, main_tex: str, bib_name: str, root: Path | None 
     tex = workdir.joinpath(*PurePosixPath(main_tex).parts)
     bib = workdir.joinpath(*PurePosixPath(bib_name).parts)
     return Draft(workdir, tex, bib, PurePosixPath(main_tex).name, _digest(data, main_tex.encode()))
+
+
+@dataclass(frozen=True)
+class Upload:
+    """The uploaded bytes of one draft (kept in memory only, never written to history), so an
+    unfinished verification can be reopened after leaving the page."""
+
+    kind: Literal["files", "zip"]
+    tex_name: str  # the main .tex (inside the zip for kind "zip")
+    bib_name: str
+    data: tuple[bytes, ...]  # (tex, bib) for "files", (zip,) for "zip"
+
+    @property
+    def filename(self) -> str:
+        return PurePosixPath(self.tex_name).name
+
+    @property
+    def files_label(self) -> list[tuple[str, int]]:
+        """``[(name, size in bytes)]`` for the file chips."""
+        if self.kind == "files":
+            return [(self.tex_name, len(self.data[0])), (self.bib_name, len(self.data[1]))]
+        return [(f"{self.filename} + {PurePosixPath(self.bib_name).name} (zip)", len(self.data[0]))]
+
+    @property
+    def signature(self) -> str:
+        if self.kind == "files":
+            return hashlib.sha256(self.data[0] + b"\0" + self.data[1]).hexdigest()
+        return hashlib.sha256(
+            self.data[0] + self.tex_name.encode() + self.bib_name.encode()
+        ).hexdigest()
+
+    def make(self, root: Path | None = None) -> Draft:
+        """Write the files to a fresh temporary folder (the caller cleans it up)."""
+        if self.kind == "files":
+            return draft_from_files(self.tex_name, self.data[0], self.bib_name, self.data[1], root)
+        return draft_from_zip(self.data[0], self.tex_name, self.bib_name, root)
+
+
+@dataclass
+class DraftEntry:
+    """An unfinished verification: uploaded files and settings, and the quote once it has run.
+    Shown at the top of the sidebar until it is checked or discarded."""
+
+    id: str
+    created_at: str
+    upload: Upload | None = None
+    title: str = ""
+    model_key: str = "haiku"
+    research: bool | None = None
+    run: Any = None  # graph.LiveRun of the quote (dry run)
+    quote_signature: str | None = None
+
+    @property
+    def display_title(self) -> str:
+        if self.title.strip():
+            return self.title.strip()
+        if self.upload is not None:
+            return PurePosixPath(self.upload.filename).stem
+        return "Untitled verification"
+
+    def signature(self) -> str | None:
+        if self.upload is None:
+            return None
+        return f"{self.upload.signature}:{self.model_key}:{self.research}"
+
+    @property
+    def has_quote(self) -> bool:
+        return self.run is not None and self.quote_signature == self.signature()
+
+    @property
+    def status_text(self) -> str:
+        if self.has_quote:
+            worst = float((self.run.estimate or {}).get("worst", 0.0))
+            return f"Quote ready, max ${worst:.2f}"
+        return "Draft"
+
+
+class DraftBook:
+    """Drafts of the running app (in memory, shared across reruns and page reloads; gone when
+    the app stops). Uploaded files stay in memory only, in line with D20."""
+
+    def __init__(self) -> None:
+        self._drafts: dict[str, DraftEntry] = {}
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def new_id() -> str:
+        return uuid.uuid4().hex[:10]
+
+    def get(self, draft_id: str | None) -> DraftEntry | None:
+        with self._lock:
+            return self._drafts.get(draft_id) if draft_id else None
+
+    def save(self, entry: DraftEntry) -> DraftEntry:
+        with self._lock:
+            self._drafts[entry.id] = entry
+        return entry
+
+    def discard(self, draft_id: str) -> bool:
+        with self._lock:
+            return self._drafts.pop(draft_id, None) is not None
+
+    def list(self) -> list[DraftEntry]:
+        """Newest first."""
+        with self._lock:
+            return sorted(self._drafts.values(), key=lambda d: d.created_at, reverse=True)
+
+
+_SHARED_DRAFTS = DraftBook()
+
+
+def shared_drafts() -> DraftBook:
+    """The drafts of this app process (module-level, so they survive reruns and reloads)."""
+    return _SHARED_DRAFTS
+
+
+def new_draft(draft_id: str, **fields: Any) -> DraftEntry:
+    return DraftEntry(
+        id=draft_id, created_at=datetime.now().isoformat(timespec="seconds"), **fields
+    )
 
 
 # --------------------------------------------------------------------------------------------
