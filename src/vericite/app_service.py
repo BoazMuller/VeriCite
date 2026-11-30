@@ -11,6 +11,9 @@ which is unit-tested without Streamlit:
 * :meth:`AppService.approval`: whether the run_id is approved for the worst case. The app
   shows the approve command for the user's own terminal; it never approves anything itself;
 * :meth:`AppService.execute`: the paid steps through the spend guard, then saved to history;
+* bring your own PDF (plan §14): :func:`missing_sources` lists the cited works without a full
+  text after a quote; the user's PDFs (:class:`UserPdf`, in the draft's memory only) go into
+  the next quote and the check, and change the run_id;
 * view helpers that turn stored rows into what the result view shows.
 """
 
@@ -31,6 +34,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from vericite import graph
+from vericite.fetch.user_pdf import PdfMatch, check_match, hashes_signature, pdf_hash
+from vericite.latex.bib import last_name
+from vericite.schemas import BibRef
 from vericite.store.history import HistoryStore, save_run
 from vericite.verify import aggregate
 from vericite.verify.budget import SpendGuard, load_config
@@ -47,6 +53,7 @@ COVERAGE_LABELS = {
     "abstract_only": "Abstract only",
     "unverifiable": "Unverifiable",
     "pending": "Pending (needs the resolution agent)",
+    "user_pdf": "Full text (your PDF)",
 }
 ROUTE_LABELS = {
     "doi": "DOI",
@@ -205,6 +212,20 @@ class Upload:
         return draft_from_zip(self.data[0], self.tex_name, self.bib_name, root)
 
 
+@dataclass(frozen=True)
+class UserPdf:
+    """A PDF the user uploaded for one reference (memory only, D20), with its match check."""
+
+    name: str
+    data: bytes
+    match: PdfMatch
+    sha256: str = ""
+
+    @classmethod
+    def make(cls, name: str, data: bytes, bib: BibRef | None) -> UserPdf:
+        return cls(name, data, check_match(data, bib), pdf_hash(data))
+
+
 @dataclass
 class DraftEntry:
     """An unfinished verification: whatever was entered so far (a title, one file, both files),
@@ -220,6 +241,9 @@ class DraftEntry:
     research: bool | None = None
     run: Any = None  # graph.LiveRun of the quote (dry run)
     quote_signature: str | None = None
+    pdfs: dict[str, UserPdf] = field(default_factory=dict)  # bib key -> the user's PDF
+    missing: set[str] = field(default_factory=set)  # bib keys marked "I don't have it"
+    sources_done: bool = False  # the missing-sources step was submitted or skipped
 
     @property
     def display_title(self) -> str:
@@ -237,14 +261,35 @@ class DraftEntry:
         """Something was entered (a title or at least one file)."""
         return bool(self.title.strip() or self.files or self.upload is not None)
 
-    def signature(self) -> str | None:
+    def input_signature(self) -> str | None:
+        """Files and settings (without the PDFs)."""
         if self.upload is None:
             return None
         return f"{self.upload.signature}:{self.model_key}:{self.research}"
 
+    def pdf_bytes(self) -> dict[str, bytes]:
+        return {k: p.data for k, p in self.pdfs.items()}
+
+    def signature(self) -> str | None:
+        base = self.input_signature()
+        hashes = {k: p.sha256 or pdf_hash(p.data) for k, p in self.pdfs.items()}
+        return None if base is None else f"{base}:{hashes_signature(hashes)}"
+
     @property
     def has_quote(self) -> bool:
         return self.run is not None and self.quote_signature == self.signature()
+
+    @property
+    def quote_inputs_current(self) -> bool:
+        """The quote was made for these files and settings (the PDFs may have changed since)."""
+        if self.run is None or self.quote_signature is None:
+            return False
+        return self.quote_signature.rsplit(":", 1)[0] == self.input_signature()
+
+    @property
+    def pdfs_changed(self) -> bool:
+        """PDFs were added or removed since the quote (it needs an update)."""
+        return self.quote_inputs_current and not self.has_quote
 
     @property
     def status_text(self) -> str:
@@ -408,26 +453,41 @@ class AppService:
         research_cfg = {**(self.cfg.get("research", {}) or {}), "enabled": research}
         return {**self.cfg, "research": research_cfg}
 
-    def run_id(self, draft: Draft, model_key: str, research: bool | None = None) -> str:
-        """``live-<tex name>-<model>-<6 hex of the upload>[-noloop]``: a changed draft gets a new
-        run_id (and needs a new approval); the same draft keeps it (and its cache). Turning off
-        the re-search loop that the config switches on adds ``-noloop``."""
+    def run_id(
+        self,
+        draft: Draft,
+        model_key: str,
+        research: bool | None = None,
+        pdfs: Mapping[str, bytes] | None = None,
+    ) -> str:
+        """``live-<tex name>-<model>-<6 hex of the upload>[-pdf<6 hex>][-noloop]``: a changed
+        draft gets a new run_id (and needs a new approval); the same draft keeps it (and its
+        cache). The user's PDFs (bib key -> bytes) add ``-pdf<hash>``, so adding, removing or
+        replacing one needs a new approval. Turning off the re-search loop that the config
+        switches on adds ``-noloop``."""
         base = graph.default_run_id(draft.filename, self.cfg, self.model_name(model_key))
         noloop = self.research_default and research is False
-        return f"{base}-{draft.digest[:6]}" + ("-noloop" if noloop else "")
+        return f"{base}-{draft.digest[:6]}{graph.pdf_suffix(pdfs)}" + ("-noloop" if noloop else "")
 
     def _run(
-        self, draft: Draft, model_key: str, execute: bool, progress, research: bool | None = None
+        self,
+        draft: Draft,
+        model_key: str,
+        execute: bool,
+        progress,
+        research: bool | None = None,
+        pdfs: Mapping[str, bytes] | None = None,
     ) -> graph.LiveRun:
         return graph.run_pipeline(
             draft.tex,
             draft.bib,
-            self.run_id(draft, model_key, research),
+            self.run_id(draft, model_key, research, pdfs),
             cfg=self._cfg_for(research),
             deps=self._deps_factory(),
             execute=execute,
             model=self.model_name(model_key),
             progress=progress or (lambda e: None),
+            user_pdfs=pdfs,
         )
 
     def dry_run(
@@ -437,10 +497,12 @@ class AppService:
         progress: graph.Progress | None = None,
         *,
         research: bool | None = None,
+        pdfs: Mapping[str, bytes] | None = None,
     ) -> graph.LiveRun:
         """Free steps only (no paid call) and the cost estimate (the app calls this a quote).
-        ``research`` overrides the re-search loop setting of the config."""
-        return self._run(draft, model_key, False, progress, research)
+        ``research`` overrides the re-search loop setting of the config; ``pdfs`` (bib key ->
+        bytes) are the user's own copies of cited works."""
+        return self._run(draft, model_key, False, progress, research, pdfs)
 
     def approval(self, run: graph.LiveRun) -> Approval:
         return approval_status(self.guard, run.run_id, run.estimate or {})
@@ -453,10 +515,11 @@ class AppService:
         title: str | None = None,
         progress: graph.Progress | None = None,
         research: bool | None = None,
+        pdfs: Mapping[str, bytes] | None = None,
     ) -> tuple[graph.LiveRun, int]:
         """Paid steps through the spend guard (raises ``SpendNotApproved`` /
         ``BudgetExceeded``), then save to history. Returns the run and the check id."""
-        run = self._run(draft, model_key, True, progress, research)
+        run = self._run(draft, model_key, True, progress, research, pdfs)
         check_id = save_run(
             self.store, run, title=title or Path(draft.filename).stem, filename=draft.filename
         )
@@ -637,7 +700,9 @@ def citation_view(row: Mapping[str, Any]) -> dict[str, Any]:
             100 * float(v.get("verbal_confidence") or 0.0) if samples else None
         ),
         "coverage": coverage,
-        "coverage_label": COVERAGE_LABELS.get(coverage, coverage),
+        "coverage_label": COVERAGE_LABELS.get(
+            "user_pdf" if doc.get("origin") == "user_pdf" else coverage, coverage
+        ),
         "statement": row.get("statement", ""),
         "cite_key": row.get("cite_key") or "?",
         "rationale": rationale or (_no_evidence_reason(row) if not samples else ""),
@@ -690,6 +755,8 @@ def dry_run_view(run: graph.LiveRun) -> dict[str, Any]:
         doc = run.documents.get(run.doc_for_key.get(key, ""))
         route = run.routes.get(key, "missing_bib")
         cov = doc.coverage if doc else ("pending" if route == "needs_agent" else "unverifiable")
+        if doc is not None and doc.origin == "user_pdf":
+            cov = "user_pdf"
         works.append(
             {
                 "cite key": key,
@@ -710,10 +777,18 @@ def dry_run_view(run: graph.LiveRun) -> dict[str, Any]:
         }
         for name, st in (est.get("stages") or {}).items()
     ]
+    user_pdf_citations = sum(
+        1
+        for inst in run.instances
+        if (doc := run.documents.get(run.doc_for_key.get(run.key_of(inst) or "", "")))
+        and doc.origin == "user_pdf"
+    )
     return {
         "run_id": run.run_id,
         "model": run.model,
         "citations": s["instances"],
+        "user_pdf_citations": user_pdf_citations,  # part of coverage["full_text"]
+        "user_pdfs": s.get("user_pdfs", {}),
         "citing_sentences": s["citing_sentences"],
         "cited_works": s["cited_works"],
         "routes": s["routes"],
@@ -724,3 +799,57 @@ def dry_run_view(run: graph.LiveRun) -> dict[str, Any]:
         "expected": float(est.get("expected", 0.0)),
         "worst": float(est.get("worst", 0.0)),
     }
+
+
+# --------------------------------------------------------------------------------------------
+# Bring your own PDF (plan §14)
+# --------------------------------------------------------------------------------------------
+
+SOURCE_TAGS = ("none", "abstract", "unmatched")
+
+
+def short_ref(bib: BibRef | None, key: str) -> tuple[str, str]:
+    """(title, "<first author surname> <year>") for a compact reference row."""
+    if bib is None:
+        return key, ""
+    first = last_name(bib.authors[0]) if bib.authors else ""
+    sub = " ".join(x for x in (first, str(bib.year) if bib.year else "") if x)
+    return bib.title or key, sub or key
+
+
+def missing_sources(run: graph.LiveRun, pdf_keys: Any = ()) -> list[dict[str, Any]]:
+    """Cited works (in draft order) that the quote could not read in full: no source found
+    ("none"), only the abstract ("abstract") or not matched to a paper ("unmatched"). Keys in
+    ``pdf_keys`` or with a PDF in the run stay listed, so the user can see and remove them.
+    Keys missing from the .bib are left out (there is no reference to upload for)."""
+    entries = run.bibliography.entries if run.bibliography is not None else {}
+    pdf_keys = set(pdf_keys)
+    counts: dict[str, int] = {}
+    for inst in run.instances:
+        key = run.key_of(inst)
+        if key and key in entries:
+            counts[key] = counts.get(key, 0) + 1
+    rows = []
+    for key, n in counts.items():
+        route = run.routes.get(key, "missing_bib")
+        if route in ("needs_agent", "unresolved"):
+            tag = "unmatched"
+        else:
+            tag = {"abstract_only": "abstract", "unverifiable": "none"}.get(
+                run.fetched_coverage.get(key, "unverifiable")
+            )
+        if tag is None and key not in pdf_keys and key not in run.user_pdf_status:
+            continue  # full text found
+        title, sub = short_ref(entries[key], key)
+        rows.append(
+            {
+                "key": key,
+                "title": title,
+                "sub": sub,
+                "tag": tag or "full text",
+                "citations": n,
+                "pdf_status": run.user_pdf_status.get(key),  # "used" / "no_text" / None
+                "bib": entries[key],
+            }
+        )
+    return rows

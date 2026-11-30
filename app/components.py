@@ -19,6 +19,7 @@ from vericite.app_service import (
     DraftBook,
     DraftEntry,
     Upload,
+    UserPdf,
     citation_view,
     dry_run_view,
     error_type_label,
@@ -26,6 +27,7 @@ from vericite.app_service import (
     format_day,
     guess_main_tex,
     history_label,
+    missing_sources,
     model_label,
     new_draft,
     progress_text,
@@ -47,6 +49,7 @@ STATUS_COLOR = {
 }
 COVERAGE_SEGMENTS = (
     ("full_text", "Full text", "green"),
+    ("user_pdf", "Your PDFs", "teal"),
     ("abstract_only", "Abstract only", "blue"),
     ("pending", "Pending lookup", "violet"),
     ("unverifiable", "Nothing found", "gray"),
@@ -310,7 +313,7 @@ def new_check(svc: AppService, book: DraftBook) -> None:
     did = st.session_state.setdefault("draft_id", DraftBook.new_id())
     entry = book.get(did)
     st.title("New verification")
-    quoted = entry is not None and entry.has_quote
+    quoted = entry is not None and entry.quote_inputs_current
     form = (
         st.expander("Show input", expanded=False)
         if quoted
@@ -361,27 +364,170 @@ def new_check(svc: AppService, book: DraftBook) -> None:
         entry.model_key, entry.research = model_key, research
         book.save(entry)
 
-    slot = st.empty()
     if quote and entry is not None and upload is not None:
-        draft = upload.make()
-        try:
-            run = svc.dry_run(draft, model_key, progress=_progress(slot), research=research)
-        except Exception as e:  # noqa: BLE001 - show any parsing / network failure
-            slot.error("The quote failed.")
-            st.exception(e)
-            return
-        finally:
-            draft.cleanup()
-        entry.run, entry.quote_signature = run, entry.signature()
-        book.save(entry)
-        st.rerun()  # fold the input away and show the quote
+        entry.sources_done = False  # a fresh quote asks for missing sources again
+        _run_quote(svc, book, entry)
 
     if entry is None or entry.run is None:
         return
-    if not entry.has_quote:
+    if not entry.quote_inputs_current:
         st.info("The files or settings changed since the quote. Get a new quote.")
         return
+    rows = missing_sources(entry.run, entry.pdfs)
+    if rows:
+        _sources(svc, book, entry, rows)
+    if entry.pdfs_changed or (rows and not entry.sources_done):
+        return  # the missing-sources step comes first
     _quote(svc, book, entry, title.strip() or default_title)
+
+
+def _run_quote(svc: AppService, book: DraftBook, entry: DraftEntry) -> None:
+    """The free dry run with the draft's files, settings and PDFs; then show the result."""
+    slot = st.empty()
+    draft = entry.upload.make()
+    try:
+        run = svc.dry_run(
+            draft,
+            entry.model_key,
+            progress=_progress(slot),
+            research=entry.research,
+            pdfs=entry.pdf_bytes(),
+        )
+    except Exception as e:  # noqa: BLE001 - show any parsing / network failure
+        slot.error("The quote failed.")
+        st.exception(e)
+        st.stop()
+    finally:
+        draft.cleanup()
+    entry.run, entry.quote_signature = run, entry.signature()
+    book.save(entry)
+    st.rerun()  # fold the input away and show the quote
+
+
+# --------------------------------------------------------------------------------------------
+# Missing sources (bring your own PDF, plan §14)
+# --------------------------------------------------------------------------------------------
+
+SOURCE_TAG_COLOR = {"none": "gray", "abstract": "blue", "unmatched": "amber", "full text": "green"}
+
+
+def _hkey(key: str) -> str:
+    """A widget-key-safe id for a bib key."""
+    return hashlib.md5(key.encode()).hexdigest()[:8]
+
+
+def _nonce_key(did: str, h: str) -> str:
+    return f"src-nonce-{did}-{h}"
+
+
+def _store_pdf(book: DraftBook, entry: DraftEntry, key: str, wkey: str, bib) -> None:
+    f = st.session_state.get(wkey)
+    if f is not None:
+        entry.pdfs[key] = UserPdf.make(f.name, f.getvalue(), bib)
+        entry.missing.discard(key)
+        book.save(entry)
+
+
+def _remove_pdf(book: DraftBook, entry: DraftEntry, key: str) -> None:
+    entry.pdfs.pop(key, None)
+    nk = _nonce_key(entry.id, _hkey(key))
+    st.session_state[nk] = st.session_state.get(nk, 0) + 1  # a fresh, empty uploader
+    book.save(entry)
+
+
+def _toggle_missing(book: DraftBook, entry: DraftEntry, key: str) -> None:
+    if key in entry.missing:
+        entry.missing.discard(key)
+    else:
+        entry.missing.add(key)
+    book.save(entry)
+
+
+def _sources(svc: AppService, book: DraftBook, entry: DraftEntry, rows: list[dict]) -> None:
+    """The collapsed "Add missing sources" step: one row per cited work without a full text,
+    each with an upload, or "Missing" for a work the user does not have."""
+    dimmed = [f".st-key-src-row-{_hkey(r['key'])}" for r in rows if r["key"] in entry.missing]
+    if dimmed:
+        html(f"<style>{', '.join(dimmed)} {{ opacity: 0.45; }}</style>")
+    with st.container(key="add-sources"):
+        with st.expander(
+            f"Add missing sources :gray[{len(rows)}]",
+            icon=":material/upload_file:",
+            key=f"add-sources-exp-{entry.id}",
+        ):
+            for r in rows:
+                _source_row(book, entry, r)
+        if entry.pdfs_changed or not entry.sources_done:
+            with st.container(horizontal=True, key="sources-actions"):
+                if st.button(
+                    "Update quote",
+                    key="sources-update",
+                    type="primary",
+                    disabled=not entry.pdfs_changed,
+                ):
+                    entry.sources_done = True
+                    _run_quote(svc, book, entry)
+                if not entry.pdfs_changed and st.button(
+                    "Skip", key="sources-skip", type="tertiary"
+                ):
+                    entry.sources_done = True
+                    book.save(entry)
+                    st.rerun()
+
+
+def _source_row(book: DraftBook, entry: DraftEntry, r: dict) -> None:
+    key, h = r["key"], _hkey(r["key"])
+    with st.container(horizontal=True, vertical_alignment="center", key=f"src-row-{h}"):
+        html(
+            f'<div class="vc-src" title="{ui.esc(key)}">'
+            f'<div class="vc-src-title">{ui.esc(r["title"])}</div>'
+            f'<div class="vc-src-sub">{ui.esc(r["sub"])} '
+            f"{ui.pill(r['tag'], SOURCE_TAG_COLOR.get(r['tag']))}</div></div>"
+        )
+        pdf = entry.pdfs.get(key)
+        if pdf is not None:
+            problem = pdf.match.problem
+            icon = f"{ui.ALERT}{ui.esc(problem)}" if problem else ui.CHECK
+            html(
+                f'<div class="vc-src-pdf"><span class="vc-file">{ui.esc(pdf.name)} '
+                f"<i>{_size(len(pdf.data))}</i></span>"
+                f'<span class="vc-src-match">{icon}</span></div>'
+            )
+            st.button(
+                ":material/close:",
+                key=f"src-remove-{h}",
+                type="tertiary",
+                help="Remove",
+                on_click=_remove_pdf,
+                args=(book, entry, key),
+            )
+        elif key in entry.missing:
+            st.button(
+                ":material/undo:",
+                key=f"src-missing-{h}",
+                type="tertiary",
+                help="Undo",
+                on_click=_toggle_missing,
+                args=(book, entry, key),
+            )
+        else:
+            wkey = f"src-pdf-{entry.id}-{h}-{st.session_state.get(_nonce_key(entry.id, h), 0)}"
+            st.file_uploader(
+                "Upload PDF",
+                type=["pdf"],
+                key=wkey,
+                label_visibility="collapsed",
+                on_change=_store_pdf,
+                args=(book, entry, key, wkey, r["bib"]),
+            )
+            st.button(
+                ":material/block: Missing",
+                key=f"src-missing-{h}",
+                type="tertiary",
+                help="I don't have it",
+                on_click=_toggle_missing,
+                args=(book, entry, key),
+            )
 
 
 def _quote(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) -> None:
@@ -397,7 +543,9 @@ def _quote(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) -> N
         )
     )
 
-    cov = view["coverage"]
+    cov = dict(view["coverage"])
+    cov["user_pdf"] = view["user_pdf_citations"]
+    cov["full_text"] = cov.get("full_text", 0) - cov["user_pdf"]
     html(
         '<div class="vc-two"><div class="vc-panel"><div class="vc-label">What the tool can read'
         "</div>"
@@ -504,6 +652,7 @@ def _execute(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) ->
             title=title or None,
             progress=_progress(slot),
             research=entry.research,
+            pdfs=entry.pdf_bytes(),
         )
     except (SpendNotApproved, BudgetExceeded) as e:
         slot.error(f"Stopped by the spend guard: {e}")

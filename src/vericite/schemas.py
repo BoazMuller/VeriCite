@@ -37,7 +37,10 @@ class SourceDocument(BaseModel):
     title: str | None = None
     passages: list[Passage]
     # "none": nothing was found (coverage "unverifiable"); added to the plan's list in session 6
-    origin: Literal["dataset", "unpaywall", "pmc", "arxiv", "oa_link", "abstract_only", "none"]
+    # "user_pdf": a PDF the user uploaded for a reference without open access (plan §14)
+    origin: Literal[
+        "dataset", "unpaywall", "pmc", "arxiv", "oa_link", "abstract_only", "none", "user_pdf"
+    ]
     coverage: Literal["full_text", "abstract_only", "unverifiable"]
     oa_url: str | None = None
     oa_version: str | None = None  # Unpaywall publishedVersion / acceptedVersion / submittedVersion

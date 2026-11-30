@@ -2,6 +2,7 @@
 
     uv run python -m vericite.graph draft.tex refs.bib --run-id live-draft-haiku           # dry
     uv run python -m vericite.graph draft.tex refs.bib --run-id live-draft-haiku --execute # paid
+    uv run python -m vericite.graph draft.tex refs.bib --pdf fama1970=fama.pdf        # own PDF
 
 **Document graph** (:func:`build_pipeline_graph`, steps 1-7 for one draft)::
 
@@ -16,7 +17,10 @@
 * ``resolve_agent``: the Haiku agent (``resolve/agent.py``, paid) for the entries code could not
   resolve. Dry runs skip it and count those entries as "needs agent".
 * ``fetch``: ``fetch/sources.py`` fetch chain + segmentation per resolved work, then the
-  per-document index (``fetch/index.py``; BM25 + bge-base embeddings, disk cache).
+  per-document index (``fetch/index.py``; BM25 + bge-base embeddings, disk cache). A PDF the
+  user uploaded for a key (``LiveRun.user_pdfs``, ``fetch/user_pdf.py``) replaces the fetched
+  document as full text, also for a key the resolution could not match (which then skips the
+  agent); a PDF without extractable text falls back to the fetch.
 * ``retrieve``: first-round scoped retrieval per citation (hybrid + rerank, top 5, +-1
   neighbour). An abstract-only paper gives its whole abstract instead (as in E2's abstract arm:
   no retrieval, no re-search). Unverifiable / unresolved citations get no evidence.
@@ -71,6 +75,7 @@ from vericite.fetch.http import HttpClient
 from vericite.fetch.index import DEFAULT_CACHE_ROOT, IndexCache, retrievable_passages
 from vericite.fetch.segment import window_text
 from vericite.fetch.sources import SourceFetcher
+from vericite.fetch.user_pdf import pdfs_signature, user_pdf_document
 from vericite.latex.bib import Bibliography, parse_bib
 from vericite.latex.extract import extract_from_string, read_tex
 from vericite.research.evidence_check import (
@@ -300,6 +305,9 @@ STAGES = (
 )
 ROUTES = ("doi", "search", "agent", "needs_agent", "unresolved", "missing_bib")
 COVERAGES = ("full_text", "abstract_only", "unverifiable")
+# "used": its text replaced the fetch; "no_text": nothing extractable (scanned), normal fetch
+# kept; "not_cited": the key is not cited in the draft (or missing from the .bib)
+USER_PDF_STATUSES = ("used", "no_text", "not_cited")
 
 
 @dataclass
@@ -390,6 +398,12 @@ class LiveRun:
     research: dict[str, dict[str, Any]] = field(default_factory=dict)  # iid -> loop summary
     estimate: dict[str, Any] | None = None
     timings: dict[str, float] = field(default_factory=dict)
+    # Bring your own PDF (plan §14): bib key -> PDF bytes (memory only). A usable PDF replaces
+    # the fetched document of its key (and the resolution agent for an unmatched key).
+    user_pdfs: dict[str, bytes] = field(default_factory=dict)
+    user_docs: dict[str, SourceDocument] = field(default_factory=dict)  # key -> PDF document
+    user_pdf_status: dict[str, str] = field(default_factory=dict)  # key -> USER_PDF_STATUSES
+    fetched_coverage: dict[str, str] = field(default_factory=dict)  # key -> normal fetch result
 
     def key_of(self, inst: Instance) -> str | None:
         return inst.bib.key if inst.bib is not None else None
@@ -439,6 +453,7 @@ class LiveRun:
             "routes": {r: route_counts.get(r, 0) for r in ROUTES},
             "coverage": {c: cov.get(c, 0) for c in (*COVERAGES, "pending")},
             "origins": dict(origins),
+            "user_pdfs": dict(Counter(self.user_pdf_status.values())),
             "research_enabled": bool((self.cfg.get("research", {}) or {}).get("enabled", False)),
             "timings_s": {k: round(v, 2) for k, v in self.timings.items()},
         }
@@ -504,6 +519,26 @@ def _timed(run: LiveRun, stage: str, t0: float) -> None:
     run.timings[stage] = run.timings.get(stage, 0.0) + time.perf_counter() - t0
 
 
+def prepare_user_pdfs(run: LiveRun) -> None:
+    """Turn ``run.user_pdfs`` into full-text documents (``run.user_docs``) for the cited keys
+    in the .bib; record each PDF's status. A PDF without extractable text is left out, so its
+    key is fetched as usual."""
+    if not run.user_pdfs:
+        return
+    cited = {k for k in map(run.key_of, run.instances) if k}
+    entries = run.bibliography.entries if run.bibliography is not None else {}
+    for key, data in run.user_pdfs.items():
+        if key not in cited or key not in entries:
+            run.user_pdf_status[key] = "not_cited"
+            continue
+        doc = user_pdf_document(data, title=entries[key].title)
+        if doc is None:
+            run.user_pdf_status[key] = "no_text"
+            continue
+        run.user_docs[key] = doc
+        run.user_pdf_status[key] = "used"
+
+
 def build_pipeline_graph(deps: LiveDeps, progress: Progress = _no_progress):
     """Compiled document graph; invoke with ``{"run": LiveRun(...)}``."""
 
@@ -515,6 +550,7 @@ def build_pipeline_graph(deps: LiveDeps, progress: Progress = _no_progress):
         ex = extract_from_string(read_tex(run.tex), run.bibliography, doc_name=Path(run.tex).stem)
         run.instances = ex.instances
         run.stats = ex.stats()
+        prepare_user_pdfs(run)
         progress(ProgressEvent("parsing", 1, 1, f"{len(ex.instances)} citations"))
         _timed(run, "parsing", t0)
         return {"run": run}
@@ -534,6 +570,8 @@ def build_pipeline_graph(deps: LiveDeps, progress: Progress = _no_progress):
             run.routes[key] = {"doi": "doi", "search_match": "search"}.get(
                 res.status, "needs_agent"
             )
+            if run.routes[key] == "needs_agent" and key in run.user_docs:
+                run.routes[key] = "unresolved"  # the user's PDF stands in: no agent needed
             progress(ProgressEvent("resolving", n, len(keys), key))
         _timed(run, "resolving", t0)
         return {"run": run}
@@ -571,17 +609,23 @@ def build_pipeline_graph(deps: LiveDeps, progress: Progress = _no_progress):
         rcfg = run.cfg.get("retrieval", {}) or {}
         bm25 = rcfg.get("bm25", {}) or {}
         rsettings = RetrievalSettings.from_config(rcfg)
+        fetchable = ("doi", "search", "agent")
         todo = [
             (k, r)
             for k, r in run.resolutions.items()
-            if run.routes.get(k) in ("doi", "search", "agent")
+            if run.routes.get(k) in fetchable or k in run.user_docs
         ]
         for n, (key, res) in enumerate(todo, 1):
-            got = deps.fetcher.fetch(res)
-            doc = got.doc
+            if run.routes.get(key) in fetchable:
+                got = deps.fetcher.fetch(res)
+                run.fetched_coverage[key] = got.doc.coverage
+                doc, attempts = got.doc, got.attempts
+            if key in run.user_docs:
+                doc = run.user_docs[key]
+                attempts = [{"step": "user_pdf", "url": None, "outcome": "full text (your PDF)"}]
             run.doc_for_key[key] = doc.doc_id
             run.documents[doc.doc_id] = doc
-            run.fetch_log[doc.doc_id] = got.attempts
+            run.fetch_log[doc.doc_id] = attempts
             if doc.doc_id not in run.searchers:
                 if doc.coverage == "full_text":
                     index = deps.index_cache.build(
@@ -948,6 +992,13 @@ def default_run_id(tex: str | Path, cfg: Mapping[str, Any], model: str) -> str:
     return f"live-{stem}-{model_key(cfg, model)}"
 
 
+def pdf_suffix(pdfs: Mapping[str, bytes] | None) -> str:
+    """``-pdf<6 hex>`` of the user PDFs (key -> bytes), "" without any: added to the run_id so
+    an approval covers exactly the PDFs that run."""
+    sig = pdfs_signature(pdfs)
+    return f"-pdf{sig[:6]}" if sig else ""
+
+
 def run_pipeline(
     tex: str | Path,
     bib: str | Path,
@@ -958,13 +1009,23 @@ def run_pipeline(
     execute: bool = False,
     model: str | None = None,
     progress: Progress = _no_progress,
+    user_pdfs: Mapping[str, bytes] | None = None,
 ) -> LiveRun:
     """Run the document graph. ``execute=False`` (default) does only the free steps and fills
-    ``LiveRun.estimate``; ``execute=True`` runs the paid steps (needs an approval)."""
+    ``LiveRun.estimate``; ``execute=True`` runs the paid steps (needs an approval).
+    ``user_pdfs`` (bib key -> PDF bytes) replace the fetched source of those keys."""
     cfg = cfg or load_config()
     model = model or (cfg.get("llm", {}) or {}).get("model", "claude-haiku-5-5")
     deps = deps or LiveDeps.from_config(cfg)
-    run = LiveRun(run_id=run_id, tex=str(tex), bib=str(bib), cfg=cfg, model=model, execute=execute)
+    run = LiveRun(
+        run_id=run_id,
+        tex=str(tex),
+        bib=str(bib),
+        cfg=cfg,
+        model=model,
+        execute=execute,
+        user_pdfs=dict(user_pdfs or {}),
+    )
     build_pipeline_graph(deps, progress).invoke({"run": run})
     return run
 
@@ -984,6 +1045,10 @@ def dry_run_text(run: LiveRun) -> str:
         f"unverifiable {c['unverifiable']} · pending agent {c['pending']}",
         "sources: " + (", ".join(f"{k} {v}" for k, v in sorted(s["origins"].items())) or "none"),
     ]
+    if s["user_pdfs"]:
+        lines.append(
+            "your PDFs: " + ", ".join(f"{k} {v}" for k, v in sorted(s["user_pdfs"].items()))
+        )
     est = run.estimate or {}
     if est:
         lines += [
@@ -1131,12 +1196,25 @@ def main(argv: list[str] | None = None) -> int:
         help="with --execute: save the check to the local history DB (opens in the app)",
     )
     ap.add_argument("--title", help="history title (default: the .tex file name)")
+    ap.add_argument(
+        "--pdf",
+        action="append",
+        default=[],
+        metavar="KEY=PATH",
+        help="your own PDF for a bib key (repeatable); the default run_id gets -pdf<hash>",
+    )
     args = ap.parse_args(argv)
     if args.save_history and not args.execute:
         ap.error("--save-history needs --execute (a dry run has no verdicts)")
+    user_pdfs: dict[str, bytes] = {}
+    for item in args.pdf:
+        key, sep, path = item.partition("=")
+        if not sep or not key or not Path(path).is_file():
+            ap.error(f"--pdf expects KEY=PATH to an existing file, got {item!r}")
+        user_pdfs[key] = Path(path).read_bytes()
     cfg = load_config()
     model = cfg["models"][args.model]
-    run_id = args.run_id or default_run_id(args.tex, cfg, model)
+    run_id = args.run_id or default_run_id(args.tex, cfg, model) + pdf_suffix(user_pdfs)
     progress = _no_progress if args.quiet else _print_progress()
     try:
         run = run_pipeline(
@@ -1147,6 +1225,7 @@ def main(argv: list[str] | None = None) -> int:
             execute=args.execute,
             model=model,
             progress=progress,
+            user_pdfs=user_pdfs,
         )
     except SpendNotApproved as e:
         print(f"Not approved: {e}\nRun without --execute to see the estimate.", file=sys.stderr)

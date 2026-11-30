@@ -18,6 +18,7 @@ COLORS = {
     "blue": "#60a5fa",
     "violet": "#a78bfa",
     "gray": "#8b8b8b",
+    "teal": "#2dd4bf",
 }
 
 CSS = """
@@ -180,6 +181,27 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
 .vc-step-n .vc-ico { width: 1rem; height: 1rem; font-size: 0.62rem; }
 .vc-approve.ok { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.07); }
 .vc-note { color: var(--vc-muted); font-size: 0.85rem; }
+
+/* ---------- missing sources (bring your own PDF) ---------- */
+.st-key-add-sources { margin-bottom: 0.8rem; }
+.st-key-add-sources [data-testid="stExpander"] details { border-color: var(--vc-line) !important; }
+.st-key-add-sources [data-testid="stExpander"] summary p { font-weight: 600; }
+[class*="st-key-src-row-"] { border-top: 1px solid var(--vc-line); padding: 0.35rem 0; gap: 0.6rem !important; flex-wrap: nowrap !important; }
+[class*="st-key-src-row-"]:first-child { border-top: none; }
+[class*="st-key-src-row-"] [data-testid="stElementContainer"]:has(.vc-src) { flex: 1 1 0; min-width: 0; }
+.vc-src { min-width: 0; }
+.vc-src-title { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-src-sub { font-size: 0.78rem; color: var(--vc-muted); display: flex; align-items: center; gap: 0.45rem; margin-top: 2px; }
+.vc-src-sub .vc-pill { font-size: 0.68rem; padding: 0.02rem 0.45rem; }
+.vc-src-pdf { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; white-space: nowrap; }
+.vc-src-pdf .vc-file { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+.vc-src-match { display: inline-flex; align-items: center; color: var(--vc-amber); }
+[class*="st-key-src-row-"] [data-testid="stFileUploader"] { width: 15rem; flex: none; }
+[class*="st-key-src-row-"] [data-testid="stFileUploaderDropzone"] { padding: 0.3rem 0.6rem; }
+[class*="st-key-src-row-"] [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+[class*="st-key-src-row-"] [class*="st-key-src-missing-"] button p,
+[class*="st-key-src-row-"] [class*="st-key-src-remove-"] button p { font-size: 0.8rem; color: var(--vc-muted); }
+.st-key-sources-actions { margin-top: 0.5rem; }
 </style>
 """
 

@@ -11,6 +11,7 @@ from test_history import ROWS, SETTINGS
 from vericite import graph
 from vericite.app_service import Upload, new_draft, shared_drafts
 from vericite.store.history import HistoryStore
+from vericite.verify.budget import load_config
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "Home.py")
 
@@ -127,3 +128,80 @@ def test_a_title_alone_starts_a_draft_and_one_file_shows_as_a_chip(db):
     assert "only.tex" in html_text(at)
     assert [u for u in at.get("file_uploader")]  # the .bib uploader is still there
     assert at.button(key="dry-run").disabled
+
+
+def _quoted_draft(tmp_path, monkeypatch, tex: str | None = None):
+    """A draft whose quote is a real dry run on the fake pipeline (no network, no API)."""
+    from test_live_graph import BIB, TEX, make_env
+
+    monkeypatch.setenv("VERICITE_LEDGER_DIR", str(tmp_path / "ledger"))
+    (tmp_path / "env").mkdir()
+    env = make_env(tmp_path / "env")
+    tex = tex or TEX
+    (tmp_path / "env" / "draft.tex").write_text(tex)
+    live = graph.run_pipeline(
+        tmp_path / "env" / "draft.tex",
+        tmp_path / "env" / "refs.bib",
+        "live-draft-haiku-test",
+        cfg=env["cfg"],
+        deps=env["deps"],
+    )
+    upload = Upload("files", "draft.tex", "refs.bib", (tex.encode(), BIB.encode()))
+    entry = new_draft(
+        "q1",
+        upload=upload,
+        files={"tex": ("draft.tex", upload.data[0]), "bib": ("refs.bib", upload.data[1])},
+    )
+    entry.research = bool(load_config()["research"]["enabled"])  # what the toggle shows
+    entry.run, entry.quote_signature = live, entry.signature()
+    return shared_drafts().save(entry)
+
+
+def test_missing_sources_step_comes_before_the_quote(db, tmp_path, monkeypatch):
+    from vericite.app_service import UserPdf
+
+    entry = _quoted_draft(tmp_path, monkeypatch)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = at.button(key="opendraft-q1").click().run()
+    assert not at.exception
+    labels = [e.label for e in at.expander]
+    assert "Add missing sources :gray[2]" in labels  # beta (abstract), gamma (unmatched)
+    assert "Quote ready" not in html_text(at)  # the quote waits for this step
+    assert at.button(key="sources-update").disabled
+    assert len(at.get("file_uploader")) == 2
+
+    # "Missing" dims a row and swaps its uploader for an undo button
+    gamma = [k for k in (b.key for b in at.button) if k and k.startswith("src-missing-")][1]
+    at = at.button(key=gamma).click().run()
+    assert entry.missing == {"gamma"} and len(at.get("file_uploader")) == 1
+
+    # a stored PDF shows as a chip with its match check; the quote now needs an update
+    entry.pdfs["beta"] = UserPdf.make(
+        "hamster.pdf", b"not a pdf", entry.run.bibliography.entries["beta"]
+    )
+    at = at.run()
+    page = html_text(at)
+    assert "hamster.pdf" in page and "No text in PDF" in page
+    assert not at.button(key="sources-update").disabled
+    assert "sources-skip" not in [b.key for b in at.button]
+    remove = [k for k in (b.key for b in at.button) if k and k.startswith("src-remove-")]
+    at = at.button(key=remove[0]).click().run()
+    assert entry.pdfs == {} and at.button(key="sources-update").disabled
+
+    at = at.button(key="sources-skip").click().run()  # continue with the current quote
+    assert not at.exception
+    assert "Quote ready" in html_text(at) and entry.sources_done
+    assert "Add missing sources :gray[2]" in [e.label for e in at.expander]  # still reachable
+
+
+def test_no_missing_sources_step_when_every_work_has_full_text(db, tmp_path, monkeypatch):
+    tex = (
+        "\\documentclass{article}\\begin{document}\nDrug A cut mortality by a third in adults "
+        "\\citep{alpha}.\n\\end{document}\n"
+    )
+    _quoted_draft(tmp_path, monkeypatch, tex)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = at.button(key="opendraft-q1").click().run()
+    assert not at.exception
+    assert not any(e.label.startswith("Add missing sources") for e in at.expander)
+    assert "Quote ready" in html_text(at)

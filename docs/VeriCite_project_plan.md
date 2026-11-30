@@ -582,7 +582,7 @@ If time is short, drop in this order: UI round 2 polish beyond the basics, E3, E
 - Claim decomposition into atomic sub-claims
 - Split conformal prediction (coverage guarantee)
 - More datasets: SciFact, SciCiteVal, MisciteBench
-- "Bring your own PDF": let users upload legally obtained copies of paywalled cited papers
+- ~~"Bring your own PDF": let users upload legally obtained copies of paywalled cited papers~~ built 30 Nov 2026 as a product feature (not evaluated); see findings §2
 - Reading tables and figures (multimodal); user study with researchers; detecting fabricated references
 
 ---
