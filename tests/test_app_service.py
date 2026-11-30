@@ -296,8 +296,9 @@ def test_upload_and_drafts(tmp_path):
     d = book.save(new_draft("a", upload=up, model_key="haiku", research=True))
     assert d.display_title == "paper" and d.status_text == "Draft" and not d.has_quote
 
-    class FakeRun:
+    class FakeRun:  # a quote in which every cited work has a full text
         estimate = {"worst": 0.297}
+        bibliography, instances = None, []
 
     d.run, d.quote_signature = FakeRun(), d.signature()
     assert d.has_quote and d.status_text == "Quote ready, max $0.30"

@@ -157,41 +157,56 @@ def _quoted_draft(tmp_path, monkeypatch, tex: str | None = None):
     return shared_drafts().save(entry)
 
 
-def test_missing_sources_step_comes_before_the_quote(db, tmp_path, monkeypatch):
+def test_unreachable_sources_choice_comes_before_the_quote(db, tmp_path, monkeypatch):
     from vericite.app_service import UserPdf
 
     entry = _quoted_draft(tmp_path, monkeypatch)
     at = AppTest.from_file(APP, default_timeout=30).run()
     at = at.button(key="opendraft-q1").click().run()
     assert not at.exception
-    labels = [e.label for e in at.expander]
-    assert "Add missing sources :gray[2]" in labels  # beta (abstract), gamma (unmatched)
-    assert "Quote ready" not in html_text(at)  # the quote waits for this step
-    assert at.button(key="sources-update").disabled
-    assert len(at.get("file_uploader")) == 2
+    page = html_text(at)
+    assert "Unreachable sources" in page and "Quote ready" not in page  # the choice comes first
+    assert entry.status_text == "Waiting for input"  # sidebar label of the draft
+    assert not at.get("file_uploader")
+    # beta has only an abstract, gamma is unmatched: one in each box, both options enabled
+    assert not at.button(key="src-add-missing").disabled
+    assert not at.button(key="src-add-all").disabled
 
-    # "Missing" dims a row and swaps its uploader for an undo button
-    gamma = [k for k in (b.key for b in at.button) if k and k.startswith("src-missing-")][1]
+    # "Add missing": only the no-source work (gamma), with an upload and "Missing"
+    at = at.button(key="src-add-missing").click().run()
+    assert entry.sources_step == "missing" and len(at.get("file_uploader")) == 1
+    gamma = [k for k in (b.key for b in at.button) if k and k.startswith("src-missing-")][0]
     at = at.button(key=gamma).click().run()
-    assert entry.missing == {"gamma"} and len(at.get("file_uploader")) == 1
+    assert entry.missing == {"gamma"} and not at.get("file_uploader")
 
-    # a stored PDF shows as a chip with its match check; the quote now needs an update
+    # back to the choice keeps the marks; "abstract only" too lists both works
+    at = at.button(key="src-back").click().run()
+    assert entry.sources_step == "choose" and entry.missing == {"gamma"}
+    at = at.button(key="src-add-all").click().run()
+    assert len(at.get("file_uploader")) == 1  # gamma is marked missing, beta can be uploaded
+
+    # a stored PDF shows as a chip with its match check; the button becomes "Update quote"
     entry.pdfs["beta"] = UserPdf.make(
         "hamster.pdf", b"not a pdf", entry.run.bibliography.entries["beta"]
     )
     at = at.run()
     page = html_text(at)
     assert "hamster.pdf" in page and "No text in PDF" in page
-    assert not at.button(key="sources-update").disabled
-    assert "sources-skip" not in [b.key for b in at.button]
+    assert at.button(key="sources-update").label == "Update quote"
     remove = [k for k in (b.key for b in at.button) if k and k.startswith("src-remove-")]
     at = at.button(key=remove[0]).click().run()
-    assert entry.pdfs == {} and at.button(key="sources-update").disabled
+    assert entry.pdfs == {} and at.button(key="sources-update").label == "Continue"
 
-    at = at.button(key="sources-skip").click().run()  # continue with the current quote
+    at = at.button(key="sources-update").click().run()  # continue with the current quote
     assert not at.exception
-    assert "Quote ready" in html_text(at) and entry.sources_done
-    assert "Add missing sources :gray[2]" in [e.label for e in at.expander]  # still reachable
+    page = html_text(at)
+    assert "Quote ready" in page and entry.sources_step == "done"
+    assert "1 no source" in page and "1 abstract only" in page  # the strip above the quote
+    assert entry.status_text.startswith("Quote ready")
+    at = at.button(key="src-change").click().run()  # back to the choice from the quote
+    assert "Unreachable sources" in html_text(at) and entry.sources_step == "choose"
+    at = at.button(key="src-continue").click().run()
+    assert "Quote ready" in html_text(at)
 
 
 def test_no_missing_sources_step_when_every_work_has_full_text(db, tmp_path, monkeypatch):
@@ -203,5 +218,5 @@ def test_no_missing_sources_step_when_every_work_has_full_text(db, tmp_path, mon
     at = AppTest.from_file(APP, default_timeout=30).run()
     at = at.button(key="opendraft-q1").click().run()
     assert not at.exception
-    assert not any(e.label.startswith("Add missing sources") for e in at.expander)
+    assert "Unreachable sources" not in html_text(at)
     assert "Quote ready" in html_text(at)

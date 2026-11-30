@@ -243,7 +243,9 @@ class DraftEntry:
     quote_signature: str | None = None
     pdfs: dict[str, UserPdf] = field(default_factory=dict)  # bib key -> the user's PDF
     missing: set[str] = field(default_factory=set)  # bib keys marked "I don't have it"
-    sources_done: bool = False  # the missing-sources step was submitted or skipped
+    # The unreachable-sources step after a quote: "choose" (the summary with its three options),
+    # "missing" / "all" (upload PDFs for no-source works / also for abstract-only works), "done".
+    sources_step: str = "choose"
 
     @property
     def display_title(self) -> str:
@@ -292,7 +294,18 @@ class DraftEntry:
         return self.quote_inputs_current and not self.has_quote
 
     @property
+    def waiting_for_input(self) -> bool:
+        """The quote ran but the unreachable-sources step still asks for a choice (or PDFs)."""
+        if self.run is None or not self.quote_inputs_current:
+            return False
+        if self.sources_step == "done" and not self.pdfs_changed:
+            return False
+        return bool(missing_sources(self.run, self.pdfs))
+
+    @property
     def status_text(self) -> str:
+        if self.waiting_for_input:
+            return "Waiting for input"
         if self.has_quote:
             worst = float((self.run.estimate or {}).get("worst", 0.0))
             return f"Quote ready, max ${worst:.2f}"

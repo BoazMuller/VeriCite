@@ -365,7 +365,7 @@ def new_check(svc: AppService, book: DraftBook) -> None:
         book.save(entry)
 
     if quote and entry is not None and upload is not None:
-        entry.sources_done = False  # a fresh quote asks for missing sources again
+        entry.sources_step = "choose"  # a fresh quote asks about unreachable sources again
         _run_quote(svc, book, entry)
 
     if entry is None or entry.run is None:
@@ -374,10 +374,16 @@ def new_check(svc: AppService, book: DraftBook) -> None:
         st.info("The files or settings changed since the quote. Get a new quote.")
         return
     rows = missing_sources(entry.run, entry.pdfs)
+    if rows and entry.pdfs_changed and entry.sources_step in ("choose", "done"):
+        entry.sources_step = "all"  # PDFs changed outside the list: show it to update the quote
+    if rows and entry.sources_step == "choose":
+        _unreachable(svc, book, entry, rows)
+        return  # the choice comes before the quote
+    if rows and entry.sources_step in ("missing", "all"):
+        _source_list(svc, book, entry, rows)
+        return
     if rows:
-        _sources(svc, book, entry, rows)
-    if entry.pdfs_changed or (rows and not entry.sources_done):
-        return  # the missing-sources step comes first
+        _unreachable_strip(book, entry, rows)
     _quote(svc, book, entry, title.strip() or default_title)
 
 
@@ -443,36 +449,127 @@ def _toggle_missing(book: DraftBook, entry: DraftEntry, key: str) -> None:
     book.save(entry)
 
 
-def _sources(svc: AppService, book: DraftBook, entry: DraftEntry, rows: list[dict]) -> None:
-    """The collapsed "Add missing sources" step: one row per cited work without a full text,
-    each with an upload, or "Missing" for a work the user does not have."""
-    dimmed = [f".st-key-src-row-{_hkey(r['key'])}" for r in rows if r["key"] in entry.missing]
+NO_SOURCE_TAGS = ("none", "unmatched")
+
+
+def _split(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(works with no source at all, works with only an abstract)."""
+    return (
+        [r for r in rows if r["tag"] in NO_SOURCE_TAGS],
+        [r for r in rows if r["tag"] == "abstract"],
+    )
+
+
+def _set_step(book: DraftBook, entry: DraftEntry, step: str) -> None:
+    entry.sources_step = step
+    book.save(entry)
+
+
+def _added(entry: DraftEntry, rows: list[dict]) -> str:
+    n = sum(r["key"] in entry.pdfs for r in rows)
+    return f"{ui.CHECK}{n} PDF{'s' if n != 1 else ''} added" if n else ""
+
+
+def _unreachable(svc: AppService, book: DraftBook, entry: DraftEntry, rows: list[dict]) -> None:
+    """After the free lookup: how many cited works could not be read (nothing at all, or only
+    the abstract), and three ways on: continue, add the missing ones, or add those and the
+    abstract-only ones too."""
+    none, abstract = _split(rows)
+    with st.container(key="unreachable"):
+        html(f'<div class="vc-unreach-h">{ui.ALERT}Unreachable sources</div>')
+        html(
+            '<div class="vc-unreach-tiles">'
+            + ui.tile("No source", len(none), "amber" if none else None, _added(entry, none))
+            + ui.tile("Abstract only", len(abstract), None, _added(entry, abstract))
+            + "</div>"
+        )
+        with st.container(horizontal=True, key="unreach-actions"):
+            go = st.button(
+                "Update quote" if entry.pdfs_changed else "Continue",
+                key="src-continue",
+                type="primary",
+            )
+            st.button(
+                ":material/upload_file: Add missing",
+                key="src-add-missing",
+                disabled=not none,
+                on_click=_set_step,
+                args=(book, entry, "missing"),
+            )
+            st.button(
+                ":material/upload_file: Add missing + abstract only",
+                key="src-add-all",
+                disabled=not abstract,
+                on_click=_set_step,
+                args=(book, entry, "all"),
+            )
+    if go:
+        entry.sources_step = "done"
+        if entry.pdfs_changed:
+            _run_quote(svc, book, entry)
+        book.save(entry)
+        st.rerun()
+
+
+def _unreachable_strip(book: DraftBook, entry: DraftEntry, rows: list[dict]) -> None:
+    """Above the quote: the unreachable counts in one line, with a way back to the choice."""
+    none, abstract = _split(rows)
+    used = sum(r["key"] in entry.pdfs for r in rows)
+    pills = [f"{len(none)} no source", f"{len(abstract)} abstract only"]
+    with st.container(horizontal=True, vertical_alignment="center", key="unreach-strip"):
+        html(
+            f'<div class="vc-unreach-line">{ui.ALERT}<span>Unreachable sources</span>'
+            + "".join(ui.pill(t) for t in pills)
+            + (ui.pill(f"{used} your PDFs", "teal") if used else "")
+            + "</div>"
+        )
+        st.button(
+            ":material/edit: Change",
+            key="src-change",
+            type="tertiary",
+            on_click=_set_step,
+            args=(book, entry, "choose"),
+        )
+
+
+def _source_list(svc: AppService, book: DraftBook, entry: DraftEntry, rows: list[dict]) -> None:
+    """One row per unreachable work (only those with no source, or also the abstract-only ones),
+    each with a PDF upload or "Missing"; back to the choice keeps everything."""
+    none, abstract = _split(rows)
+    shown = none if entry.sources_step == "missing" else none + abstract
+    dimmed = [f".st-key-src-row-{_hkey(r['key'])}" for r in shown if r["key"] in entry.missing]
     if dimmed:
         html(f"<style>{', '.join(dimmed)} {{ opacity: 0.45; }}</style>")
     with st.container(key="add-sources"):
-        with st.expander(
-            f"Add missing sources :gray[{len(rows)}]",
-            icon=":material/upload_file:",
-            key=f"add-sources-exp-{entry.id}",
-        ):
-            for r in rows:
+        with st.container(horizontal=True, vertical_alignment="center", key="sources-head"):
+            st.button(
+                ":material/arrow_back:",
+                key="src-back",
+                type="tertiary",
+                help="Back",
+                on_click=_set_step,
+                args=(book, entry, "choose"),
+            )
+            label = "Add missing sources" if entry.sources_step == "missing" else "Add sources"
+            html(
+                f'<div class="vc-unreach-h">{ui.ALERT}{label}'
+                f'<span class="vc-count">{len(shown)}</span></div>'
+            )
+        with st.container(key="sources-rows"):
+            for r in shown:
                 _source_row(book, entry, r)
-        if entry.pdfs_changed or not entry.sources_done:
-            with st.container(horizontal=True, key="sources-actions"):
-                if st.button(
-                    "Update quote",
-                    key="sources-update",
-                    type="primary",
-                    disabled=not entry.pdfs_changed,
-                ):
-                    entry.sources_done = True
-                    _run_quote(svc, book, entry)
-                if not entry.pdfs_changed and st.button(
-                    "Skip", key="sources-skip", type="tertiary"
-                ):
-                    entry.sources_done = True
-                    book.save(entry)
-                    st.rerun()
+        with st.container(horizontal=True, key="sources-actions"):
+            go = st.button(
+                "Update quote" if entry.pdfs_changed else "Continue",
+                key="sources-update",
+                type="primary",
+            )
+    if go:
+        entry.sources_step = "done"
+        if entry.pdfs_changed:
+            _run_quote(svc, book, entry)
+        book.save(entry)
+        st.rerun()
 
 
 def _source_row(book: DraftBook, entry: DraftEntry, r: dict) -> None:

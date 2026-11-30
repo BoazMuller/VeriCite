@@ -183,9 +183,24 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
 .vc-note { color: var(--vc-muted); font-size: 0.85rem; }
 
 /* ---------- missing sources (bring your own PDF) ---------- */
-.st-key-add-sources { margin-bottom: 0.8rem; }
-.st-key-add-sources [data-testid="stExpander"] details { border-color: var(--vc-line) !important; }
-.st-key-add-sources [data-testid="stExpander"] summary p { font-weight: 600; }
+.st-key-unreachable, .st-key-add-sources { border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.04); border-radius: 12px; padding: 0.9rem 1rem; margin: 0.4rem 0 1rem 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+.vc-unreach-h { display: flex; align-items: center; gap: 0.5rem; color: var(--vc-amber); font-weight: 600; font-size: 0.95rem; }
+.vc-unreach-h .vc-ico { margin-right: 0; }
+.vc-count { color: var(--vc-muted); font-weight: 400; font-size: 0.85rem; }
+.vc-unreach-tiles { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.6rem; margin: 0.7rem 0 0.2rem 0; }
+.vc-unreach-tiles .vc-tile-value { font-size: 2rem; }
+.vc-unreach-tiles .vc-tile-sub { display: flex; align-items: center; gap: 0.1rem; }
+.vc-unreach-tiles .vc-tile-sub .vc-ico { width: 0.95rem; height: 0.95rem; font-size: 0.6rem; margin-right: 0.3rem; }
+.st-key-unreach-actions { gap: 0.5rem !important; flex-wrap: wrap !important; }
+.st-key-sources-head { gap: 0.2rem !important; }
+.st-key-sources-head [class*="st-key-src-back"] button { padding: 0 0.3rem; min-height: 0; }
+.st-key-sources-rows { margin: 0.4rem 0 0.2rem 0; }
+.st-key-unreach-strip { gap: 0.4rem !important; margin: 0.2rem 0 0.6rem 0; }
+.st-key-unreach-strip button p { font-size: 0.8rem; color: var(--vc-muted); }
+.vc-unreach-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; font-size: 0.85rem; color: var(--vc-amber); }
+.vc-unreach-line .vc-ico { margin-right: 0; }
+.vc-unreach-line .vc-pill { font-size: 0.72rem; }
+@media (max-width: 640px) { .vc-unreach-tiles { grid-template-columns: 1fr 1fr; } }
 [class*="st-key-src-row-"] { border-top: 1px solid var(--vc-line); padding: 0.35rem 0; gap: 0.6rem !important; flex-wrap: nowrap !important; }
 [class*="st-key-src-row-"]:first-child { border-top: none; }
 [class*="st-key-src-row-"] [data-testid="stElementContainer"]:has(.vc-src) { flex: 1 1 0; min-width: 0; }
