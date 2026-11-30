@@ -145,7 +145,7 @@ def test_execute_saves_to_history_and_views_read_it_back(svc):
     s = summary_view(check)
     assert s["cost_usd"] == pytest.approx(live.summary()["cost_usd"])
     assert s["coverage"] == {"full_text": 1, "abstract_only": 2, "unverifiable": 1}
-    assert s["tau"] == 0.9
+    assert s["tau"] == service.cfg["abstention"]["tau"]
 
     rows = service.store.get_verdicts(check_id)  # no API call from here on
     flagged, rest = split_rows(rows)

@@ -78,15 +78,22 @@ def subset(samples: Samples, n: int) -> list[VerifierSample | None]:
     return list(samples[:n])
 
 
-def status(verdict: Verdict, tau: float | None) -> str:
+CONFIDENCE_SOURCES = ("vote_share", "verbal_mean")
+
+
+def status(verdict: Verdict, tau: float | None, source: str = "vote_share") -> str:
     """NOT_ACCURATE / NEEDS_REVIEW / IRRELEVANT / ACCURATE.
 
     A verdict whose confidence is below ``tau`` (or that has no label) needs review, whatever
-    its label; ``tau=None`` means no abstention.
+    its label; ``tau=None`` means no abstention. ``source`` picks the confidence: the vote share
+    (D9) or the mean verbal confidence of the agreeing samples (the final tool, E4/F21).
     """
+    if source not in CONFIDENCE_SOURCES:
+        raise ValueError(f"unknown confidence source {source!r}")
     if verdict.label is None:
         return NEEDS_REVIEW
-    if tau is not None and verdict.confidence < tau:
+    conf = verdict.verbal_confidence if source == "verbal_mean" else verdict.confidence
+    if tau is not None and (conf is None or conf < tau):
         return NEEDS_REVIEW
     return verdict.label
 

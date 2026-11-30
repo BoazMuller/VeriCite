@@ -410,8 +410,16 @@ class LiveRun:
         a = self.cfg.get("abstention", {}) or {}
         return float(a["tau"]) if a.get("tau") is not None else None
 
+    @property
+    def confidence_source(self) -> str:
+        a = self.cfg.get("abstention", {}) or {}
+        return str(a.get("confidence", "vote_share"))
+
     def statuses(self) -> dict[str, str]:
-        return {iid: aggregate.status(v, self.tau) for iid, v in self.verdicts.items()}
+        return {
+            iid: aggregate.status(v, self.tau, self.confidence_source)
+            for iid, v in self.verdicts.items()
+        }
 
     def summary(self) -> dict[str, Any]:
         """Counts only (no draft text): safe to print for the thesis."""

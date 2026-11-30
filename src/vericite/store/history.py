@@ -316,6 +316,7 @@ def run_settings(run: LiveRun) -> dict[str, Any]:
         "effort": llm.get("effort", "medium"),
         "n_samples": int(llm.get("n_samples", 10)),
         "tau": run.tau,
+        "confidence_source": run.confidence_source,
         "research_enabled": bool(research.get("enabled", False)),
         "max_extra_rounds": int(research.get("max_extra_rounds", 0)),
         "retrieval_method": str(

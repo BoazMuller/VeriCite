@@ -85,3 +85,15 @@ def test_choose_tau():
     assert ag.choose_tau(conf, correct, 1.0) == 0.3
     with pytest.raises(ValueError):
         ag.choose_tau(conf, correct, 0.0)
+
+
+def test_status_with_the_verbal_confidence_source():
+    def verdict(conf, verbal):
+        return Verdict.model_construct(label="ACCURATE", confidence=conf, verbal_confidence=verbal)
+
+    sure_vote_unsure_words = verdict(1.0, 0.55)
+    assert ag.status(sure_vote_unsure_words, 0.9) == "ACCURATE"
+    assert ag.status(sure_vote_unsure_words, 0.628, "verbal_mean") == "NEEDS_REVIEW"
+    assert ag.status(verdict(0.6, 0.8), 0.628, "verbal_mean") == "ACCURATE"
+    with pytest.raises(ValueError):
+        ag.status(sure_vote_unsure_words, 0.9, "logprob")

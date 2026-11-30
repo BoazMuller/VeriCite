@@ -75,7 +75,12 @@ live:                   # the live pipeline (graph.py)
 history:                # local SQLite history of checks (store/history.py; plan §9.2, D20)
   db: ~/.vericite/history.db   # outside the repo; VERICITE_HISTORY_DB overrides; drafts never stored
 abstention:
-  tau: 0.9              # tuned on dev (D10; results/tau-dev-haiku): vote share >= 0.9, coverage 0.83, accuracy 0.74
+  # Final tool (option A, 30 Nov 2026; E4 on test, F21): label = majority of 10 samples, confidence =
+  # mean verbal confidence of the agreeing samples. tau from dev (results/tau-dev-haiku, target
+  # coverage 0.80): 0.628 -> coverage 0.807, accuracy 0.737. The test experiments used the vote
+  # share with tau 0.9 (coverage 0.83, accuracy 0.74 on dev).
+  confidence: verbal_mean   # vote_share | verbal_mean
+  tau: 0.628
 budget:                 # spend guard (src/vericite/verify/budget.py); approvals via `vericite approve`
   monthly_cap_usd: 90   # Console hard limit is $100/month; keep a margin for anything outside the ledger
   ledger_dir: ~/.vericite

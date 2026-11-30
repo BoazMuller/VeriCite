@@ -7,6 +7,7 @@ import pytest
 
 from vericite.store import history
 from vericite.store.history import HistoryStore, import_jsonl, summarize
+from vericite.verify.budget import load_config
 
 
 def sample(label="ACCURATE", pids=("p1",), rationale="Fine.", conf=90):
@@ -139,7 +140,10 @@ def test_import_jsonl_and_cli(tmp_path, store, capsys):
     cid = import_jsonl(store, path, title="Demo", run_id="live-planted_errors-haiku")
     c = store.get_check(cid)
     assert c["title"] == "Demo" and c["run_id"] == "live-planted_errors-haiku"
-    assert c["model"] == "claude-haiku-5-5" and c["settings"]["tau"] == 0.9
+    assert (
+        c["model"] == "claude-haiku-5-5"
+        and c["settings"]["tau"] == load_config()["abstention"]["tau"]
+    )
     assert c["n_flagged"] == 1 and len(store.get_verdicts(cid)) == 4
 
     db = str(store.path)
