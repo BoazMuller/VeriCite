@@ -94,7 +94,8 @@ def test_drafts_show_in_the_sidebar_reopen_and_discard(db):
     upload = Upload(
         "files", "paper.tex", "refs.bib", (b"Text \\cite{a}.", b"@article{a, title={A}}")
     )
-    book.save(new_draft("d1", upload=upload, title="My draft"))
+    files = {"tex": ("paper.tex", upload.data[0]), "bib": ("refs.bib", upload.data[1])}
+    book.save(new_draft("d1", upload=upload, files=files, title="My draft"))
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     row = at.button(key="opendraft-d1")
@@ -110,3 +111,19 @@ def test_drafts_show_in_the_sidebar_reopen_and_discard(db):
     at = at.button(key="discard-current").click().run()
     assert book.list() == []
     assert "opendraft-d1" not in [b.key for b in at.button]
+
+
+def test_a_title_alone_starts_a_draft_and_one_file_shows_as_a_chip(db):
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    did = at.session_state["draft_id"]
+    at = at.text_input(key=f"title-{did}").input("Half-done thesis").run()
+    assert at.button(key=f"opendraft-{did}").label == "Half-done thesis\n\nDraft"
+    assert at.button(key="dry-run").disabled  # no files yet
+
+    book = shared_drafts()
+    book.save(new_draft("d2", files={"tex": ("only.tex", b"x")}))
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = at.button(key="opendraft-d2").click().run()
+    assert "only.tex" in html_text(at)
+    assert [u for u in at.get("file_uploader")]  # the .bib uploader is still there
+    assert at.button(key="dry-run").disabled

@@ -125,9 +125,7 @@ def sidebar(svc: AppService, book: DraftBook) -> None:
         )
 
     drafts = [
-        d
-        for d in book.list()
-        if d.upload is not None and filter_checks([{"title": d.display_title}], query)
+        d for d in book.list() if d.started and filter_checks([{"title": d.display_title}], query)
     ]
     checks = filter_checks(svc.store.list_checks(), query)
     active = [c for c in checks if not c["settled"]]
@@ -216,49 +214,64 @@ def _size(n: int) -> str:
     return f"{n / 1024:.1f} KB" if n < 1024 * 1024 else f"{n / 1024 / 1024:.1f} MB"
 
 
-def _uploaders_empty(did: str) -> bool:
-    return not any(st.session_state.get(f"{k}-{did}") for k in ("tex", "bib", "zip"))
-
-
-def _inputs(did: str, entry: DraftEntry | None) -> Upload | None:
-    """Upload widgets -> the files to check (or None while incomplete). A reopened draft shows
-    its stored files instead, with "Change files" to upload others."""
-    stored = entry.upload if entry is not None else None
-    if stored is not None and _uploaders_empty(did) and not st.session_state.get(f"replace-{did}"):
-        chips = "".join(
-            f'<span class="vc-file">{ui.esc(name)} <i>{_size(n)}</i></span>'
-            for name, n in stored.files_label
-        )
-        with st.container(horizontal=True, vertical_alignment="center"):
-            html(f'<div class="vc-files">{chips}</div>')
-            st.button(
-                "Change files",
-                key=f"change-files-{did}",
-                type="tertiary",
-                on_click=lambda: st.session_state.update({f"replace-{did}": True}),
+def _slot(column, did: str, slot: str, label: str, ext: str, stored) -> tuple[str, bytes] | None:
+    """One file input: the uploader, or the draft's stored file as a chip (with "Change") when
+    the uploader has not been used since the draft was reopened."""
+    key = f"{slot}-{did}"
+    replace = f"replace-{slot}-{did}"
+    if stored.get(slot) and key not in st.session_state and not st.session_state.get(replace):
+        name, data = stored[slot]
+        with column:
+            html(
+                f'<div class="vc-label" style="text-transform:none;letter-spacing:0;'
+                f'font-size:0.875rem;color:inherit">{label}</div>'
             )
-        if stored.kind == "zip":
-            return _zip_choice(did, stored.data[0], stored.tex_name, stored.bib_name)
-        return stored
+            with st.container(horizontal=True, vertical_alignment="center"):
+                html(
+                    f'<div class="vc-files"><span class="vc-file">{ui.esc(name)} '
+                    f"<i>{_size(len(data))}</i></span></div>"
+                )
+                st.button(
+                    "Change",
+                    key=f"change-{slot}-{did}",
+                    type="tertiary",
+                    on_click=lambda: st.session_state.update({replace: True}),
+                )
+        return stored[slot]
+    f = column.file_uploader(label, type=[ext], key=key)
+    return (f.name, f.getvalue()) if f is not None else None
 
+
+def _inputs(did: str, entry: DraftEntry | None) -> tuple[Upload | None, dict]:
+    """Upload widgets -> (the files to check, or None while incomplete; every file given so
+    far by slot). A reopened draft shows its stored files as chips."""
+    stored = entry.files if entry is not None else {}
     mode = st.segmented_control(
         "Upload",
         UPLOAD_MODES,
-        default=UPLOAD_MODES[0],
+        default=UPLOAD_MODES[1] if "zip" in stored else UPLOAD_MODES[0],
         key=f"upload-mode-{did}",
         label_visibility="collapsed",
     )
     if mode != UPLOAD_MODES[1]:
         left, right = st.columns(2)
-        tex = left.file_uploader("LaTeX draft (.tex)", type=["tex"], key=f"tex-{did}")
-        bib = right.file_uploader("Bibliography (.bib)", type=["bib"], key=f"bib-{did}")
+        tex = _slot(left, did, "tex", "LaTeX draft (.tex)", "tex", stored)
+        bib = _slot(right, did, "bib", "Bibliography (.bib)", "bib", stored)
+        files = {k: v for k, v in (("tex", tex), ("bib", bib)) if v is not None}
         if tex is None or bib is None:
-            return None
-        return Upload("files", tex.name, bib.name, (tex.getvalue(), bib.getvalue()))
-    z = st.file_uploader("Overleaf project (.zip)", type=["zip"], key=f"zip-{did}")
+            return None, files
+        return Upload("files", tex[0], bib[0], (tex[1], bib[1])), files
+    z = _slot(st, did, "zip", "Overleaf project (.zip)", "zip", stored)
     if z is None:
-        return None
-    return _zip_choice(did, z.getvalue())
+        return None, {}
+    prev = entry.upload if entry is not None and entry.upload is not None else None
+    up = _zip_choice(
+        did,
+        z[1],
+        prev.tex_name if prev and prev.kind == "zip" else None,
+        prev.bib_name if prev and prev.kind == "zip" else None,
+    )
+    return up, {"zip": z}
 
 
 def _zip_choice(did: str, data: bytes, main: str | None = None, bib: str | None = None):
@@ -297,8 +310,14 @@ def new_check(svc: AppService, book: DraftBook) -> None:
     did = st.session_state.setdefault("draft_id", DraftBook.new_id())
     entry = book.get(did)
     st.title("New verification")
-    with st.container(border=True, key="new-form"):
-        upload = _inputs(did, entry)
+    quoted = entry is not None and entry.has_quote
+    form = (
+        st.expander("Show input", expanded=False)
+        if quoted
+        else st.container(border=True, key="new-form")
+    )
+    with form:
+        upload, files = _inputs(did, entry)
         default_title = Path(upload.filename).stem if upload else ""
         title = st.text_input(
             "Title",
@@ -335,14 +354,15 @@ def new_check(svc: AppService, book: DraftBook) -> None:
                     args=(book, did),
                 )
 
-    if upload is not None:  # keep it as a draft from the first complete upload on
+    # A draft from the first input on (a title or one file), kept until checked or discarded.
+    if entry is not None or title.strip() or files:
         entry = entry or new_draft(did)
-        entry.upload, entry.title = upload, title
+        entry.files, entry.upload, entry.title = files, upload, title
         entry.model_key, entry.research = model_key, research
         book.save(entry)
 
     slot = st.empty()
-    if quote and entry is not None:
+    if quote and entry is not None and upload is not None:
         draft = upload.make()
         try:
             run = svc.dry_run(draft, model_key, progress=_progress(slot), research=research)
@@ -352,9 +372,9 @@ def new_check(svc: AppService, book: DraftBook) -> None:
             return
         finally:
             draft.cleanup()
-        slot.caption("Quote ready.")
         entry.run, entry.quote_signature = run, entry.signature()
         book.save(entry)
+        st.rerun()  # fold the input away and show the quote
 
     if entry is None or entry.run is None:
         return
@@ -367,7 +387,7 @@ def new_check(svc: AppService, book: DraftBook) -> None:
 def _quote(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) -> None:
     run = entry.run
     view = dry_run_view(run)
-    html('<div class="vc-h">Quote</div>')
+    html(f'<div class="vc-h">{ui.CHECK}Quote ready</div>')
     html(
         ui.tiles(
             ui.tile("Citations", view["citations"]),
@@ -383,8 +403,8 @@ def _quote(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) -> N
         "</div>"
         + ui.stacked_bar([(label, cov.get(k, 0), color) for k, label, color in COVERAGE_SEGMENTS])
         + '<div class="vc-note" style="margin-top:0.7rem">Citations checked against the full '
-        "paper, only its abstract, or nothing (for example books, or working papers without an "
-        "open-access copy or abstract). Pending works are looked up by the resolution agent "
+        "paper, only its abstract, or nothing (e.g. books, working papers without open access). "
+        "Pending works are looked up by the resolution agent "
         "during the check.</div></div>"
         + _cost_panel(svc, view["expected"], view["worst"])
         + "</div>"
@@ -393,14 +413,11 @@ def _quote(svc: AppService, book: DraftBook, entry: DraftEntry, title: str) -> N
 
     approval = svc.approval(run)
     if not approval.ok:
-        html(
-            f'<div class="vc-approve"><b>Approve this run in your terminal.</b> '
-            f"{ui.esc(approval.message)} The app never approves spending.</div>"
-        )
+        html(f'<div class="vc-approve">{ui.ALERT}<b>Approve this run in your terminal</b></div>')
         st.code(approval.command, language="bash")
         st.button("Check again", key="check-again")
     else:
-        html(f'<div class="vc-approve ok">{ui.esc(approval.message)}</div>')
+        html(f'<div class="vc-approve ok">{ui.CHECK}{ui.esc(approval.message)}</div>')
         if st.button("Check citations", key="execute", type="primary"):
             _execute(svc, book, entry, title)
 
@@ -454,7 +471,7 @@ def _steps(run, view: dict[str, Any]) -> str:
     stages = (run.estimate or {}).get("stages") or {}
     worst_total = sum(s["worst"] for s in stages.values()) or 1.0
     cards = [
-        '<div class="vc-step free"><div class="vc-step-n">Done, free</div>'
+        f'<div class="vc-step free"><div class="vc-step-n">{ui.CHECK}Done, free</div>'
         '<div class="vc-step-name">Read and match</div>'
         f'<div class="vc-step-calls">{view["citations"]} citations parsed, '
         f"{view['cited_works']} works matched, papers fetched, passages retrieved</div></div>"

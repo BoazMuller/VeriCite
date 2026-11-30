@@ -24,7 +24,7 @@ import threading
 import uuid
 import zipfile
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path, PurePosixPath
@@ -207,13 +207,15 @@ class Upload:
 
 @dataclass
 class DraftEntry:
-    """An unfinished verification: uploaded files and settings, and the quote once it has run.
-    Shown at the top of the sidebar until it is checked or discarded."""
+    """An unfinished verification: whatever was entered so far (a title, one file, both files),
+    the settings, and the quote once it has run. Shown at the top of the sidebar from the first
+    input until it is checked or discarded."""
 
     id: str
     created_at: str
-    upload: Upload | None = None
+    upload: Upload | None = None  # set once the files are complete
     title: str = ""
+    files: dict[str, tuple[str, bytes]] = field(default_factory=dict)  # slot -> (name, bytes)
     model_key: str = "haiku"
     research: bool | None = None
     run: Any = None  # graph.LiveRun of the quote (dry run)
@@ -225,7 +227,15 @@ class DraftEntry:
             return self.title.strip()
         if self.upload is not None:
             return PurePosixPath(self.upload.filename).stem
+        for slot in ("tex", "zip", "bib"):
+            if slot in self.files:
+                return PurePosixPath(self.files[slot][0]).stem
         return "Untitled verification"
+
+    @property
+    def started(self) -> bool:
+        """Something was entered (a title or at least one file)."""
+        return bool(self.title.strip() or self.files or self.upload is not None)
 
     def signature(self) -> str | None:
         if self.upload is None:

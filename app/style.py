@@ -40,8 +40,8 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
 .vc-logo { font-family: "VeriCite LM", "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, serif; font-size: 1.6rem; line-height: 1; padding-left: 4px; letter-spacing: 0.01em; }
 .vc-logo .c { display: inline-block; transform: translateY(0.14em); margin: 0 -0.02em 0 -0.05em; }
 .vc-divider { border-top: 1px solid var(--vc-line); margin: 0.45rem 0.4rem; }
-[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button { background: rgba(251, 191, 36, 0.055) !important; border-color: rgba(251, 191, 36, 0.10) !important; }
-[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button:hover { background: rgba(251, 191, 36, 0.10) !important; }
+[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button { background: rgba(251, 191, 36, 0.025) !important; border-color: rgba(251, 191, 36, 0.05) !important; }
+[class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button:hover { background: rgba(251, 191, 36, 0.05) !important; }
 [class*="st-key-row-draft-"] [class*="st-key-opendraft-"] button [data-testid="stIconMaterial"] { color: var(--vc-amber); align-self: flex-start; margin-top: 0.1rem; }
 .vc-files { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .vc-file { border: 1px solid var(--vc-line); background: var(--vc-faint); border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.88rem; }
@@ -171,7 +171,13 @@ section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.4re
 .vc-switch.on i { background: var(--vc-blue); }
 .vc-switch.on i::after { left: 15px; background: #fff; }
 
-.vc-approve { border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.07); border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.9rem; }
+.vc-approve { border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.07); border-radius: 12px; padding: 0.7rem 1rem; font-size: 0.9rem; display: flex; align-items: center; gap: 0.6rem; }
+.vc-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; font-size: 0.72rem; font-weight: 700; line-height: 1; margin-right: 0.4rem; }
+.vc-approve .vc-ico, .vc-h .vc-ico { margin-right: 0; }
+.vc-ico.ok { background: rgba(74, 222, 128, 0.18); color: var(--vc-green); }
+.vc-ico.warn { background: rgba(251, 191, 36, 0.2); color: var(--vc-amber); }
+.vc-step-n { display: flex; align-items: center; }
+.vc-step-n .vc-ico { width: 1rem; height: 1rem; font-size: 0.62rem; }
 .vc-approve.ok { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.07); }
 .vc-note { color: var(--vc-muted); font-size: 0.85rem; }
 </style>
@@ -187,6 +193,9 @@ CSS = CSS.replace(
     "@font-face { font-family: 'VeriCite LM'; "
     f"src: url(data:font/woff2;base64,{_FONT}) format('woff2'); }}",
 )
+CHECK = '<span class="vc-ico ok">&#10003;</span>'
+ALERT = '<span class="vc-ico warn">!</span>'
+
 # TeX-style logo: the C dropped below the baseline and kerned in, like the E in TeX.
 LOGO = '<div class="vc-logo">Veri<span class="c">C</span>ite</div>'
 
