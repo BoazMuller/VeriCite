@@ -15,8 +15,9 @@ batch prices, plus the ``vericite approve`` command for the user, and write noth
 summary.md}``.
 
 Instances: dev runs use all dev citations (n = 316), except the pilot (a stratified 50).
-With ``--final`` (test), the E2 full_paper arm and E3 use the stratified n = 300 test subset
-(seed 0); the other E2 arms use the full test split.
+With ``--final`` (test), the E2 full_paper arm uses the stratified n = 300 test subset (seed 0);
+the other E2 arms use the full test split. E3 uses the full test split (``subset_size: null`` in
+``configs/experiments/e3.yaml``, decided 30 Nov 2026); a number there restores the subset.
 """
 
 from __future__ import annotations
@@ -119,6 +120,8 @@ def _default_retrievers(cfg: dict, args: argparse.Namespace):
 def _default_client(cfg: dict, args: argparse.Namespace) -> LLMClient:
     if getattr(args, "cache_db", None):
         cfg = deep_merge(cfg, {"llm": {"cache_db": args.cache_db}})
+    if getattr(args, "batch_max_requests", None):
+        cfg = deep_merge(cfg, {"llm": {"batch": {"max_requests": args.batch_max_requests}}})
     return LLMClient(cfg)
 
 
@@ -936,7 +939,9 @@ def run_e2(args: argparse.Namespace, deps: Deps | None = None) -> int:
             note = f"stratified subset n={len(chosen)} (seed {seed})"
         elif arm == "full_paper" and split == "test":
             chosen = stratified_subset(insts, int(cfg.get("subset_size", 300)), seed)
-            note = f"stratified test subset n={len(chosen)} (seed {seed}), shared with E3"
+            note = (
+                f"stratified test subset n={len(chosen)} (seed {seed}), contained in E3 (full test)"
+            )
         chosen = _limit(chosen, args)
         tag = _tag(
             ARM_TAGS[arm],
@@ -971,8 +976,8 @@ def run_e3(args: argparse.Namespace, deps: Deps | None = None) -> int:
     if args.subset:
         insts = stratified_subset(insts, args.subset, seed)
         note = f"stratified subset n={len(insts)} (seed {seed})"
-    elif split == "test":
-        insts = stratified_subset(insts, int(cfg.get("subset_size", 300)), seed)
+    elif split == "test" and cfg.get("subset_size"):
+        insts = stratified_subset(insts, int(cfg["subset_size"]), seed)
         note = f"stratified test subset n={len(insts)} (seed {seed}), shared with E2 full_paper"
     else:
         note = f"all {split} citations"
@@ -1373,6 +1378,13 @@ def _paid_flags(p: argparse.ArgumentParser) -> None:
     p.add_argument("--limit", type=int, default=None, help="first N instances (smoke run)")
     p.add_argument("--tag", default=None)
     p.add_argument("--no-batch", action="store_true", help="standard API instead of Batch API")
+    p.add_argument(
+        "--batch-max-requests",
+        type=int,
+        default=None,
+        help="split the run into batches of at most N requests; a chunk whose worst case does "
+        "not fit the approval or monthly cap waits for the earlier chunks to settle",
+    )
     p.add_argument("--execute", action="store_true", help="send requests (needs an approval)")
     p.add_argument("--results", default=str(RESULTS))
     p.add_argument("--cache-db", default=None, help="LLM cache (default: llm.cache_db)")

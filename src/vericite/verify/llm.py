@@ -1185,8 +1185,22 @@ class LLMClient:
         ids = []
         for chunk in self._chunks(pending):
             worst = sum(self.worst_usd(r, batch=True) for r in chunk)
-            outstanding = sum(b["worst_usd"] for b in self.cache.uncollected_batches(run_id))
-            self.guard.authorize(run_id, worst + outstanding)
+            while True:
+                open_batches = self.cache.uncollected_batches(run_id)
+                outstanding = sum(b["worst_usd"] for b in open_batches)
+                try:
+                    self.guard.authorize(run_id, worst + outstanding)
+                    break
+                except BudgetExceeded:
+                    if not open_batches:
+                        raise
+                    # The worst cases of the open batches do not fit together with this chunk:
+                    # settle the oldest one first, so its measured cost replaces its reservation.
+                    self._progress(
+                        f"waiting for batch {open_batches[0]['batch_id']} before the next chunk "
+                        "(spend guard)"
+                    )
+                    self._wait_and_collect(open_batches[0]["batch_id"], run_id)
             items = []
             reqs = []
             for i, r in enumerate(chunk):

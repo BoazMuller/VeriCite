@@ -423,3 +423,30 @@ def test_cache_returns_parsed_samples(guard, cache):
     [hit] = client(guard, cache, None).run([req()], RUN, batch=False)
     assert hit.from_cache and hit.parsed.label == "NOT_ACCURATE"
     assert hit.parsed.verbal_confidence == 33 and hit.usage == Usage(1200, 400)
+
+
+def test_batch_chunks_wait_for_earlier_chunks_when_the_cap_is_tight(tmp_path, cache):
+    """Two chunks whose worst cases do not fit the monthly cap together are sent one after the
+    other: the first chunk's measured cost replaces its reservation before the second goes."""
+    fake = FakeAnthropic()
+    reqs = [req(i=i) for i in range(10)]
+    probe = client(SpyGuard(tmp_path / "probe", monthly_cap_usd=50.0, pricing=PRICING), cache)
+    half = sum(probe.worst_usd(r, batch=True) for r in reqs[:5])
+    tight = SpyGuard(tmp_path / "tight", monthly_cap_usd=half * 1.5, pricing=PRICING)
+    tight.grant(RUN, max_usd=half * 1.9)
+    c = client(tight, cache, fake, batch={"poll_seconds": 0, "max_requests": 5})
+    results = c.run(reqs, RUN, batch=True)
+    assert all(r.valid for r in results)
+    assert len(fake.batch_requests) == 2 and all(len(b) == 5 for b in fake.batch_requests)
+    assert len(tight.recorded) == 10
+
+
+def test_batch_chunk_that_can_never_fit_still_raises(tmp_path, cache):
+    fake = FakeAnthropic()
+    reqs = [req(i=i) for i in range(4)]
+    tight = SpyGuard(tmp_path / "tight", monthly_cap_usd=50.0, pricing=PRICING)
+    c = client(tight, cache, fake, batch={"poll_seconds": 0, "max_requests": 2})
+    tight.grant(RUN, max_usd=sum(c.worst_usd(r, batch=True) for r in reqs[:2]) * 0.5)
+    with pytest.raises(BudgetExceeded):
+        c.run(reqs, RUN, batch=True)
+    assert fake.batch_requests == []
