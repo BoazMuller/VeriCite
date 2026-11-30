@@ -255,21 +255,22 @@ def a1_summary(metrics: dict) -> str:
     dup = metrics["duplicates"]
     shown = [r for r in runs if r not in dup]
     ref = next(r for r in shown if runs[r]["n"] == max(runs[x]["n"] for x in shown))
+    split = "test" if str(metrics["run_id"]).startswith("a1-test") else "dev"
     lines = [
         f"# {metrics['run_id']}",
         "",
         (
-            "Analysis A1 on dev (plan §6.2, M10): catch rate per gold fine-grained error type, "
-            "re-analysed from the saved predictions (no API calls). Haiku and Sonnet at medium "
-            "effort, 10 samples, label = majority vote. 95% percentile-bootstrap CIs "
+            f"Analysis A1 on {split} (plan §6.2, M10): catch rate per gold fine-grained error "
+            "type, re-analysed from the saved predictions (no API calls). Haiku and Sonnet at "
+            "medium effort, 10 samples, label = majority vote. 95% percentile-bootstrap CIs "
             f"({metrics['bootstrap']['n_resamples']} resamples) over the citations of each type."
         ),
         "",
         (
-            "**Dev only** (n = 316; 101 NOT_ACCURATE): the small types (OVERSIMPLIFY n = 8, "
-            "MISQUOTE n = 6, INDIRECT n = 6) have very wide intervals, and a bootstrap CI of a "
-            "0/n or n/n rate collapses to a point. Read the rows as a description, not as "
-            "differences between types. Test runs come later."
+            f"n = {runs[ref]['n']} citations. Small types have wide intervals, and a bootstrap "
+            "CI of a 0/n or n/n rate collapses to a point. Read the rows as a description, not "
+            "as differences between types."
+            + (" Dev only; the test runs are in `a1-test`." if split == "dev" else "")
         ),
         "",
     ]
