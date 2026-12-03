@@ -1,0 +1,171 @@
+{
+  "a2-thesis-haiku": {
+    "n_citations": 54,
+    "n_scored": 53,
+    "status": {
+      "NEEDS_REVIEW": 23,
+      "ACCURATE": 24,
+      "IRRELEVANT": 3,
+      "NOT_ACCURATE": 4
+    },
+    "needs_review": {
+      "below_tau": 11,
+      "no_source": 12
+    },
+    "coverage": {
+      "abstract_only": 22,
+      "full_text": 20,
+      "unverifiable": 11,
+      "none": 1
+    },
+    "tp": 2,
+    "fp": 27,
+    "fn": 1,
+    "tn": 23,
+    "excluded_cant_tell": 1,
+    "false_alarms_by_reason": {
+      "needs_review_below_tau": 9,
+      "needs_review_no_source": 11,
+      "irrelevant": 3,
+      "not_accurate": 4
+    },
+    "flag_precision": 0.06896551724137931,
+    "recall": 0.6666666666666666,
+    "review_load": 0.5471698113207547,
+    "cleared_share": 0.4528301886792453,
+    "verdict_only": {
+      "n": 31,
+      "flag_and_problem": 0,
+      "flag_and_supported": 7,
+      "accurate_and_problem": 1,
+      "accurate_and_supported": 23
+    },
+    "cells_by_coverage": {
+      "abstract_only": {
+        "fp": 12,
+        "tn": 10
+      },
+      "full_text": {
+        "fp": 4,
+        "tn": 13,
+        "tp": 2,
+        "fn": 1
+      },
+      "unverifiable": {
+        "fp": 11
+      }
+    },
+    "cost_usd": 0.1965
+  },
+  "a2-thesis-haiku-pdfmissing": {
+    "n_citations": 54,
+    "n_scored": 53,
+    "status": {
+      "NEEDS_REVIEW": 14,
+      "ACCURATE": 32,
+      "IRRELEVANT": 3,
+      "NOT_ACCURATE": 5
+    },
+    "needs_review": {
+      "below_tau": 12,
+      "no_source": 2
+    },
+    "coverage": {
+      "abstract_only": 22,
+      "full_text": 30,
+      "none": 1,
+      "unverifiable": 1
+    },
+    "tp": 2,
+    "fp": 19,
+    "fn": 1,
+    "tn": 31,
+    "excluded_cant_tell": 1,
+    "false_alarms_by_reason": {
+      "needs_review_below_tau": 10,
+      "irrelevant": 3,
+      "not_accurate": 5,
+      "needs_review_no_source": 1
+    },
+    "flag_precision": 0.09523809523809523,
+    "recall": 0.6666666666666666,
+    "review_load": 0.39622641509433965,
+    "cleared_share": 0.6037735849056604,
+    "verdict_only": {
+      "n": 40,
+      "flag_and_problem": 0,
+      "flag_and_supported": 8,
+      "accurate_and_problem": 1,
+      "accurate_and_supported": 31
+    },
+    "cells_by_coverage": {
+      "abstract_only": {
+        "fp": 12,
+        "tn": 10
+      },
+      "full_text": {
+        "fp": 6,
+        "tn": 21,
+        "tp": 2,
+        "fn": 1
+      },
+      "unverifiable": {
+        "fp": 1
+      }
+    },
+    "cost_usd": 0.2563
+  },
+  "a2-thesis-haiku-pdfall": {
+    "n_citations": 54,
+    "n_scored": 53,
+    "status": {
+      "ACCURATE": 36,
+      "NEEDS_REVIEW": 13,
+      "NOT_ACCURATE": 3,
+      "IRRELEVANT": 2
+    },
+    "needs_review": {
+      "below_tau": 11,
+      "no_source": 2
+    },
+    "coverage": {
+      "full_text": 52,
+      "none": 1,
+      "unverifiable": 1
+    },
+    "tp": 2,
+    "fp": 15,
+    "fn": 1,
+    "tn": 35,
+    "excluded_cant_tell": 1,
+    "false_alarms_by_reason": {
+      "needs_review_below_tau": 9,
+      "not_accurate": 3,
+      "needs_review_no_source": 1,
+      "irrelevant": 2
+    },
+    "flag_precision": 0.11764705882352941,
+    "recall": 0.6666666666666666,
+    "review_load": 0.32075471698113206,
+    "cleared_share": 0.6792452830188679,
+    "verdict_only": {
+      "n": 41,
+      "flag_and_problem": 0,
+      "flag_and_supported": 5,
+      "accurate_and_problem": 1,
+      "accurate_and_supported": 35
+    },
+    "cells_by_coverage": {
+      "full_text": {
+        "tn": 35,
+        "fp": 14,
+        "tp": 2,
+        "fn": 1
+      },
+      "unverifiable": {
+        "fp": 1
+      }
+    },
+    "cost_usd": 0.3079
+  }
+}
