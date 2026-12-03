@@ -59,7 +59,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 5 | 9 | 2 |
 | IRRELEVANT | 0 | 3 | 1 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/pilot-dev-haiku
+wrote ~/Documents/VeriCite/results/pilot-dev-haiku
 preparing pilot-dev-sonnet: 50 citations, evidence = retrieved
 submitted batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: 500 requests, worst $11.8253
 batch msgbatch_01TVvfiEJCpBa5CvBTcKe77J: in_progress (processing 500, succeeded 0, errored 0, expired 0)
@@ -114,4 +114,4 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 5 | 11 | 0 |
 | IRRELEVANT | 0 | 3 | 1 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/pilot-dev-sonnet
+wrote ~/Documents/VeriCite/results/pilot-dev-sonnet

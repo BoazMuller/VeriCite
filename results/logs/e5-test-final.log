@@ -1,4 +1,4 @@
-W1130 11:13:56.774000 5676 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 11:13:56.774000 5676 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8792.81it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6213.33it/s]
@@ -73,7 +73,7 @@ Agent failures (§7): A1 bad query on 0 citations (0 of 0 extra rounds added not
 Cost, verifier + checks: nominal $2.8369 standard / $1.4185 batch; per 50-citation draft $0.234 / $0.117; billed this run $0.0043. Checks alone: $0.0000 standard.
 Latency: 1.00 sequential LLM calls per citation; extra retrieval 0.000 s mean (LLM latency not measured in batch mode; use --no-batch).
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e5-test-haiku-loopoff-final
+wrote ~/Documents/VeriCite/results/e5-test-haiku-loopoff-final
 e5-test-haiku-loopon-final: evidence check round 1 for 606 citations
 submitted batch msgbatch_014w55upVL9sKjcrW7qatvGv: 606 requests, worst $0.3931
 batch msgbatch_014w55upVL9sKjcrW7qatvGv: in_progress (processing 606, succeeded 0, errored 0, expired 0)
@@ -188,4 +188,4 @@ Paired bootstrap, loop_on - loop_off (95% CI over citations):
 | triggered | 249 | catch_rate | 0.625 | 0.606 | +0.019 [-0.064, +0.110] |
 | triggered | 249 | accuracy | 0.590 | 0.510 | +0.080 [+0.020, +0.141] * |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e5-test-haiku-loopon-final
+wrote ~/Documents/VeriCite/results/e5-test-haiku-loopon-final

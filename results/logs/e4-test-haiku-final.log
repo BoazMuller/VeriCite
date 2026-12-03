@@ -1,4 +1,4 @@
-W1130 11:16:42.783000 6088 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 11:16:42.783000 6088 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 67/202 [00:00<00:00, 658.90it/s]Loading weights:  66%|██████▌   | 133/202 [00:00<00:00, 427.46it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 680.37it/s]
 # e4-test-haiku-final
@@ -22,4 +22,4 @@ Paired bootstrap, verbal_single minus vote_n10 (95% CI):
 - recalibrated delta_ece_10: -0.007 [-0.028, +0.040]
 - recalibrated delta_acc_at_80: -0.002 [-0.020, +0.016]
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e4-test-haiku-final
+wrote ~/Documents/VeriCite/results/e4-test-haiku-final

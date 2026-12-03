@@ -57,4 +57,4 @@ Paired bootstrap of A - B on the citations both runs share (1000 resamples; CI o
 | verbal_mean | 0.064 [0.04, 0.10] | 0.044 [0.04, 0.09] | 0.181 [0.16, 0.20] | 0.786 [0.74, 0.82] | 0.784 [0.75, 0.82] |
 | nli | 0.476 [0.44, 0.52] | 0.026 [0.00, 0.07] | 0.472 [0.45, 0.50] | 0.315 [0.27, 0.36] | 0.315 [0.27, 0.36] |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/compare-test
+wrote ~/Documents/VeriCite/results/compare-test

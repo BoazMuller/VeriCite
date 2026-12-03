@@ -1,5 +1,5 @@
 preparing e3-test-sonnet-final: 606 citations, evidence = retrieved
-W1130 09:59:56.203000 97576 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 09:59:56.203000 97576 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11401.30it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2096.52it/s]
@@ -102,4 +102,4 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 62 | 104 | 4 |
 | IRRELEVANT | 3 | 21 | 26 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e3-test-sonnet-final
+wrote ~/Documents/VeriCite/results/e3-test-sonnet-final

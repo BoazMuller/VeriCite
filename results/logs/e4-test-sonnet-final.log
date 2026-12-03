@@ -1,4 +1,4 @@
-W1130 11:25:21.871000 6769 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 11:25:21.871000 6769 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 9514.74it/s]
 # e4-test-sonnet-final
@@ -22,4 +22,4 @@ Paired bootstrap, verbal_single minus vote_n10 (95% CI):
 - recalibrated delta_ece_10: +0.005 [-0.019, +0.038]
 - recalibrated delta_acc_at_80: +0.046 [+0.025, +0.067] (excludes 0)
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e4-test-sonnet-final
+wrote ~/Documents/VeriCite/results/e4-test-sonnet-final

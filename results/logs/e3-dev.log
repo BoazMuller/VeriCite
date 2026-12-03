@@ -1,5 +1,5 @@
-   Building vericite @ file:///Users/boazmuller/Documents/VeriCite
-      Built vericite @ file:///Users/boazmuller/Documents/VeriCite
+   Building vericite @ file://~/Documents/VeriCite
+      Built vericite @ file://~/Documents/VeriCite
 Uninstalled 1 package in 1ms
 Installed 1 package in 1ms
 preparing e3-dev-haiku: 316 citations, evidence = retrieved
@@ -40,7 +40,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 41 | 48 | 12 |
 | IRRELEVANT | 2 | 10 | 12 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e3-dev-haiku
+wrote ~/Documents/VeriCite/results/e3-dev-haiku
 preparing e3-dev-sonnet: 316 citations, evidence = retrieved
 submitted batch msgbatch_01ATtongk7LQkvP7VWFsjsGF: 2660 requests, worst $35.7120
 batch msgbatch_01ATtongk7LQkvP7VWFsjsGF: in_progress (processing 2660, succeeded 0, errored 0, expired 0)
@@ -81,4 +81,4 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 40 | 58 | 3 |
 | IRRELEVANT | 2 | 13 | 9 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e3-dev-sonnet
+wrote ~/Documents/VeriCite/results/e3-dev-sonnet

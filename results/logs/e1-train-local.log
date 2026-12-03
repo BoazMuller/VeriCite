@@ -1,5 +1,5 @@
 E1 e1-train-local: loading Citation-Integrity (train)
-W1130 10:32:52.723000 1564 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 10:32:52.723000 1564 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7300.85it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6998.42it/s]
@@ -110,4 +110,4 @@ Indexing time per paper (mps):
 | bge-base | 4.031 | 3.506 | 14.07 |
 | bge-large | 15.330 | 11.739 | 53.50 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e1-train-local
+wrote ~/Documents/VeriCite/results/e1-train-local

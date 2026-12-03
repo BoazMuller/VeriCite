@@ -1,5 +1,5 @@
 preparing e2-test-haiku-oracle-final: 606 citations, evidence = oracle
-W1130 09:59:56.203000 97551 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 09:59:56.203000 97551 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7989.38it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 15362.07it/s]
@@ -60,7 +60,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 58 | 90 | 22 |
 | IRRELEVANT | 1 | 13 | 35 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-test-haiku-oracle-final
+wrote ~/Documents/VeriCite/results/e2-test-haiku-oracle-final
 preparing e2-test-haiku-retrieved-final: 606 citations, evidence = retrieved
 submitted batch msgbatch_017bf38TjUPfNSEnm41q4rts: 4880 requests, worst $3.2642
 batch msgbatch_017bf38TjUPfNSEnm41q4rts: in_progress (processing 4880, succeeded 0, errored 0, expired 0)
@@ -112,7 +112,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 74 | 80 | 16 |
 | IRRELEVANT | 1 | 12 | 36 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-test-haiku-retrieved-final
+wrote ~/Documents/VeriCite/results/e2-test-haiku-retrieved-final
 preparing e2-test-haiku-fullpaper-final: 300 citations, evidence = full_paper
 submitted batch msgbatch_0154BBX4cWujLMrucNb1ta1g: 3000 requests, worst $5.0384
 batch msgbatch_0154BBX4cWujLMrucNb1ta1g: in_progress (processing 3000, succeeded 0, errored 0, expired 0)
@@ -155,7 +155,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 26 | 38 | 20 |
 | IRRELEVANT | 1 | 5 | 19 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-test-haiku-fullpaper-final
+wrote ~/Documents/VeriCite/results/e2-test-haiku-fullpaper-final
 preparing e2-test-haiku-abstract-final: 606 citations, evidence = abstract_only
 submitted batch msgbatch_019fgKVLDddoGtDdYEy1E1ia: 5750 requests, worst $3.7297
 batch msgbatch_019fgKVLDddoGtDdYEy1E1ia: in_progress (processing 5750, succeeded 0, errored 0, expired 0)
@@ -210,4 +210,4 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 52 | 82 | 29 |
 | IRRELEVANT | 1 | 11 | 35 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-test-haiku-abstract-final
+wrote ~/Documents/VeriCite/results/e2-test-haiku-abstract-final

@@ -44,7 +44,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 33 | 56 | 12 |
 | IRRELEVANT | 2 | 10 | 12 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-oracle
+wrote ~/Documents/VeriCite/results/e2-dev-haiku-oracle
 preparing e2-dev-haiku-retrieved: 316 citations, evidence = retrieved
 submitted batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: 2150 requests, worst $1.4433
 batch msgbatch_01VKuMqrNYBmMSJVA32q9KAJ: in_progress (processing 2150, succeeded 0, errored 0, expired 0)
@@ -86,7 +86,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 41 | 48 | 12 |
 | IRRELEVANT | 2 | 10 | 12 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-retrieved
+wrote ~/Documents/VeriCite/results/e2-dev-haiku-retrieved
 preparing e2-dev-haiku-fullpaper: 316 citations, evidence = full_paper
 submitted batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: 3160 requests, worst $4.9204
 batch msgbatch_01XJUSQQYzPAKEHBDj5jpSrZ: in_progress (processing 3160, succeeded 0, errored 0, expired 0)
@@ -128,7 +128,7 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 35 | 44 | 22 |
 | IRRELEVANT | 1 | 5 | 18 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-fullpaper
+wrote ~/Documents/VeriCite/results/e2-dev-haiku-fullpaper
 preparing e2-dev-haiku-abstract: 316 citations, evidence = abstract_only
 submitted batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: 2930 requests, worst $1.9118
 batch msgbatch_0145N9Mt8xHmUxZrARFwo5S6: in_progress (processing 2930, succeeded 0, errored 0, expired 0)
@@ -172,4 +172,4 @@ Confusion matrix (rows gold, columns predicted):
 | NOT_ACCURATE | 31 | 47 | 11 |
 | IRRELEVANT | 2 | 4 | 13 |
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e2-dev-haiku-abstract
+wrote ~/Documents/VeriCite/results/e2-dev-haiku-abstract

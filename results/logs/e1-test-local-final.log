@@ -1,5 +1,5 @@
 E1 e1-test-local-final: loading Citation-Integrity (test)
-W1130 09:53:50.381000 96706 /Users/boazmuller/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+W1130 09:53:50.381000 96706 ~/.venvs/vericite/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10429.31it/s]
 Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7958.76it/s]
@@ -71,4 +71,4 @@ CPU indexing time (subset):
 - bge-base: 6.67 s/paper (3 papers)
 - bge-large: 21.94 s/paper (3 papers)
 
-wrote /Users/boazmuller/Documents/VeriCite/results/e1-test-local-final
+wrote ~/Documents/VeriCite/results/e1-test-local-final

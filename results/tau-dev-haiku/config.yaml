@@ -1,6 +1,6 @@
 run:
   run_id: tau-dev-haiku
   experiment: tau
-  source: /Users/boazmuller/.t3/worktrees/VeriCite/t3-7d80bbcb-93e7b53d930e41b8/results/e3-dev-haiku
+  source: ~/.t3/worktrees/VeriCite/t3-7d80bbcb-93e7b53d930e41b8/results/e3-dev-haiku
   git_sha: 048c9c771be09a7ae6d895a80ace5cda09ecb4a8
   date: '2026-11-29T19:44:44'
