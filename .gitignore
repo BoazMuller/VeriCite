@@ -31,3 +31,6 @@ data/raw/
 
 # Claude Code personal overrides
 .claude/settings.local.json
+
+# Working log for the report (kept local)
+docs/findings.md
