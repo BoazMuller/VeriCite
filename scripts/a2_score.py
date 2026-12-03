@@ -35,17 +35,24 @@ FLAGGED = {"NOT_ACCURATE", "IRRELEVANT", "NEEDS_REVIEW"}
 TYPO = {"outout_of_context": "out_of_context"}
 
 
+def n_revised(labels: dict[str, dict[str, str]]) -> int:
+    return sum(v["revised"] for v in labels.values())
+
+
 def load_labels(path: Path) -> dict[str, dict[str, str]]:
     labels = {}
     with path.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            label = r["my_label"].strip().lower() or "cant_tell"
-            ptype = r["problem_type"].strip().lower()
+            # final_label: the author's label after rechecking the tool's objections (if any)
+            final = (r.get("final_label") or "").strip()
+            label = (final or r["my_label"].strip()).lower() or "cant_tell"
+            ptype = ((r.get("final_type") if final else None) or r["problem_type"]).strip().lower()
             labels[r["iid"]] = {
                 "label": label,
                 "type": TYPO.get(ptype, ptype),
                 "cite_key": r["cite_key"],
                 "statement": r["statement"],
+                "revised": bool(final) and final.lower() != r["my_label"].strip().lower(),
             }
     return labels
 
@@ -133,6 +140,11 @@ def summary_md(results: dict[str, dict], labels: dict[str, dict[str, str]]) -> s
         f"54 citation instances, 33 cited works. Hand labels: {dict(lab)}; problem types: "
         f"{dict(types)}. Flagged = Not accurate, Irrelevant or Needs review. "
         "`cant_tell` / unlabelled rows are left out of the 2x2 table.",
+        "",
+        "Labels: the author labelled every citation before seeing any tool output; for the "
+        "citations the tool flagged, the author then checked the tool's specific objections "
+        f"against the sources and relabelled {n_revised(labels)} as problems after confirming "
+        "them. The table uses these final labels.",
         "",
         "| Run | full text / abstract / none | flagged | correct flags | false alarms "
         "| misses | flag precision | recall | review load | cost |",
