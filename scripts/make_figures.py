@@ -53,9 +53,9 @@ RUNS = {
 }
 # Confidence sources in the calibration figure. The vote share is what the tool reports.
 CONF_SOURCES = {
-    "vote_n10": {"label": "Vote share, 10 samples", "color": "#D55E00", "marker": "o"},
-    "verbal_single": {"label": "Verbal, single call", "color": "#0072B2", "marker": "s"},
-    "nli": {"label": "NLI model", "color": GREY, "marker": "^"},
+    "vote_n10": {"label": "Vote share, 10 answers", "color": "#D55E00", "marker": "o"},
+    "verbal_single": {"label": "Verbal confidence, one answer", "color": "#0072B2", "marker": "s"},
+    "nli": {"label": "Language inference model", "color": GREY, "marker": "^"},
 }
 
 BOLD_FAMILY = "cmb10"  # bold Computer Modern, also bundled with matplotlib
@@ -337,9 +337,7 @@ def fig_calibration() -> None:
     m = metrics(run)
     preds = predictions(run)
 
-    fig = plt.figure(figsize=(FULL_W, 2.6))
-    gs = fig.add_gridspec(3, 2, width_ratios=[1, 1.1], wspace=0.32, hspace=0.25)
-    ax = fig.add_subplot(gs[:, 0])
+    fig, ax = plt.subplots(figsize=(3.9, 3.0))
     ax.plot([0, 1], [0, 1], color=GREY, lw=0.6, ls="--", zorder=1)
     handles = []
     for src, st in CONF_SOURCES.items():
@@ -369,48 +367,28 @@ def fig_calibration() -> None:
                 label=f"{st['label']} (ECE {raw['ece_10']:.2f})",
             )
         )
+        if src == "vote_n10":
+            # The unanimous bin holds most citations; say how many, since the plot has no histogram.
+            top = bins[-1]
+            conf = np.array([p[src]["conf"] for p in preds], dtype=float)
+            at_one = float(np.mean(conf >= 1.0 - 1e-9))
+            ax.annotate(
+                f"all 10 agree:\n{at_one:.0%} of citations",
+                xy=(top["confidence"], top["accuracy"]),
+                xytext=(0.80, 0.50),
+                fontsize=7,
+                ha="center",
+                arrowprops={"arrowstyle": "-", "color": DARK, "lw": 0.5},
+            )
     ax.set_xlim(0.3, 1.02)
-    ax.set_ylim(-0.12, 1.02)
-    ax.set_yticks(np.linspace(0, 1, 6))
+    ax.set_ylim(0.2, 1.02)
+    ax.set_yticks(np.linspace(0.2, 1, 5))
     ax.set_xlabel("Stated confidence")
     ax.set_ylabel("Observed accuracy")
     ax.yaxis.grid(True)
     ax.xaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.legend(handles=handles, loc="lower right", handlelength=1.6, borderaxespad=0.1)
-
-    # Histograms: share of citations per confidence bin, one row per source.
-    edges = np.linspace(0.3, 1.0, 15)  # 0.05 wide
-    edges[-1] = 1.0 + 1e-9  # a vote share of exactly 1.0 falls in the last bin
-    hist_axes = []
-    for i, (src, st) in enumerate(CONF_SOURCES.items()):
-        hax = fig.add_subplot(gs[i, 1], sharex=hist_axes[0] if hist_axes else None)
-        conf = np.array([p[src]["conf"] for p in preds], dtype=float)
-        counts, _ = np.histogram(np.clip(conf, 0.3, 1.0), bins=edges)
-        share = counts / len(conf)
-        hax.bar(
-            edges[:-1],
-            share,
-            width=np.diff(edges),
-            align="edge",
-            color=st["color"],
-            edgecolor="white",
-            linewidth=0.5,
-        )
-        hax.set_ylim(0, 1.0)
-        hax.set_yticks([0, 0.5, 1.0])
-        hax.set_yticklabels(["0", "0.5", "1"])
-        at_one = float(np.mean(conf >= 1.0 - 1e-9))
-        note = st["label"]
-        if at_one > 0.2:
-            note += f": {at_one:.0%} at 1.0"
-        hax.text(0.31, 0.93, note, fontsize=7, va="top", ha="left")
-        if i < 2:
-            hax.tick_params(labelbottom=False)
-        hist_axes.append(hax)
-    hist_axes[0].set_xlim(0.3, 1.02)
-    hist_axes[-1].set_xlabel("Stated confidence")
-    hist_axes[1].set_ylabel("Share of citations")
+    ax.legend(handles=handles, loc="upper left", handlelength=1.6, borderaxespad=0.3)
     save(fig, "fig_calibration")
 
 
